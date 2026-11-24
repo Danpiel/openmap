@@ -592,5 +592,7 @@
  "Not on the map: %s": "Nicht auf der Karte: %s",
  "Always": "Immer",
  "How soon the minimap's detail mixes in as you zoom in: further right, sooner. At the far right, Always: from the whole world, at every zoom.": "Wie früh die Details der Minikarte beim Hineinzoomen eingemischt werden: weiter rechts früher. Ganz rechts, Immer: ab der ganzen Welt, bei jeder Zoomstufe.",
- "At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom).": "Wie viel der Minikarte des Spiels bei der nächsten Zoomstufe für Details eingemischt wird, nie mehr als die Minikarten-Deckkraft (das Höchste bei jeder Zoomstufe)."
+ "At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom).": "Wie viel der Minikarte des Spiels bei der nächsten Zoomstufe für Details eingemischt wird, nie mehr als die Minikarten-Deckkraft (das Höchste bei jeder Zoomstufe).",
+ "%d highlights recorded: saved (OpenMapDB: worldmap, highlights) once you /reload or log out.": "%d Hervorhebungen aufgezeichnet: gespeichert (OpenMapDB: worldmap, highlights), sobald Ihr /reload eingebt oder Euch ausloggt.",
+ "Areas you haven't explored yet: shown as they are, or hidden like Blizzard's own map (blank parchment until you get there).": "Gebiete, die Ihr noch nicht erforscht habt: so, wie sie sind, oder ausgeblendet wie auf Blizzards eigener Karte (leeres Pergament, bis Ihr dort gewesen seid)."
 }
