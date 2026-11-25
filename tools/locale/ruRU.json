@@ -588,5 +588,6 @@
  "Not on the map: %s": "Нет на карте: %s",
  "Always": "Всегда",
  "How soon the minimap's detail mixes in as you zoom in: further right, sooner. At the far right, Always: from the whole world, at every zoom.": "Как рано при приближении подмешиваются детали миникарты: правее — раньше. В крайнем правом положении, Всегда: с вида всего мира, при любом масштабе.",
- "At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom).": "При самом близком масштабе — сколько миникарты игры подмешивается для деталей, не больше непрозрачности миникарты (максимума при любом масштабе)."
+ "At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom).": "При самом близком масштабе — сколько миникарты игры подмешивается для деталей, не больше непрозрачности миникарты (максимума при любом масштабе).",
+ "With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button.": "С геймпадом настройки OpenMap находятся в его меню на карте: выйдите из настроек кнопкой B, откройте карту и нажмите A на кнопке OpenMap."
 }

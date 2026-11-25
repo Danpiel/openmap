@@ -588,5 +588,6 @@
  "Not on the map: %s": "不在地圖上：%s",
  "Always": "總是",
  "How soon the minimap's detail mixes in as you zoom in: further right, sooner. At the far right, Always: from the whole world, at every zoom.": "放大時小地圖細節多早混入：越靠右越早。最右端為「總是」：從整個世界起，任何縮放都顯示。",
- "At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom).": "最近縮放時混入多少遊戲小地圖以顯示細節，不超過小地圖不透明度（任何縮放下的最大值）。"
+ "At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom).": "最近縮放時混入多少遊戲小地圖以顯示細節，不超過小地圖不透明度（任何縮放下的最大值）。",
+ "With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button.": "使用控制器時，OpenMap 的設定在地圖上的選單裡：按 B 離開選項，打開地圖，然後在 OpenMap 按鈕上按 A。"
 }
