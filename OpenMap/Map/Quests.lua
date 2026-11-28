@@ -113,7 +113,7 @@ local function UpdateOwnership()
 		l, r, t, b = S.Rect(host)
 		native = {}
 		for pin in map:EnumeratePinsByTemplate("QuestPinTemplate") do
-			local id = pin:GetQuestID()
+			local id = pin.GetQuestID and pin:GetQuestID() or pin.questID   -- (a client whose pins lack the getter)
 			if id then native[id] = true end
 		end
 	end
