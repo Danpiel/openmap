@@ -27,7 +27,7 @@ d.tabRail = true                -- the OpenMap button and the favourites as tabs
 d.mapButtons = true             -- the OpenMap button and the favourites on the map at all (off: none; /openmap opens the menu)
 local TRAY_START = { "find", "pin", "quill" }
 
-local map, sc, menu, toggle, trayArrow, checks, favBar, tiles, zoomRow, miniRow, opacityRow, bodyScroll, scrollBody, bodyBar, rail
+local map, sc, menu, toggle, trayArrow, checks, favBar, tiles, zoomRow, miniRow, opacityRow, bodyScroll, scrollBody, bodyBar
 local W, PAD, COL = 700, 16, 316  -- reserve room for scrolling beside the two columns
 local SCROLL_GAP = 20
 local MIN_W, MAX_W = 500, 1100
@@ -316,7 +316,7 @@ local function Rows()
 	if ns.MapExplore then                        -- (the Explore achievements' places: Data\Forever\Explore.lua)
 		rows[#rows + 1] = optRow(L["Show places to explore"], "explore", Icon("Ability_Hunter_Pathfinding"))
 	end
-	rows[#rows + 1] = { L["The map"], right = true }
+	rows[#rows + 1] = { L["The map"] }
 	if ns.MapChart then                          -- (the sea chart is WoW Forever's: Data\Forever\Chart.lua)
 		rows[#rows + 1] = optRow(L["Responsive ocean & border"], "chart", Icon("INV_Misc_Map02"))
 	end
@@ -649,6 +649,7 @@ end
 
 d.railPos = false               -- { edge = "right" | "left" | "top" | "bottom", at = 0..1 along it } once dragged
 
+local rail
 local RAIL_MAIN = { 40, 42 }    -- the OpenMap tab: out from the edge, along it (WoW Forever's tab art, a little smaller)
 local RAIL_FAV = { 32, 34 }     -- a favourite's
 local RAIL_GAP, RAIL_ARROW = 3, 16
@@ -876,8 +877,6 @@ RefreshFavorites = function()
 	if rail then rail:Hide() end
 	if mod.PlaceDungeonTabs then mod.PlaceDungeonTabs() end
 	PlaceToggle()
-	trayArrow:ClearAllPoints()
-	trayArrow:SetPoint("BOTTOMLEFT", toggle, "BOTTOMRIGHT", 8, 3)
 	local byId = Entries()
 	favBar.buttons = favBar.buttons or {}
 	for _, b in ipairs(favBar.buttons) do b:Hide() end
@@ -905,7 +904,7 @@ RefreshFavorites = function()
 		end
 	end
 	favBar:SetWidth(math.max(1, x))
-	-- the arrow: there with any buttons; folds the row away (into the button) and back out rightward
+	-- the arrow: there with any favourites; folds the row away (into the button) and back out rightward
 	local open = mod.db.trayOpen or n == 0
 	trayArrow:SetShown(n > 0)
 	trayArrow.icon:SetTexture(open and "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Up" or "Interface\\Buttons\\UI-SpellbookIcon-NextPage-Up")
@@ -966,10 +965,7 @@ Fill = function()
 	-- two columns of whole sections, as even as they'll go (each column keeps the sections' order)
 	local sections = {}
 	for _, row in ipairs(rows) do
-		if not row[2] or #sections == 0 then
-			-- (a section may ask for the right column: its header row says so)
-			sections[#sections + 1] = { right = not row[2] and row.right or nil }
-		end
+		if not row[2] or #sections == 0 then sections[#sections + 1] = {} end
 		local s = sections[#sections]
 		s[#s + 1] = row
 	end
@@ -1003,18 +999,14 @@ Fill = function()
 	end
 	local pick, best = 0, math.huge
 	for mask = 0, 2 ^ #sections - 1 do
-		local a, b, m, fits = 0, 0, mask, true
+		local a, b, m = 0, 0, mask
 		for _, s in ipairs(sections) do
-			local right = m % 2 == 1
-			if s.right and not right then fits = false break end
-			if right then b = b + Height(s) else a = a + Height(s) end
+			if m % 2 == 1 then b = b + Height(s) else a = a + Height(s) end
 			m = math.floor(m / 2)
 		end
-		if fits then
-			-- (the taller column as short as can be; then the left one the taller)
-			local score = math.max(a, b) * 1000 + (a < b and 1 or 0)
-			if score < best then pick, best = mask, score end
-		end
+		-- (the taller column as short as can be; then the left one the taller)
+		local score = math.max(a, b) * 1000 + (a < b and 1 or 0)
+		if score < best then pick, best = mask, score end
 	end
 	local columns = { {}, {} }
 	for _, s in ipairs(sections) do
@@ -1387,8 +1379,7 @@ function mod:SetupPanel(worldMap)
 	-- the floating menu
 	menu = CreateFrame("Frame", "OpenMapMenu", map, "BackdropTemplate")
 	local pad = mod.padRoots      -- (the gamepad's cursor presses their buttons: Gamepad.lua)
-	pad[#pad + 1] = toggle
-	pad[#pad + 1], pad[#pad + 2], pad[#pad + 3] = trayArrow, favBar, menu
+	pad[#pad + 1], pad[#pad + 2], pad[#pad + 3], pad[#pad + 4] = toggle, trayArrow, favBar, menu
 	W = math.max(MIN_W, math.min(MAX_W, tonumber(mod.db.menuWidth) or 700))
 	-- (the controller view: no wider than the map's view, where the pad's cursor reaches)
 	if PadView() and sc:GetWidth() and sc:GetWidth() > 0 then W = math.max(MIN_W, math.min(W, sc:GetWidth() - 8)) end

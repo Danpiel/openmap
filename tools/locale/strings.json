@@ -220,7 +220,7 @@
  {
   "en": "A star puts that action or setting on the map as a button of its own.",
   "where": [
-   "Map/Panel.lua:1675"
+   "Map/Panel.lua:1666"
   ]
  },
  {
@@ -278,7 +278,7 @@
  {
   "en": "Always",
   "where": [
-   "Map/Panel.lua:1570"
+   "Map/Panel.lua:1561"
   ]
  },
  {
@@ -323,7 +323,7 @@
  {
   "en": "Arrow size",
   "where": [
-   "Map/Panel.lua:1595",
+   "Map/Panel.lua:1586",
    "Map/WorldMap.lua:2320"
   ]
  },
@@ -354,7 +354,7 @@
  {
   "en": "Auto",
   "where": [
-   "Map/Panel.lua:1586"
+   "Map/Panel.lua:1577"
   ]
  },
  {
@@ -648,7 +648,7 @@
  {
   "en": "Click the map...",
   "where": [
-   "Map/Panel.lua:926"
+   "Map/Panel.lua:925"
   ]
  },
  {
@@ -777,7 +777,7 @@
  {
   "en": "Colour matching",
   "where": [
-   "Map/Panel.lua:1604",
+   "Map/Panel.lua:1595",
    "Map/WorldMap.lua:2267"
   ]
  },
@@ -843,7 +843,7 @@
  {
   "en": "Darkening",
   "where": [
-   "Map/Panel.lua:1606",
+   "Map/Panel.lua:1597",
    "Map/WorldMap.lua:2281"
   ]
  },
@@ -862,7 +862,7 @@
  {
   "en": "Deepest zoom",
   "where": [
-   "Map/Panel.lua:1561",
+   "Map/Panel.lua:1552",
    "Map/WorldMap.lua:2299"
   ]
  },
@@ -875,8 +875,8 @@
  {
   "en": "Defaults",
   "where": [
-   "Map/Panel.lua:1662",
-   "Map/Panel.lua:1665"
+   "Map/Panel.lua:1653",
+   "Map/Panel.lua:1656"
   ]
  },
  {
@@ -902,7 +902,7 @@
  {
   "en": "Detail",
   "where": [
-   "Map/Panel.lua:1559"
+   "Map/Panel.lua:1550"
   ]
  },
  {
@@ -919,13 +919,13 @@
  {
   "en": "Drag: change its width and height. The settings scroll when needed.",
   "where": [
-   "Map/Panel.lua:1761"
+   "Map/Panel.lua:1752"
   ]
  },
  {
   "en": "Drag: move it anywhere round the map's edge",
   "where": [
-   "Map/Panel.lua:758"
+   "Map/Panel.lua:759"
   ]
  },
  {
@@ -1025,7 +1025,7 @@
   "en": "Drop a pin",
   "where": [
    "Map/Panel.lua:170",
-   "Map/Panel.lua:1806"
+   "Map/Panel.lua:1797"
   ]
  },
  {
@@ -1216,7 +1216,7 @@
  {
   "en": "Every slider back to how OpenMap comes: the deepest zoom, the minimap's detail and opacity, and those in Options.",
   "where": [
-   "Map/Panel.lua:1665"
+   "Map/Panel.lua:1656"
   ]
  },
  {
@@ -1247,7 +1247,7 @@
   "en": "Fade while moving",
   "where": [
    "Map/Extras.lua:1307",
-   "Map/Panel.lua:1608"
+   "Map/Panel.lua:1599"
   ]
  },
  {
@@ -1272,14 +1272,14 @@
   "en": "Find a place",
   "where": [
    "Map/Nav.lua:721",
-   "Map/Panel.lua:1806"
+   "Map/Panel.lua:1797"
   ]
  },
  {
   "en": "Find me",
   "where": [
    "Map/Panel.lua:167",
-   "Map/Panel.lua:1806"
+   "Map/Panel.lua:1797"
   ]
  },
  {
@@ -1330,8 +1330,8 @@
  {
   "en": "Fold your buttons away",
   "where": [
-   "Map/Panel.lua:774",
-   "Map/Panel.lua:1359"
+   "Map/Panel.lua:775",
+   "Map/Panel.lua:1351"
   ]
  },
  {
@@ -1505,7 +1505,7 @@
  {
   "en": "How far in the map zooms, in times the whole-world view (cities go half as far again). Past about 48 the art is only enlarged.",
   "where": [
-   "Map/Panel.lua:1563",
+   "Map/Panel.lua:1554",
    "Map/WorldMap.lua:2301"
   ]
  },
@@ -1518,13 +1518,13 @@
  {
   "en": "How soon the minimap's detail mixes in as you zoom in: further right, sooner. At the far right, Always: from the whole world, at every zoom.",
   "where": [
-   "Map/Panel.lua:1572"
+   "Map/Panel.lua:1563"
   ]
  },
  {
   "en": "Icon size",
   "where": [
-   "Map/Panel.lua:1589",
+   "Map/Panel.lua:1580",
    "Map/WorldMap.lua:2317"
   ]
  },
@@ -1537,7 +1537,7 @@
  {
   "en": "Icons from",
   "where": [
-   "Map/Panel.lua:1583"
+   "Map/Panel.lua:1574"
   ]
  },
  {
@@ -1743,7 +1743,7 @@
  {
   "en": "Map brightness",
   "where": [
-   "Map/Panel.lua:1603",
+   "Map/Panel.lua:1594",
    "Map/WorldMap.lua:2264"
   ]
  },
@@ -1757,7 +1757,7 @@
   "en": "Map frame rate cap",
   "where": [
    "Map/Extras.lua:1304",
-   "Map/Panel.lua:1609"
+   "Map/Panel.lua:1600"
   ]
  },
  {
@@ -1823,7 +1823,7 @@
  {
   "en": "Map size",
   "where": [
-   "Map/Panel.lua:1602",
+   "Map/Panel.lua:1593",
    "Map/Window.lua:767"
   ]
  },
@@ -1854,7 +1854,7 @@
  {
   "en": "Minimap",
   "where": [
-   "Map/Panel.lua:1560"
+   "Map/Panel.lua:1551"
   ]
  },
  {
@@ -1869,7 +1869,7 @@
   "where": [
    "Map/Close.lua:950",
    "Map/Panel.lua:373",
-   "Map/Panel.lua:1567"
+   "Map/Panel.lua:1558"
   ]
  },
  {
@@ -1906,14 +1906,14 @@
  {
   "en": "Minimap opacity",
   "where": [
-   "Map/Panel.lua:1573"
+   "Map/Panel.lua:1564"
   ]
  },
  {
   "en": "Minimap strength",
   "where": [
    "Map/Close.lua:954",
-   "Map/Panel.lua:1607"
+   "Map/Panel.lua:1598"
   ]
  },
  {
@@ -2196,7 +2196,7 @@
  {
   "en": "OpenMap's icons on the map at this size: dungeons, flight masters, boats, townsfolk, your pins. Questie's icons have their own size, in Questie's options.",
   "where": [
-   "Map/Panel.lua:1593"
+   "Map/Panel.lua:1584"
   ]
  },
  {
@@ -2295,7 +2295,7 @@
   "en": "Pins",
   "where": [
    "Map/Panel.lua:181",
-   "Map/Panel.lua:1806"
+   "Map/Panel.lua:1797"
   ]
  },
  {
@@ -2357,7 +2357,7 @@
   "en": "Quest log",
   "where": [
    "Map/Panel.lua:193",
-   "Map/Panel.lua:1807"
+   "Map/Panel.lua:1798"
   ]
  },
  {
@@ -2403,7 +2403,7 @@
   "en": "Quill",
   "where": [
    "Map/Panel.lua:188",
-   "Map/Panel.lua:1806"
+   "Map/Panel.lua:1797"
   ]
  },
  {
@@ -2509,7 +2509,7 @@
  {
   "en": "Reset size and place",
   "where": [
-   "Map/Panel.lua:1660",
+   "Map/Panel.lua:1651",
    "Map/Window.lua:780"
   ]
  },
@@ -2522,7 +2522,7 @@
  {
   "en": "Resize the OpenMap menu",
   "where": [
-   "Map/Panel.lua:1760"
+   "Map/Panel.lua:1751"
   ]
  },
  {
@@ -2595,8 +2595,8 @@
  {
   "en": "Search, find me, map pins, the quest log, report a problem, options, and what the map shows.",
   "where": [
-   "Map/Panel.lua:757",
-   "Map/Panel.lua:1330"
+   "Map/Panel.lua:758",
+   "Map/Panel.lua:1322"
   ]
  },
  {
@@ -2793,7 +2793,7 @@
  {
   "en": "Take colour out",
   "where": [
-   "Map/Panel.lua:1605",
+   "Map/Panel.lua:1596",
    "Map/WorldMap.lua:2270"
   ]
  },
@@ -2951,7 +2951,7 @@
  {
   "en": "The map's menu",
   "where": [
-   "Map/Panel.lua:1807"
+   "Map/Panel.lua:1798"
   ]
  },
  {
@@ -2963,7 +2963,7 @@
  {
   "en": "The most the minimap's detail ever shows, at any zoom.",
   "where": [
-   "Map/Panel.lua:1578"
+   "Map/Panel.lua:1569"
   ]
  },
  {
@@ -2995,8 +2995,8 @@
  {
   "en": "The stars in the OpenMap menu put buttons here; Shift-right-click one to take it off.",
   "where": [
-   "Map/Panel.lua:775",
-   "Map/Panel.lua:1360"
+   "Map/Panel.lua:776",
+   "Map/Panel.lua:1352"
   ]
  },
  {
@@ -3008,7 +3008,7 @@
  {
   "en": "The zoom the icons for places show from: dungeons, boats, zeppelins and flight masters. 1x: from the whole world; higher: only further in. Auto: each from its own zoom. Townsfolk never show further out than their own; your pins, drawings and party always show.",
   "where": [
-   "Map/Panel.lua:1587"
+   "Map/Panel.lua:1578"
   ]
  },
  {
@@ -3360,8 +3360,8 @@
  {
   "en": "Your buttons",
   "where": [
-   "Map/Panel.lua:774",
-   "Map/Panel.lua:1359"
+   "Map/Panel.lua:775",
+   "Map/Panel.lua:1351"
   ]
  },
  {
@@ -3410,7 +3410,7 @@
  {
   "en": "Your own arrow on the world map at this size.",
   "where": [
-   "Map/Panel.lua:1599",
+   "Map/Panel.lua:1590",
    "Map/WorldMap.lua:2322"
   ]
  },

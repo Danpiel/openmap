@@ -248,10 +248,10 @@ class NavigationTests(unittest.TestCase):
                 error('Missing menu function: ' .. wanted)
             end
             local rows = upvalue(upvalue(mod.RefreshPanel, 'Fill'), 'Rows')()
-            local section, allRow, allSection, mapHeader
+            local section, allRow, allSection
             for _, row in ipairs(rows) do
                 if not row[2] then
-                    if row[1] == 'The map' then section = 'map' mapHeader = row end
+                    if row[1] == 'The map' then section = 'map' end
                     if row[1] == 'Up close' then section = 'close' end
                 end
                 if row[1] == 'Terrain view from the whole world' then allRow, allSection = row, section end
@@ -259,7 +259,6 @@ class NavigationTests(unittest.TestCase):
             end
             assert(allRow and allSection == 'map', 'all-zoom is in The map')
             assert(allRow.id == 'terrainAll', 'the row can be starred')
-            assert(mapHeader.right, 'The map section stays in the right column')
             function mod:Refresh() end
             mod.db.terrainAll, mod.db.terrainView = false, true
             assert(allRow[2]() == false)
