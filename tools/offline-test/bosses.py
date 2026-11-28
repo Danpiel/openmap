@@ -414,6 +414,28 @@ class InstanceHereTests(unittest.TestCase):
             assert(shown() == nil and journal.CurrentDungeon() == nil, 'Journal received a guessed default wing')
         """)
 
+    def test_quill_inks_and_widths_on_a_dungeons_map(self):
+        # (the quill's tray isn't up over a dungeon's map: its bar picks the ink and width, #333)
+        self.lua.execute("""
+            local inks, nibs = { { "Black", 0, 0, 0 }, { "Red", 1, 0, 0 }, { "Blue", 0, 0, 1 } }, { 2, 3.5, 6 }
+            worldmap.db.sketch = { ink = 1, size = 2, dungeons = {} }
+            worldmap.SketchInks, worldmap.SketchNibs = inks, nibs
+            function worldmap.SketchInk() local i = inks[worldmap.db.sketch.ink] return { i[2], i[3], i[4] } end
+            function worldmap.SketchNib() return nibs[worldmap.db.sketch.size] end
+            assert(Find(429, 35) == "Dire Maul - West")
+            worldmap.DungeonDraw(true)
+            local bar = OpenMapDungeonView.drawBar
+            assert(bar and bar:IsShown() and #bar.inks == 3 and #bar.nibs == 3, "no inks or widths on the dungeon's quill bar")
+            assert(bar.inks[1].ring:IsShown() and not bar.inks[3].ring:IsShown())
+            bar.inks[3]:GetScript("OnClick")(bar.inks[3])
+            bar.nibs[3]:GetScript("OnClick")(bar.nibs[3])
+            assert(worldmap.db.sketch.ink == 3 and worldmap.db.sketch.size == 3, "the choice not kept as the quill's")
+            assert(bar.inks[3].ring:IsShown() and not bar.inks[1].ring:IsShown() and bar.nibs[3].ring:IsShown())
+            local m = OpenMapDungeonView.markup
+            assert(m.ink[3] == 1 and m.nib == 6, "the pen not in the ink and width picked")
+            worldmap.DungeonDraw(false)
+        """)
+
     def test_game_map_button_keeps_inside_maps_off(self):
         self.lua.execute("""
             assert(Find(429, 35) == "Dire Maul - West")

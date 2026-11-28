@@ -784,6 +784,7 @@ PlaceMarks = function(pw, ph)
 					lines[n] = line
 				end
 				line:SetColorTexture(ink[1], ink[2], ink[3], 1)
+				line:SetThickness(st.w or 3)
 				line:SetStartPoint("TOPLEFT", view.page, p[k] * pw, -p[k + 1] * ph)
 				line:SetEndPoint("TOPLEFT", view.page, p[k + 2] * pw, -p[k + 3] * ph)
 				line:Show()
@@ -816,7 +817,7 @@ local function MarkStart()
 	local m = view.markup
 	local px, py = PageAt()
 	if not m or not px then return end
-	local st = { floor = view.floor, pts = { Round4(px), Round4(py) }, ink = m.ink }
+	local st = { floor = view.floor, pts = { Round4(px), Round4(py) }, ink = m.ink, w = m.nib }
 	m.strokes[#m.strokes + 1] = st
 	local x, y = GetCursorPosition()
 	m.live = { st = st, x = x, y = y }
@@ -889,22 +890,23 @@ local function MarkBar()
 	return bar
 end
 
--- the quill's bar on a dungeon's map: what to do, Undo, Clear, Done
+-- the quill's bar on a dungeon's map: what to do, Undo, Clear, Done; under them the quill's inks and
+-- widths, as on its tray (the world map's: it isn't up over a dungeon's map, #333)
 local function DrawBar()
 	if view.drawBar then return view.drawBar end
 	local bar = CreateFrame("Frame", nil, view)
 	bar:SetPoint("TOP", view.port, "TOP", 0, -6)
-	bar:SetSize(560, 38)
+	bar:SetSize(560, 68)
 	bar:SetFrameLevel(view:GetFrameLevel() + 30)
 	bar:EnableMouse(true)
 	Look:Panel(bar, { inset = 0, alpha = 0.92 })
 	local text = Look:Font(bar:CreateFontString(nil, "OVERLAY"), 12)
-	text:SetPoint("LEFT", 10, 0)
+	text:SetPoint("TOPLEFT", 10, -13)
 	text:SetText(L["Draw on this dungeon's map (right-drag pans)"])
 	local function Btn(label, x, fn)
 		local b = CreateFrame("Button", nil, bar, "UIPanelButtonTemplate")
 		b:SetSize(70, 24)
-		b:SetPoint("RIGHT", x, 0)
+		b:SetPoint("TOPRIGHT", x, -7)
 		b:SetText(label)
 		b:SetScript("OnClick", fn)
 		return b
@@ -922,6 +924,55 @@ local function DrawBar()
 		for i = #m.strokes, 1, -1 do if m.strokes[i].floor == view.floor then tremove(m.strokes, i) break end end
 		RedrawMarks()
 	end)
+	-- (the choice is the quill's own, kept for the world map's too)
+	local inks, nibs = {}, {}
+	bar.inks, bar.nibs = inks, nibs
+	function bar.Refresh()
+		local sk = mod.db.sketch or {}
+		for i, b in ipairs(inks) do b.ring:SetShown(i == (sk.ink or 1)) end
+		for i, b in ipairs(nibs) do b.ring:SetShown(i == (sk.size or 2)) end
+		local m = view.markup
+		if m and m.keep and mod.SketchNib then m.ink, m.nib = mod.SketchInk(), mod.SketchNib() end
+	end
+	local function Swatch(x, tip, pick)
+		local b = CreateFrame("Button", nil, bar)
+		b:SetSize(22, 22)
+		b:SetPoint("BOTTOMLEFT", x, 8)
+		b.bg = b:CreateTexture(nil, "BACKGROUND")
+		b.bg:SetAllPoints()
+		b.bg:SetColorTexture(0.85, 0.78, 0.62, 1)
+		b.ring = b:CreateTexture(nil, "OVERLAY")
+		b.ring:SetPoint("TOPLEFT", -5, 5)
+		b.ring:SetPoint("BOTTOMRIGHT", 5, -5)
+		b.ring:SetTexture("Interface\\Buttons\\CheckButtonHilight")
+		b.ring:SetBlendMode("ADD")
+		b:SetScript("OnClick", function()
+			mod.db.sketch = mod.db.sketch or {}
+			pick(mod.db.sketch)
+			bar.Refresh()
+		end)
+		b:SetScript("OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+			GameTooltip:AddLine(tip, 1, 0.82, 0)
+			GameTooltip:Show()
+		end)
+		b:SetScript("OnLeave", GameTooltip_Hide)
+		return b
+	end
+	for i, ink in ipairs(mod.SketchInks or {}) do
+		local b = Swatch(10 + (i - 1) * 28, ink[1], function(sk) sk.ink = i end)
+		b.bg:SetColorTexture(ink[2], ink[3], ink[4], 1)
+		inks[i] = b
+	end
+	local names = { L["Fine"], L["Medium"], L["Broad"] }
+	for i, nib in ipairs(mod.SketchNibs or {}) do
+		local b = Swatch(10 + #inks * 28 + 14 + (i - 1) * 28, names[i] or "", function(sk) sk.size = i end)
+		local dot = b:CreateTexture(nil, "ARTWORK")
+		dot:SetSize(nib * 1.6 + 2, nib * 1.6 + 2)
+		dot:SetPoint("CENTER")
+		dot:SetColorTexture(0.1, 0.08, 0.06, 1)
+		nibs[i] = b
+	end
 	mod.padRoots[#mod.padRoots + 1] = bar      -- (the gamepad's cursor presses its buttons: Gamepad.lua)
 	view.drawBar = bar
 	return bar
@@ -966,6 +1017,7 @@ function mod.DungeonDraw(on)
 	view.markup = { strokes = Kept(true), keep = true, ink = mod.SketchInk and mod.SketchInk() }
 	view.hint:Hide()
 	DrawBar():Show()
+	view.drawBar.Refresh()
 	RedrawMarks()
 	if mod.OnSketchChanged then mod.OnSketchChanged() end
 end
