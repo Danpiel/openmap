@@ -61,6 +61,8 @@ AI coding agents: read [AGENTS.md](../AGENTS.md) too.
    python -P tools/offline-test/perf.py     # a zoom out's work: regions drawn, anchored, touched and made per step, against budgets (docs/performance.md)
    python -P tools/offline-test/questie.py  # Questie's icons found as a LibStub library (to 12.7) and a module (12.8)
    python -P tools/offline-test/quests.py   # your quests' icons: on the usual map and in the controller view (PadView.lua)
+   python -P tools/offline-test/showing.py  # OpenMapAPI.Showing: which of OpenMap's maps is on screen, who's told and when
+   python -P tools/offline-test/padshowing.py  # ... and on the controller view, as it comes and goes
    ```
    `lint.py` catches single backslashes in texture paths, decimal escapes (`"Map\947"` is
    a load error that takes the whole file down), calls to functions that don't exist, and

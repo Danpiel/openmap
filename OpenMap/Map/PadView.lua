@@ -919,6 +919,7 @@ local function Show()
 	if not On() or not Build() then
 		view:Hide()
 		if built then sc.Child:SetAlpha(1) end
+		if mod.OnPadView then mod.OnPadView(false) end   -- (API.lua: other addons told)
 		return
 	end
 	-- the view to open on, as Options' "When reopening the map" has it (Nav.lua's SavedView, as the usual
@@ -941,6 +942,7 @@ local function Show()
 	pcall(place.Blizzard, 0)
 	view:Show()
 	dirty = true
+	if mod.OnPadView then mod.OnPadView(true) end   -- (API.lua: other addons told)
 end
 
 local function Hide()
@@ -959,10 +961,15 @@ local function Hide()
 	if built then pcall(place.Blizzard, 1) end
 	glide, lastX, lastY = nil, nil, nil
 	if sc and sc.Child then sc.Child:SetAlpha(1) end
+	if mod.OnPadView then mod.OnPadView(false) end
 end
 
 -- for WorldMap.lua: built here, OpenMap's usual map can't be (its art is on this view): a reload then
 function mod.PadViewBuilt() return built end
+-- for API.lua: this view is on screen now: the map open, the view over it. (The map's own state too: in
+-- another addon's OnHide, run before this view's, the view isn't hidden yet. Not On(): the option turned
+-- off leaves the view up until the map closes)
+function mod.PadViewShown() return built and view ~= nil and view:IsShown() and map:IsShown() and true or false end
 -- for Dungeons.lua: this view is the map now (Blizzard's left as it is)
 function mod.PadViewOn() return built and On() end
 -- for the files whose pins are handed out again as they're redrawn (Stitch.lua's sets reuse their frames):

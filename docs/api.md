@@ -35,6 +35,7 @@ map isn't showing.
 | `OM.CursorPosition()` | (version 3) `u, v` under the cursor, or nil (not stitched, or the cursor's off the map). With `MapAt`: the zone under the cursor at any zoom. The map underneath follows the view, so zoomed in it's a zone and `C_Map.GetMapInfoAtPosition` on it sees no other: a zone-hover tooltip should ask this instead while `OM.IsStitched()` |
 | `OM.GetView()` | the view's centre `u, v` and its zoom (1: the whole world fits) |
 | `OM.ShowWorld(u, v [, zoom])` | glides the stitched map there; false if it isn't showing |
+| `OM.Showing()` | (version 6) which of OpenMap's maps is on screen now: `"stitched"` (its usual map), `"pad"` (its controller view, with the game's Gamepad UI), or `false` (Blizzard's own map, or the map closed) |
 
 ### Frames of your own on the world map's canvas
 
@@ -69,6 +70,7 @@ CallbackHandler-1.0: `OM.RegisterCallback(self, event, method)`, `OM.UnregisterC
 | `OpenMap_ViewChanged` | `u, v, zoom`: the stitched view moved (a few times a second at most, and the last always) |
 | `OpenMap_DungeonMapShown` | `info`: a dungeon's map is up (below) |
 | `OpenMap_DungeonMapHidden` | none |
+| `OpenMap_Showing` | (version 6) `kind`: which of OpenMap's maps is on screen changed: `"stitched"`, `"pad"` or `false` |
 
 `info` is `{ mapID = uiMapID, instances = { { name, minLevel, maxLevel, raid, bosses = { name, ... } }, ... } }`
 (`mapID` is nil when the client has no map of the dungeon: WoW Forever has none, so its card shows over
