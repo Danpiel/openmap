@@ -276,23 +276,29 @@ local function Valid(m, x, y, color, note)
 	return { map = m, x = Round(x), y = Round(y), color = COLORS[color or 1] and color or 1, note = Clean(note) }
 end
 
--- pins not already here (the same place and note): added; how many
+-- pins not already here: added; how many, and how many were here already. A pin at the same place is one
+-- you have, whatever its note (a list shared again after its notes changed doubled every pin, #522)
 local function AddAll(pins, from)
-	local n = 0
+	local n, had = 0, 0
 	for _, q in ipairs(pins) do
 		local dup = false
 		for _, p in ipairs(DB().list) do
-			if Same(p, q.map, q.x, q.y) and p.note == q.note then dup = true break end
+			if Same(p, q.map, q.x, q.y) then dup = true break end
 		end
-		if not dup then Add(q.map, q.x, q.y, q.note, q.color, from) n = n + 1 end
+		if dup then had = had + 1 else Add(q.map, q.x, q.y, q.note, q.color, from) n = n + 1 end
 	end
 	mod.RefreshPins()
-	return n
+	return n, had
+end
+local function SayHad(had)
+	if had > 0 then ns:Print(L["%d of them already on your map."], had) end
 end
 
 local function FromCode(text)
-	local body = tostring(text or ""):match(CODE:gsub("%p", "%%%0") .. "(%S+)")
-	if not body then return end
+	-- (the rest of its line: notes have spaces in them; cut at the first, a code gave its first pin alone)
+	local body = tostring(text or ""):match(CODE:gsub("%p", "%%%0") .. "([^\r\n]+)")
+	body = body and strtrim(body)
+	if not body or body == "" then return end
 	local pins = {}
 	for part in body:gmatch("[^;]+") do
 		local m, x, y, color, note = strsplit(",", part, 5)
@@ -311,8 +317,9 @@ StaticPopupDialogs.OPENMAP_PINS_SHARED = {
 	button1 = L["Add them"],
 	button2 = L["Ignore"],
 	OnAccept = function(_, batch)
-		local n = AddAll(batch.pins, batch.from)
+		local n, had = AddAll(batch.pins, batch.from)
 		ns:Print(L["Added %d map pin(s) from %s."], n, batch.from)
+		SayHad(had)
 	end,
 	OnHide = function() asking = false end,
 	timeout = 0, whileDead = true, hideOnEscape = true,
@@ -340,7 +347,7 @@ waiter:SetScript("OnUpdate", function(self)
 			incoming[from] = nil
 			if batch.group and mod.db.pinsGroupAdd then
 				local n = AddAll(batch.pins, batch.from)
-				if n > 0 then ns:Print(L["Added %d map pin(s) from %s."], n, batch.from) end
+				if n > 0 then ns:Print(L["Added %d map pin(s) from %s."], n, batch.from) end   -- (unasked: quiet about the rest)
 			else
 				Ask(batch)
 				return
@@ -407,7 +414,9 @@ local function CodeBox(text)
 		codeFrame.import:SetScript("OnClick", function()
 			local pins = FromCode(codeFrame.box:GetText())
 			if not pins or #pins == 0 then ns:Print(L["That isn't a code of map pins (it starts %s)."], CODE) return end
-			ns:Print(L["Added %d map pin(s) from the code."], AddAll(pins))
+			local n, had = AddAll(pins)
+			ns:Print(L["Added %d map pin(s) from the code."], n)
+			SayHad(had)
 			codeFrame:Hide()
 		end)
 	end

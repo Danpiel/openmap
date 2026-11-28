@@ -618,5 +618,6 @@
  "Show the game's real terrain imagery up close, instead of the painted map. Off: the painted map leads, with the minimap detail mixing in as you zoom in.": "在近距離縮放時顯示遊戲的真實地形，而不是繪製的地圖。關閉：繪製的地圖優先，放大時混入小地圖細節。",
  "Terrain view from the whole world": "全世界地形檢視",
  "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.": "不僅在近距離，也在整個世界檢視顯示地形。需開啟地形檢視。",
- "With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button.": "使用控制器時，OpenMap 的設定在地圖上的選單裡：按 B 離開選項，打開地圖，然後在 OpenMap 按鈕上按 A。"
+ "With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button.": "使用控制器時，OpenMap 的設定在地圖上的選單裡：按 B 離開選項，打開地圖，然後在 OpenMap 按鈕上按 A。",
+ "%d of them already on your map.": "其中 %d 個已在你的地圖上。"
 }

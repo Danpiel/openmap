@@ -12,6 +12,7 @@ L["%d changes, newest first."] = "Alterações: %d, das mais recentes às mais a
 L["%d drawn"] = "Desenhos: %d"
 L["%d m"] = "%d m"
 L["%d notes"] = "Notas: %d"
+L["%d of them already on your map."] = "Já estavam no seu mapa: %d."
 L["%d stops"] = "%d escalas"
 L["%d versions"] = "Versões: %d"
 L["%s is also changing the world map. Turn off its world map options (or the addon) so the two don't fight."] = "%s também está alterando o mapa-múndi. Desative as opções de mapa-múndi dele (ou o próprio addon) para que os dois não entrem em conflito."

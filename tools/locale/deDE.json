@@ -624,5 +624,6 @@
  "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.": "Zeigt das Gelände auch aus der ganzen Welt, nicht nur nah herangezoomt. Mit Geländeansicht an.",
  "With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button.": "Mit dem Controller findet Ihr die Einstellungen von OpenMap in seinem Menü auf der Karte: Verlasst die Optionen mit B, öffnet die Karte und drückt A auf der OpenMap-Schaltfläche.",
  "%d highlights recorded: saved (OpenMapDB: worldmap, highlights) once you /reload or log out.": "%d Hervorhebungen aufgezeichnet: gespeichert (OpenMapDB: worldmap, highlights), sobald Ihr /reload eingebt oder Euch ausloggt.",
- "Areas you haven't explored yet: shown as they are, or hidden like Blizzard's own map (blank parchment until you get there).": "Gebiete, die Ihr noch nicht erforscht habt: so, wie sie sind, oder ausgeblendet wie auf Blizzards eigener Karte (leeres Pergament, bis Ihr dort gewesen seid)."
+ "Areas you haven't explored yet: shown as they are, or hidden like Blizzard's own map (blank parchment until you get there).": "Gebiete, die Ihr noch nicht erforscht habt: so, wie sie sind, oder ausgeblendet wie auf Blizzards eigener Karte (leeres Pergament, bis Ihr dort gewesen seid).",
+ "%d of them already on your map.": "%d davon sind schon auf Eurer Karte."
 }

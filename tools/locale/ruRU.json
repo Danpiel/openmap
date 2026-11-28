@@ -618,5 +618,6 @@
  "Show the game's real terrain imagery up close, instead of the painted map. Off: the painted map leads, with the minimap detail mixing in as you zoom in.": "Показывает настоящий рельеф игры вблизи вместо нарисованной карты. Выкл.: нарисованная карта ведёт, а при приближении подмешиваются детали миникарты.",
  "Terrain view from the whole world": "Вид местности на весь мир",
  "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.": "Показывает рельеф и в масштабе всего мира, а не только вблизи. При включённом виде местности.",
- "With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button.": "С геймпадом настройки OpenMap находятся в его меню на карте: выйдите из настроек кнопкой B, откройте карту и нажмите A на кнопке OpenMap."
+ "With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button.": "С геймпадом настройки OpenMap находятся в его меню на карте: выйдите из настроек кнопкой B, откройте карту и нажмите A на кнопке OpenMap.",
+ "%d of them already on your map.": "Уже есть на вашей карте: %d."
 }

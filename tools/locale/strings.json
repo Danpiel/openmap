@@ -33,7 +33,7 @@
  {
   "en": "%d drawn",
   "where": [
-   "Map/Pins.lua:483"
+   "Map/Pins.lua:492"
   ]
  },
  {
@@ -52,6 +52,12 @@
   "en": "%d notes",
   "where": [
    "Map/Paint.lua:479"
+  ]
+ },
+ {
+  "en": "%d of them already on your map.",
+  "where": [
+   "Map/Pins.lua:294"
   ]
  },
  {
@@ -75,7 +81,7 @@
  {
   "en": "%s shared %d map pin(s) with you:",
   "where": [
-   "Map/Pins.lua:329"
+   "Map/Pins.lua:336"
   ]
  },
  {
@@ -112,7 +118,7 @@
   "en": "... and %d more",
   "where": [
    "Map/Friends.lua:580",
-   "Map/Pins.lua:327"
+   "Map/Pins.lua:334"
   ]
  },
  {
@@ -166,7 +172,7 @@
  {
   "en": "A code to copy and paste anywhere: another player adds it with their OpenMap (Pins, Import).",
   "where": [
-   "Map/Pins.lua:593"
+   "Map/Pins.lua:602"
   ]
  },
  {
@@ -190,13 +196,13 @@
  {
   "en": "A pin you drop becomes the waypoint, which other addons route to (Shortest Path Forever). Off, the waypoint is left as it is: the pin's Follow sets it.",
   "where": [
-   "Map/Pins.lua:841"
+   "Map/Pins.lua:850"
   ]
  },
  {
   "en": "A pin you drop goes to your party or raid once its card is closed (those with OpenMap are asked whether to add it).",
   "where": [
-   "Map/Pins.lua:843"
+   "Map/Pins.lua:852"
   ]
  },
  {
@@ -232,26 +238,26 @@
  {
   "en": "Add the pins",
   "where": [
-   "Map/Pins.lua:406"
+   "Map/Pins.lua:413"
   ]
  },
  {
   "en": "Add them",
   "where": [
-   "Map/Pins.lua:311"
+   "Map/Pins.lua:317"
   ]
  },
  {
   "en": "Added %d map pin(s) from %s.",
   "where": [
-   "Map/Pins.lua:315",
-   "Map/Pins.lua:343"
+   "Map/Pins.lua:321",
+   "Map/Pins.lua:350"
   ]
  },
  {
   "en": "Added %d map pin(s) from the code.",
   "where": [
-   "Map/Pins.lua:410"
+   "Map/Pins.lua:418"
   ]
  },
  {
@@ -278,7 +284,7 @@
   "en": "Alt-click: delete it",
   "where": [
    "Map/Pins.lua:140",
-   "Map/Pins.lua:734"
+   "Map/Pins.lua:743"
   ]
  },
  {
@@ -342,7 +348,7 @@
  {
   "en": "As a code",
   "where": [
-   "Map/Pins.lua:756"
+   "Map/Pins.lua:765"
   ]
  },
  {
@@ -373,7 +379,7 @@
   "en": "Auto-add group's pins",
   "where": [
    "Map/Panel.lua:426",
-   "Map/Pins.lua:844"
+   "Map/Pins.lua:853"
   ]
  },
  {
@@ -466,7 +472,7 @@
  {
   "en": "Blizzard's waypoint and its arrow on it (and TomTom's, if you use it).",
   "where": [
-   "Map/Pins.lua:546"
+   "Map/Pins.lua:555"
   ]
  },
  {
@@ -651,7 +657,7 @@
    "Map/Paint.lua:531",
    "Map/Paint.lua:536",
    "Map/Paint.lua:540",
-   "Map/Pins.lua:780",
+   "Map/Pins.lua:789",
    "Map/Sketch.lua:514",
    "Map/Sketch.lua:521",
    "Map/Sketch.lua:525"
@@ -685,7 +691,7 @@
   "en": "Click: go there",
   "where": [
    "Map/Paint.lua:386",
-   "Map/Pins.lua:731"
+   "Map/Pins.lua:740"
   ]
  },
  {
@@ -783,13 +789,13 @@
  {
   "en": "Code",
   "where": [
-   "Map/Pins.lua:588"
+   "Map/Pins.lua:597"
   ]
  },
  {
   "en": "Colour",
   "where": [
-   "Map/Pins.lua:506"
+   "Map/Pins.lua:515"
   ]
  },
  {
@@ -843,13 +849,13 @@
   "en": "Ctrl-click drops a pin",
   "where": [
    "Map/Panel.lua:408",
-   "Map/Pins.lua:848"
+   "Map/Pins.lua:857"
   ]
  },
  {
   "en": "Ctrl-click on the map drops a pin. Turn it off if another addon drops its own pin on Ctrl-click (Map Pin Enhanced): the menu's Drop a pin still works.",
   "where": [
-   "Map/Pins.lua:849"
+   "Map/Pins.lua:858"
   ]
  },
  {
@@ -907,20 +913,20 @@
   "en": "Delete",
   "where": [
    "Map/Paint.lua:207",
-   "Map/Pins.lua:598",
-   "Map/Pins.lua:789"
+   "Map/Pins.lua:607",
+   "Map/Pins.lua:798"
   ]
  },
  {
   "en": "Delete all %d map pins?",
   "where": [
-   "Map/Pins.lua:782"
+   "Map/Pins.lua:791"
   ]
  },
  {
   "en": "Delete every map pin (you're asked first). One at a time: Alt-click it.",
   "where": [
-   "Map/Pins.lua:783"
+   "Map/Pins.lua:792"
   ]
  },
  {
@@ -935,7 +941,7 @@
    "Map/Dungeons.lua:912",
    "Map/Dungeons.lua:2180",
    "Map/Paint.lua:544",
-   "Map/Pins.lua:596",
+   "Map/Pins.lua:605",
    "Map/Sketch.lua:531",
    "Map/Sketch.lua:650"
   ]
@@ -979,14 +985,14 @@
  {
   "en": "Draw more",
   "where": [
-   "Map/Pins.lua:482"
+   "Map/Pins.lua:491"
   ]
  },
  {
   "en": "Draw on the map",
   "where": [
-   "Map/Pins.lua:482",
-   "Map/Pins.lua:552",
+   "Map/Pins.lua:491",
+   "Map/Pins.lua:561",
    "Map/Sketch.lua:426",
    "Map/Sketch.lua:662"
   ]
@@ -1000,7 +1006,7 @@
  {
   "en": "Draw on the map with the pen, attached to this pin: deleting the pin takes its drawing too.",
   "where": [
-   "Map/Pins.lua:563"
+   "Map/Pins.lua:572"
   ]
  },
  {
@@ -1018,7 +1024,7 @@
  {
   "en": "Drawing",
   "where": [
-   "Map/Pins.lua:551"
+   "Map/Pins.lua:560"
   ]
  },
  {
@@ -1036,7 +1042,7 @@
  {
   "en": "Drawing: the tray is below",
   "where": [
-   "Map/Pins.lua:483"
+   "Map/Pins.lua:492"
   ]
  },
  {
@@ -1228,25 +1234,25 @@
  {
   "en": "Every pin as a code to copy and paste anywhere.",
   "where": [
-   "Map/Pins.lua:756"
+   "Map/Pins.lua:765"
   ]
  },
  {
   "en": "Every pin at once: as a code to copy, to your party or raid, or to your guild.",
   "where": [
-   "Map/Pins.lua:752"
+   "Map/Pins.lua:761"
   ]
  },
  {
   "en": "Every pin to your guild (those with OpenMap are asked whether to add them).",
   "where": [
-   "Map/Pins.lua:758"
+   "Map/Pins.lua:767"
   ]
  },
  {
   "en": "Every pin to your party or raid (those with OpenMap are asked whether to add them).",
   "where": [
-   "Map/Pins.lua:757"
+   "Map/Pins.lua:766"
   ]
  },
  {
@@ -1386,8 +1392,8 @@
   "en": "Follow",
   "where": [
    "Map/Pins.lua:195",
-   "Map/Pins.lua:538",
-   "Map/Pins.lua:619"
+   "Map/Pins.lua:547",
+   "Map/Pins.lua:628"
   ]
  },
  {
@@ -1406,7 +1412,7 @@
   "en": "Follow new pins",
   "where": [
    "Map/Panel.lua:409",
-   "Map/Pins.lua:840"
+   "Map/Pins.lua:849"
   ]
  },
  {
@@ -1489,14 +1495,14 @@
   "en": "Group",
   "where": [
    "Map/Nav.lua:1122",
-   "Map/Pins.lua:573"
+   "Map/Pins.lua:582"
   ]
  },
  {
   "en": "Guild",
   "where": [
    "Map/Friends.lua:558",
-   "Map/Pins.lua:574"
+   "Map/Pins.lua:583"
   ]
  },
  {
@@ -1627,13 +1633,13 @@
  {
   "en": "Ignore",
   "where": [
-   "Map/Pins.lua:312"
+   "Map/Pins.lua:318"
   ]
  },
  {
   "en": "Import",
   "where": [
-   "Map/Pins.lua:746"
+   "Map/Pins.lua:755"
   ]
  },
  {
@@ -1687,7 +1693,7 @@
  {
   "en": "Keep the pin as it is (Enter, or the X, too)",
   "where": [
-   "Map/Pins.lua:596"
+   "Map/Pins.lua:605"
   ]
  },
  {
@@ -1856,40 +1862,40 @@
    "Map/Nav.lua:476",
    "Map/Nav.lua:547",
    "Map/Pins.lua:134",
-   "Map/Pins.lua:493",
-   "Map/Pins.lua:616",
-   "Map/Pins.lua:728",
+   "Map/Pins.lua:502",
+   "Map/Pins.lua:625",
+   "Map/Pins.lua:737",
    "Map/Sketch.lua:350"
   ]
  },
  {
   "en": "Map pins",
   "where": [
-   "Map/Pins.lua:680"
+   "Map/Pins.lua:689"
   ]
  },
  {
   "en": "Map pins (%d)",
   "where": [
-   "Map/Pins.lua:656"
+   "Map/Pins.lua:665"
   ]
  },
  {
   "en": "Map pins your group, guild or a player shares with you: you're asked whether to add them. Off, they're ignored.",
   "where": [
-   "Map/Pins.lua:839"
+   "Map/Pins.lua:848"
   ]
  },
  {
   "en": "Map pins your party or raid shares with you are added at once, without asking.",
   "where": [
-   "Map/Pins.lua:845"
+   "Map/Pins.lua:854"
   ]
  },
  {
   "en": "Map pins: Ctrl-C to copy, then paste them anywhere (another player's OpenMap: Pins, Import).",
   "where": [
-   "Map/Pins.lua:416"
+   "Map/Pins.lua:425"
   ]
  },
  {
@@ -2070,7 +2076,7 @@
  {
   "en": "No pins yet: Ctrl-click the map, or the menu's Drop a pin.",
   "where": [
-   "Map/Pins.lua:697"
+   "Map/Pins.lua:706"
   ]
  },
  {
@@ -2113,7 +2119,7 @@
  {
   "en": "Nothing drawn on it yet",
   "where": [
-   "Map/Pins.lua:483"
+   "Map/Pins.lua:492"
   ]
  },
  {
@@ -2372,13 +2378,13 @@
  {
   "en": "Paste a code of map pins here (Ctrl-V), then Add the pins.",
   "where": [
-   "Map/Pins.lua:419"
+   "Map/Pins.lua:428"
   ]
  },
  {
   "en": "Paste a code of map pins someone gave you.",
   "where": [
-   "Map/Pins.lua:746"
+   "Map/Pins.lua:755"
   ]
  },
  {
@@ -2404,7 +2410,7 @@
   "en": "Pins others share with you",
   "where": [
    "Map/Panel.lua:424",
-   "Map/Pins.lua:838"
+   "Map/Pins.lua:847"
   ]
  },
  {
@@ -2637,13 +2643,13 @@
  {
   "en": "Right-click on the map steps out to the zone or continent around it. Off, right-click is left to the map and other addons (Questie's objectives); the menu's way out still works.",
   "where": [
-   "Map/Pins.lua:847"
+   "Map/Pins.lua:856"
   ]
  },
  {
   "en": "Right-click zooms out",
   "where": [
-   "Map/Pins.lua:846"
+   "Map/Pins.lua:855"
   ]
  },
  {
@@ -2661,7 +2667,7 @@
  {
   "en": "Right-click: open its card",
   "where": [
-   "Map/Pins.lua:732"
+   "Map/Pins.lua:741"
   ]
  },
  {
@@ -2711,13 +2717,13 @@
   "en": "Send new pins to group",
   "where": [
    "Map/Panel.lua:425",
-   "Map/Pins.lua:842"
+   "Map/Pins.lua:851"
   ]
  },
  {
   "en": "Share all",
   "where": [
-   "Map/Pins.lua:751"
+   "Map/Pins.lua:760"
   ]
  },
  {
@@ -2736,15 +2742,15 @@
  {
   "en": "Share:",
   "where": [
-   "Map/Pins.lua:570"
+   "Map/Pins.lua:579"
   ]
  },
  {
   "en": "Shared by %s",
   "where": [
    "Map/Pins.lua:136",
-   "Map/Pins.lua:617",
-   "Map/Pins.lua:730"
+   "Map/Pins.lua:626",
+   "Map/Pins.lua:739"
   ]
  },
  {
@@ -2764,7 +2770,7 @@
   "where": [
    "Map/Nav.lua:366",
    "Map/Pins.lua:139",
-   "Map/Pins.lua:733"
+   "Map/Pins.lua:742"
   ]
  },
  {
@@ -2869,14 +2875,14 @@
  {
   "en": "Stop drawing",
   "where": [
-   "Map/Pins.lua:482"
+   "Map/Pins.lua:491"
   ]
  },
  {
   "en": "Stop following",
   "where": [
    "Map/Pins.lua:195",
-   "Map/Pins.lua:619"
+   "Map/Pins.lua:628"
   ]
  },
  {
@@ -2933,7 +2939,7 @@
  {
   "en": "Target",
   "where": [
-   "Map/Pins.lua:575"
+   "Map/Pins.lua:584"
   ]
  },
  {
@@ -2966,7 +2972,7 @@
  {
   "en": "That isn't a code of map pins (it starts %s).",
   "where": [
-   "Map/Pins.lua:409"
+   "Map/Pins.lua:416"
   ]
  },
  {
@@ -3165,13 +3171,13 @@
  {
   "en": "To your group",
   "where": [
-   "Map/Pins.lua:757"
+   "Map/Pins.lua:766"
   ]
  },
  {
   "en": "To your guild",
   "where": [
-   "Map/Pins.lua:758"
+   "Map/Pins.lua:767"
   ]
  },
  {
@@ -3370,7 +3376,7 @@
  {
   "en": "Whispered to your target (if they have OpenMap, they're asked whether to add it).",
   "where": [
-   "Map/Pins.lua:575"
+   "Map/Pins.lua:584"
   ]
  },
  {
@@ -3512,7 +3518,7 @@
  {
   "en": "Your guild (those with OpenMap are asked whether to add it).",
   "where": [
-   "Map/Pins.lua:574"
+   "Map/Pins.lua:583"
   ]
  },
  {
@@ -3549,7 +3555,7 @@
  {
   "en": "Your party or raid (those with OpenMap are asked whether to add it).",
   "where": [
-   "Map/Pins.lua:573"
+   "Map/Pins.lua:582"
   ]
  },
  {
@@ -3665,7 +3671,7 @@
  {
   "en": "drawing",
   "where": [
-   "Map/Pins.lua:667"
+   "Map/Pins.lua:676"
   ]
  },
  {
@@ -3689,7 +3695,7 @@
  {
   "en": "followed",
   "where": [
-   "Map/Pins.lua:667"
+   "Map/Pins.lua:676"
   ]
  },
  {

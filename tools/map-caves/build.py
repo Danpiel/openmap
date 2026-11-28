@@ -73,7 +73,10 @@ for r in table("UiMapArtTile", CATA):
         tiles.setdefault(r["UiMapArtID"], {})[(int(r["RowIndex"]), int(r["ColIndex"]))] = r["FileDataID"]
 
 # later expansions' maps of the same places (classic has none of these)
-SKIP_NAMES = {"Dalaran", "New Tinkertown", "Light's Hope Chapel", "Caverns of Time"}
+SKIP_NAMES = {"Dalaran", "New Tinkertown", "Light's Hope Chapel", "Caverns of Time",
+              # (Cataclysm's remade cave under the old name: its page's tunnels aren't Forever's, which the
+              # game's minimap draws; left to the cave's own minimap pictures, minimap.py, #512)
+              "Frostmane Hold"}
 # and only places Forever's world has: a micro map named for an area in its own AreaTable (not
 # Greymane Manor in Gilneas, Spitescale Cavern on the remade Echo Isles, Legion's Keeper's Rest and
 # Karazhan Catacombs), or one of these, places classic has under no name of their own
