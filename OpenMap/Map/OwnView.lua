@@ -110,8 +110,10 @@ local function PlaceIcons()
 					fixed = icon.HasFixedFrameLevel and icon:HasFixedFrameLevel() or false }
 				levelOf[icon] = was
 				moved[icon] = icon:GetParent() or false
-				icon:SetParent(iconLayer)
+				-- (read before it's given the layer: a frame given another parent takes its strata, and the
+				-- layer's HIGH was given back with the icon to its pin)
 				was.strata = was.strata or icon:GetFrameStrata()
+				icon:SetParent(iconLayer)
 				icon:SetFrameStrata(ICON_STRATA)
 				-- (Questie fixes its icons' levels, from 2015 up: a fixed level stays put whatever the parent's,
 				-- under the view's art. Over the layer here, in Questie's own order; given back as the view ends)
@@ -131,28 +133,29 @@ local function PlaceIcons()
 end
 mod.OwnPlaceIcons = PlaceIcons
 
--- the icons given back: to the pin they were on, centred on it as the library has them; hidden otherwise.
--- Not to a pin that has let it go: the library's pin, released, hands its icon to UIParent (HereBeDragons'
--- OnReleased), and one taken from there was given back to the middle of the screen, shown, as the map closed
+-- the icons given back: to the pin they were on, centred on it as the library has them, if it holds them
+-- still (pin.icon); else hidden, unanchored, on UIParent, as the library keeps an icon its pin let go
+-- (HereBeDragons' OnReleased). One taken from UIParent was given back to the middle of the screen, shown, as
+-- the map closed (#448 #510); one given to a pin let go since sat in the library's pool under whichever icon
+-- took that pin next; one left hidden on the view wasn't noted by the next fight's, its level never given back
 local function GiveBackIcons()
 	for icon, parent in pairs(moved) do
 		if icon:GetParent() == iconLayer then
 			icon:ClearAllPoints()
 			local was = levelOf[icon]
-			if parent and (parent == UIParent or (parent.icon ~= nil and parent.icon ~= icon)) then parent = false end
-			if parent then
-				icon:SetParent(parent)
-				if was then
-					if icon.SetFixedFrameLevel then icon:SetFixedFrameLevel(false) end
-					if was.strata then icon:SetFrameStrata(was.strata) end
-					icon:SetFrameLevel(was.level)
-					if was.fixed and icon.SetFixedFrameLevel then icon:SetFixedFrameLevel(true) end
-				end
-				icon:SetPoint("CENTER", parent, "CENTER")
-				if parent.IsShown and parent:IsShown() then icon:Show() else icon:Hide() end
+			local holder = parent and parent.icon == icon and parent or nil
+			icon:SetParent(holder or UIParent)
+			if was then
+				if icon.SetFixedFrameLevel then icon:SetFixedFrameLevel(false) end
+				if was.strata then icon:SetFrameStrata(was.strata) end
+				icon:SetFrameLevel(was.level)
+				if was.fixed and icon.SetFixedFrameLevel then icon:SetFixedFrameLevel(true) end
+			end
+			if holder then
+				icon:SetPoint("CENTER", holder, "CENTER")
+				if holder:IsShown() then icon:Show() else icon:Hide() end
 			else
 				icon:Hide()
-				if was and was.strata then icon:SetFrameStrata(was.strata) end
 			end
 		end
 	end
