@@ -28,7 +28,8 @@
 -- panel), OpenMap's menu, the pins' list and cards, the quill, and Report a problem (without its note
 -- step: the game's popups run the Gamepad UI's own code), and the quests in your log (Quests.lua: every
 -- one is OpenMap's icon here, Blizzard's pins being on its map under this view, unseen), with the
--- "!" of the ones to start in the zone Blizzard's map is on. Not yet: the quest log's quest areas.
+-- "!" of the ones to start in the zone Blizzard's map is on, and your corpse. A quest picked in the quest
+-- log beside the map has the view go to its icon. Not yet: the quest log's quest areas.
 --------------------------------------------------------------------------------
 
 local _, ns = ...
@@ -463,6 +464,104 @@ function mod.PadQuestFocus(questID, mapID)
 	ShowArea()
 end
 
+-- A quest picked in the quest log beside the map (its details opened: the D-pad's A or a click there, the
+-- tracker; or focused, the pad's X): the view goes to its icon, its zone in view, as the usual map follows
+-- Blizzard's to that zone. Blizzard's map underneath goes there itself for its details
+-- (QuestMapFrame_ShowQuestDetails: GetQuestUiMapID, the zone to turn it in once it's complete), unseen;
+-- this view is OpenMap's and didn't follow it
+local picked                    -- { quest, map } the view went to (Blizzard's call runs again inside itself)
+
+-- (mapID: the quest log's map for it, its details' if they're up, else the game's for it)
+local function ToQuest(questID, mapID)
+	if not questID then return end
+	if not (built and On() and view:IsShown()) then
+		diag.quest = ("quest %s picked, the view not up"):format(tostring(questID))
+		return
+	end
+	if not mapID then
+		local find = _G.GetQuestUiMapID
+		if find then
+			local ok, id = pcall(find, questID)
+			if ok then mapID = id end
+		end
+	end
+	if mapID == 0 then mapID = nil end
+	if picked and picked[1] == questID and picked[2] == mapID then return end
+	picked = { questID, mapID }
+	local wu, wv, zone
+	if mod.QuestWorld then wu, wv, zone = mod.QuestWorld(questID, mapID) end
+	diag.quest = ("quest %s on map %s: icon %s"):format(tostring(questID), tostring(mapID),
+		wu and ("%.3f, %.3f"):format(wu, wv) or "none")
+	zone = zone or mapID
+	-- (the zone it's in, whole: a city's or a cave's quest, the zone round it)
+	while zone and not Stitchable(zone) do
+		local info = C_Map.GetMapInfo(zone)
+		zone = info and info.parentMapID and info.parentMapID > 0 and info.parentMapID or nil
+	end
+	if not wu and zone and zone ~= WORLD then
+		local l, r, t, b = S.Rect(zone)
+		wu, wv = (l + r) / 2, (t + b) / 2
+	end
+	if not wu then
+		diag.quest = diag.quest .. ", nowhere to go"
+		return
+	end
+	GlideTo(wu, wv, (zone and zone ~= WORLD) and FitZoom(zone) or zoom)
+	diag.quest = diag.quest .. (", went to %.3f, %.3f"):format(wu, wv)
+end
+
+-- Your corpse, as Blizzard's map shows it (its DeathMapDataProvider: the game's corpse position on the map
+-- it's on, its CorpsePinTemplate's tombstone). Blizzard's is on its map under this view, unseen
+local CORPSE = { texture = "Interface\\Minimap\\POIIcons", coords = { 0.56640625, 0.6328125, 0.001953125, 0.03515625 }, size = 24 }
+local corpse = {}               -- { set, u, v (where it's drawn) }
+
+-- where your corpse is: on the map you're on, else one it's in (the game gives it only on a map that has it)
+local function CorpseWorld()
+	if not (C_DeathInfo and C_DeathInfo.GetCorpseMapPosition and mod.ToWorld) then return end
+	local id = ns.Safe.PlayerPos()
+	local tried = {}
+	while id and id > 0 do
+		if S.Rect(id) then
+			local ok, pos = pcall(C_DeathInfo.GetCorpseMapPosition, id)
+			local x, y
+			if ok and pos then x, y = ns.Safe.XY(pos) end
+			if type(x) == "number" and type(y) == "number" then
+				diag.corpse = ("on map %d at %.3f, %.3f"):format(id, x, y)
+				return mod.ToWorld(id, x, y)
+			end
+			tried[#tried + 1] = id .. (not ok and " (error)" or pos and " (unreadable)" or "")
+		end
+		local info = C_Map.GetMapInfo(id)
+		id = info and info.parentMapID
+	end
+	diag.corpse = #tried > 0 and ("none on maps " .. table.concat(tried, ", ")) or "no map to ask"
+end
+
+local function CorpseEnter(pin)
+	GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
+	GameTooltip:SetText(_G.CORPSE_RED or _G.CORPSE or "Corpse")
+	GameTooltip:Show()
+end
+
+local function UpdateCorpse()
+	local set = corpse.set
+	if not set then
+		set = S.PinSet("corpse", 0, 6)
+		corpse.set = set
+	end
+	local cu, cv
+	if built and On() then cu, cv = CorpseWorld() end
+	if cu == corpse.u and cv == corpse.v then return end
+	if mod.PadViewForget then mod.PadViewForget(set.pins) end
+	S.ClearPinSet(set)
+	corpse.u, corpse.v = cu, cv
+	if not cu then return end
+	local pin = S.AddPin(set, cu, cv, CORPSE, {})
+	pin:SetScript("OnEnter", CorpseEnter)
+	pin:SetScript("OnLeave", GameTooltip_Hide)
+	pin.openmapNoPress = true       -- (A over it zooms in, as beside it)
+end
+
 --------------------------------------------------------------------------------
 -- Other addons' icons: Questie's, TomTom's, gatherers' ... HereBeDragons (each addon's copy of its pins
 -- library) puts each on Blizzard's map, under this view and unseen; there, each map change places every
@@ -619,6 +718,7 @@ end
 
 -- the icon under the cursor gets the mouse's enter and leave (its tooltip, its highlight), as on the
 -- usual map (Gamepad.lua)
+local questieTipUp              -- the tooltip QuestieTip showed for the hovered icon (hidden as it's left)
 local function Enter(pin)
 	if pin == hovered then return end
 	local was = hovered
@@ -627,13 +727,16 @@ local function Enter(pin)
 		if was.UnlockHighlight then was:UnlockHighlight() end
 		local leave = was:GetScript("OnLeave")
 		if leave then pcall(leave, was, false) end
-		local own = _G.QuestieGamepadMapTooltip
-		if questieShown[was] and own and own ~= GameTooltip then own:Hide() end
+		-- (Questie's tooltip hidden whether or not its icon is still on the view: one Questie drew again, or one
+		-- gone out of view, left it up, even after the map closed)
+		if questieTipUp then questieTipUp:Hide() questieTipUp = nil end
+		if GameTooltip and GameTooltip.IsOwned and GameTooltip:IsOwned(was) then GameTooltip:Hide() end
 	end
 	if pin then
 		if pin.LockHighlight then pin:LockHighlight() end
 		if questieShown[pin] and questieAt[pin] and questieAt[pin][3] then   -- (Questie's: its tooltip from this view)
-			QuestieTip(pin, _G.QuestieGamepadMapTooltip or GameTooltip)
+			questieTipUp = _G.QuestieGamepadMapTooltip or GameTooltip
+			QuestieTip(pin, questieTipUp)
 		else
 			local enter = pin:GetScript("OnEnter")
 			if enter then pcall(enter, pin, false) end
@@ -738,6 +841,7 @@ local function OnUpdate(_, elapsed)
 	if groupWait <= 0 then
 		groupWait = GROUP_EVERY
 		if mod.RefreshGroup then pcall(mod.RefreshGroup) end
+		pcall(UpdateCorpse)
 	end
 	if dirty then Apply() end
 	Pointer(x, y)
@@ -944,6 +1048,11 @@ local function Show()
 	view:Show()
 	dirty = true
 	pcall(RememberWaypoint)
+	pcall(UpdateCorpse)
+	-- (opened for a quest's details, the tracker's click: to that quest, as they'd have it)
+	local d = _G.QuestMapFrame and QuestMapFrame.DetailsFrame
+	picked = nil
+	if d and d:IsShown() and d.questID then ToQuest(d.questID, d.questMapID) end
 	if mod.OnPadView then mod.OnPadView(true) end   -- (API.lua: other addons told)
 end
 
@@ -961,7 +1070,7 @@ local function Hide()
 	area.hoverQ, area.hoverM = nil, nil
 	ShowArea()
 	if built then pcall(place.Blizzard, 1) end
-	glide, lastX, lastY = nil, nil, nil
+	glide, lastX, lastY, picked = nil, nil, nil, nil
 	if sc and sc.Child then sc.Child:SetAlpha(1) end
 	if mod.OnPadView then mod.OnPadView(false) end
 end
@@ -990,6 +1099,12 @@ function mod.PadViewDiag()
 		tostring(On()), diag.started, diag.setup, diag.shows, diag.why, tostring(view and view:IsShown() or false),
 		view and ("%.0f x %.0f"):format(view:GetWidth(), view:GetHeight()) or "-",
 		diag.panel or tostring(mod.PanelBuilt and mod.PanelBuilt() or false))
+	ns:Print("Quest log: hooked %s; last: %s. Corpse: %s.", diag.questHooks or "nothing", diag.quest or "none picked yet",
+		diag.corpse or "not looked for yet")
+	if mod.QuestsPadDiag then
+		local ok, line = pcall(mod.QuestsPadDiag)
+		ns:Print("%s", ok and line or ("Quest icons: " .. tostring(line)))
+	end
 end
 
 -- The waypoint. Blizzard's own, the left stick pressed (GamepadTryPlaceWaypoint), goes where its cursor is
@@ -1184,6 +1299,18 @@ local function Setup()
 	if map.NavigateToParentMap then
 		hooksecurefunc(map, "NavigateToParentMap", function() if view:IsShown() then Step(false) end end)
 	end
+	-- a quest's details opened in the quest log beside the map: the view to that quest (ToQuest)
+	if type(_G.QuestMapFrame_ShowQuestDetails) == "function" then
+		diag.questHooks = "details"
+		hooksecurefunc("QuestMapFrame_ShowQuestDetails", function(questID)
+			local d = _G.QuestMapFrame and QuestMapFrame.DetailsFrame
+			ToQuest(questID, d and d.questMapID)
+		end)
+	end
+	local details = _G.QuestMapFrame and QuestMapFrame.DetailsFrame
+	if details and details.HookScript then
+		details:HookScript("OnHide", function() picked = nil end)   -- (the same quest again goes to it again)
+	end
 	-- the left stick pressed: its waypoint put again where this view's cursor is (PadPressed)
 	if map.GamepadTryPlaceWaypoint then
 		hooksecurefunc(map, "GamepadTryPlaceWaypoint", function()
@@ -1200,7 +1327,19 @@ local function Setup()
 	end)
 	local owner = {}
 	ns.RegisterEvent(owner, "USER_WAYPOINT_UPDATED", OnWaypoint)
-	ns.RegisterEvent(owner, "SUPER_TRACKING_CHANGED", function() if built and mod.RefreshWaypoint then pcall(mod.RefreshWaypoint) end end)
+	ns.RegisterEvent(owner, "SUPER_TRACKING_CHANGED", function()
+		if built and mod.RefreshWaypoint then pcall(mod.RefreshWaypoint) end
+		-- X on a quest in the log or its details (Blizzard's FocusSelectedQuest, bound as a closure made as its
+		-- map was set up, so not hookable): focused, the view to it; unfocused, left as it is
+		local inLog = (map.IsQuestFocused and map:IsQuestFocused()) or (map.IsQuestDetailsFocused and map:IsQuestDetailsFocused())
+		local q = C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID and C_SuperTrack.GetSuperTrackedQuestID()
+		if inLog and q and q ~= 0 then
+			picked = nil
+			ToQuest(q)
+		end
+	end)
+	diag.questHooks = (diag.questHooks and diag.questHooks .. ", " or "") .. "focus"
+
 	ns.RegisterEvent(owner, "INPUT_DEVICE_INTERFACE_TRANSITION", function()
 		if map:IsShown() then if On() then Show() else Hide() end end
 	end)
