@@ -620,5 +620,10 @@
  "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.": "Показывает рельеф и в масштабе всего мира, а не только вблизи. При включённом виде местности.",
  "With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button.": "С геймпадом настройки OpenMap находятся в его меню на карте: выйдите из настроек кнопкой B, откройте карту и нажмите A на кнопке OpenMap.",
  "%d of them already on your map.": "Уже есть на вашей карте: %d.",
- "a quicker first opening of the map after a login": "более быстрое первое открытие карты после входа в игру"
+ "a quicker first opening of the map after a login": "более быстрое первое открытие карты после входа в игру",
+ "Use the game's own map pin": "Метка на карте от игры",
+ "Ctrl-click and Blizzard's map pin button set the game's own map pin, as without addons (other addons that follow it see it, Map Pin Enhanced). Your OpenMap pins stay, and the menu's Drop a pin still adds them.": "Ctrl+щелчок и кнопка метки Blizzard ставят собственную метку игры, как без модификаций (её видят и другие модификации, которые за ней следят: Map Pin Enhanced). Ваши метки OpenMap остаются, а «Поставить метку» в меню по-прежнему их добавляет.",
+ "Click: follow it": "Щелчок: отслеживать",
+ "Ctrl-click or Alt-click: remove it": "Ctrl+щелчок или Alt+щелчок: убрать",
+ "Ctrl-click or Alt-click: delete it": "Ctrl+щелчок или Alt+щелчок: удалить"
 }

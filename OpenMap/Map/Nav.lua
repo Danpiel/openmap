@@ -4,8 +4,9 @@
 --   reopen       choose player-centred, zone-centred, always remember, or remember
 --                only while the player is still inside the previous view; centred on
 --                the player in a cave, where its map is up (Close.lua)
---   waypoints    Ctrl-click the map to drop Blizzard's map pin there (and a
---                TomTom arrow, if TomTom is on); click the pin to clear it
+--   waypoints    the game's waypoint (and a TomTom arrow, if TomTom is on) on the
+--                whole stitched map: click it to follow it or not, Ctrl- or
+--                Alt-click to clear it
 --   search       type a zone, city, dungeon or flight master and glide to it (on the
 --                window's title bar)
 --   group        party and raid members as class-coloured dots with a gold
@@ -182,6 +183,9 @@ end
 
 local wpSet, RefreshWaypoint
 local WAYPOINT = { atlas = "Waypoint-MapPin-Tracked", texture = "Interface\\Minimap\\Ping\\ping5", size = 30 }
+-- (the game's own, not followed: as the game draws it)
+local WAYPOINT_IDLE = { atlas = "Waypoint-MapPin-Untracked", texture = "Interface\\Minimap\\Ping\\ping5", size = 24 }
+local NEAR = 5e-4               -- (two points this close on a map are one: Pins.lua's)
 
 -- With the controller view up (PadView.lua), OpenMap's own changes to the game's waypoint wait until the map
 -- closes. SetUserWaypoint and ClearUserWaypoint send USER_WAYPOINT_UPDATED inside the call (SynchronousEvent
@@ -260,7 +264,16 @@ local function ClearPin()
 	RefreshWaypoint()
 end
 
--- our pin: a click removes it, a chat-link click (Shift) puts Blizzard's link to it in chat
+-- the game's waypoint followed (its arrow): true, false, or nil (no way to tell)
+local function Followed()
+	if not (C_SuperTrack and C_SuperTrack.IsSuperTrackingUserWaypoint) then return end
+	local ok, on = pcall(C_SuperTrack.IsSuperTrackingUserWaypoint)
+	if ok and type(on) == "boolean" then return on end
+end
+
+-- our marker of the waypoint, its clicks as the game's own pin's, and as OpenMap's pins' (#524): Ctrl-click or
+-- Alt-click takes it off; a click follows it or stops following it, the pin staying (our own waypoint, not the
+-- game's: a click takes it off); a chat-link click (Shift) puts Blizzard's link to it in chat
 local function PinClick()
 	if IsModifiedClick and IsModifiedClick("CHATLINK") then
 		local ok, link = pcall(C_Map.GetUserWaypointHyperlink or nop)
@@ -270,7 +283,14 @@ local function PinClick()
 		end
 		return
 	end
-	ClearPin()
+	local mapID, _, _, own = mod.WaypointPoint()
+	local followed = Followed()
+	if IsControlKeyDown() or IsAltKeyDown() or not mapID or own or followed == nil then ClearPin() return end
+	-- (not in a fight: the tracker's redraw from OpenMap's code fails then, #295)
+	ns.OutOfCombat("waypointFollow", function()
+		pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, not followed)
+		RefreshWaypoint()
+	end)
 end
 
 -- On the stitched map the pin is always ours, never Blizzard's: a click on Blizzard's runs in
@@ -294,6 +314,9 @@ end
 local zoning = false
 function mod.ZoneWaypoint()
 	if zoning or InCombatLockdown() or not (mod.IsStitched and mod.IsStitched()) or not map or not map:IsShown() then return end   -- (#295)
+	-- (set by a click on the map, which is still going on: put where it was as it ends, mod.GameWaypointClicked)
+	local press = sc and sc.mouseButtonInfo and sc.mouseButtonInfo.LeftButton
+	if press and press.down then return end
 	local mapID, x, y = BlizzardPin()
 	if not mapID or not x then return end
 	local info = C_Map.GetMapInfo(mapID)
@@ -315,28 +338,97 @@ function mod.ZoneWaypoint()
 	zoning = false
 end
 
--- In a fight the map is OpenMap's own view (OwnView.lua): a Ctrl-click (with "Ctrl-click drops a pin" off) is
--- Blizzard's waypoint, which its canvas under the view never gets then: set here as Blizzard's would be, on the
--- zone under the cursor, and followed. True if set
-function mod.OwnViewWaypoint()
-	if not mod.CursorWorld then return false end
+-- the game's waypoint set (or, with no point, taken off) from OpenMap's code, out of a fight only (#295): with the
+-- controller view up, held till the map closes (above). A newer choice than any held one: that's dropped
+local function WriteWaypoint(mapID, x, y, follow)
+	if InCombatLockdown() then return end
+	if Holding() then
+		if mapID and not x then                   -- (only followed: the point as it is)
+			mapID, x, y = BlizzardPin()
+			if not mapID then return end
+		end
+		held = nil
+		if mapID then Hold({ mapID, x, y, follow and true or false })
+		elseif C_Map.HasUserWaypoint and C_Map.HasUserWaypoint() then Hold(false) end
+		return
+	end
+	held = nil
+	zoning = true
+	if not mapID then
+		if C_Map.ClearUserWaypoint then pcall(C_Map.ClearUserWaypoint) end
+	elseif x then
+		pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(mapID, x, y))
+	end
+	if mapID and follow and C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true) end
+	zoning = false
+end
+
+-- the zone under the cursor and the point on it, where the game takes a waypoint there; or nil
+local function CursorZonePoint()
+	if not (mod.CursorWorld and UiMapPoint) then return end
 	local u, v = mod.CursorWorld()
-	if not u then return false end
+	if not u then return end
 	local chain = S.ChainAt(u, v)
 	local zone = chain and chain[#chain]
-	if not zone or zone == S.WORLD then return false end
-	if C_Map.CanSetUserWaypointOnMap and not C_Map.CanSetUserWaypointOnMap(zone) then return false end
+	if not zone or zone == S.WORLD then return end
+	if C_Map.CanSetUserWaypointOnMap and not C_Map.CanSetUserWaypointOnMap(zone) then return end
 	local zx, zy = mod.FromWorld(zone, u, v)
-	if not (zx and zy and zx >= 0 and zx <= 1 and zy >= 0 and zy <= 1 and UiMapPoint) then return false end
-	zoning = true
-	held = nil                                      -- (a newer one than any held: above)
+	if not (zx and zy and zx >= 0 and zx <= 1 and zy >= 0 and zy <= 1) then return end
+	return zone, zx, zy
+end
+
+-- The game's own waypoint where the cursor is, on the zone there, and followed, set from OpenMap's code: a
+-- Ctrl-click (or a click with Blizzard's map-pin button on) that's the game's pin ("Use the game's own map pin", or
+-- "Ctrl-click drops a pin" off), on one of the map's icons or, in a fight, on OpenMap's own view (OwnView.lua), where
+-- Blizzard's canvas never gets the click. True if it's set (or will be as the fight ends)
+function mod.OwnViewWaypoint()
+	local zone, zx, zy = CursorZonePoint()
+	if not zone then return false end
 	-- (the waypoint itself as the fight ends: set from OpenMap's code in it, the tracker's redraw failed, #295)
-	ns.OutOfCombat("waypoint", function()
-		local ok = pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(zone, zx, zy))
-		if ok and C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true) end
-	end)
-	zoning = false
-	return ok
+	held = nil                                      -- (a newer one than any held: above)
+	ns.OutOfCombat("waypoint", function() WriteWaypoint(zone, zx, zy, true) end)
+	return true
+end
+
+-- the game's waypoint now, to put back later: { mapID, x, y }, or false (none)
+function mod.GameWaypointNow()
+	local mapID, x, y = BlizzardPin()
+	return mapID and x and { mapID, x, y } or false
+end
+
+local function SamePoint(a, b)
+	if not a or not b then return a == b end
+	return a[1] == b[1] and math.abs(a[2] - b[2]) < NEAR and math.abs(a[3] - b[3]) < NEAR
+end
+mod.SameWaypoint = SamePoint
+
+-- After a click Blizzard's waypoint provider took (a Ctrl-click, or a click with its map-pin button on: its handler,
+-- priority 90, comes before OpenMap's, #472), which set the game's waypoint at the cursor on the map underneath,
+-- clamped to that map's edge: on the stitched map a click past that edge (a zone beside it) landed on the edge, and
+-- on a continent's map the game can't route to it (#19). `before`: the waypoint as the press began.
+-- game: the game's pin is what the click was for: it goes where the click was, on the zone there, followed.
+-- Else it was for OpenMap's pin: the game's put back as it was (unless the new pin is followed: it's set again
+-- then), true returned, and the caller drops OpenMap's pin. Not in a fight (#295)
+function mod.GameWaypointClicked(before, game)
+	if InCombatLockdown() or not (C_Map.SetUserWaypoint and UiMapPoint) then return false end
+	local now = mod.GameWaypointNow()
+	local changed = not SamePoint(now, before)
+	-- (none where Blizzard's own pin was under the cursor: it took it off, as the game does)
+	if changed and not now then return false end
+	-- (not changed: another addon's click handler took it first, unless Blizzard's couldn't set one on this map)
+	local host = map and map:GetMapID()
+	if not changed and (not host or not C_Map.CanSetUserWaypointOnMap or C_Map.CanSetUserWaypointOnMap(host)) then return false end
+	if not game then
+		if changed and mod.db.pinsFollowNew == false then
+			if before then WriteWaypoint(before[1], before[2], before[3], false) else WriteWaypoint() end
+		end
+		return true
+	end
+	local zone, zx, zy = CursorZonePoint()
+	if not zone then return false end
+	if SamePoint(now, { zone, zx, zy }) then WriteWaypoint(zone, nil, nil, true)   -- (there already: only followed)
+	else WriteWaypoint(zone, zx, zy, true) end
+	return true
 end
 
 -- the waypoint now: map, x, y, and whether it's our own (not Blizzard's)
@@ -356,18 +448,23 @@ function RefreshWaypoint()
 	if not mapID or not S.Rect(mapID) then return end
 	if mod.PinAt and mod.PinAt(mapID, x, y) then return end   -- (the pin shows it, as tracked)
 	local u, v = mod.ToWorld(mapID, x, y)
-	local pin = S.AddPin(wpSet, u, v, WAYPOINT)
+	local idle = not own and Followed() == false
+	local pin = S.AddPin(wpSet, u, v, idle and WAYPOINT_IDLE or WAYPOINT)
 	pin:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		local info = C_Map.GetMapInfo(mapID)
 		GameTooltip:AddLine(L["Waypoint"], 1, 0.82, 0)
 		GameTooltip:AddLine(("%s  %.1f, %.1f"):format(info and info.name or "", x * 100, y * 100), 1, 1, 1)
-		GameTooltip:AddLine(Gold(L["Click: stop following it"]), 0.6, 0.6, 0.6)
-		if not own then GameTooltip:AddLine(Gold(L["Shift-click: share in chat"]), 0.6, 0.6, 0.6) end
+		GameTooltip:AddLine(Gold(idle and L["Click: follow it"] or L["Click: stop following it"]), 0.6, 0.6, 0.6)
+		if not own then
+			GameTooltip:AddLine(Gold(L["Ctrl-click or Alt-click: remove it"]), 0.6, 0.6, 0.6)
+			GameTooltip:AddLine(Gold(L["Shift-click: share in chat"]), 0.6, 0.6, 0.6)
+		end
 		GameTooltip:Show()
 	end)
 	pin:SetScript("OnLeave", GameTooltip_Hide)
 	pin.OnClick = PinClick
+	pin.ctrlClick = true          -- (its own Ctrl-click, not a pin dropped on it: WorldMap.lua's OnPinMouseUp; the set's pins are its own)
 end
 
 -- the waypoint followed to a point on a map: Blizzard's if it takes it, else ours; and TomTom's.
@@ -397,7 +494,8 @@ function mod.TrackPoint(mapID, x, y, title)
 	RefreshWaypoint()
 end
 
--- Ctrl-click, or the menu's Drop a pin: a map pin there (Pins.lua: it's followed, and its note opens)
+-- Ctrl-click (unless that's the game's pin: WorldMap.lua), or the menu's Drop a pin: a map pin there (Pins.lua: it's
+-- followed, and its note opens)
 function mod.DropWaypoint(u, v)
 	local chain = S.ChainAt(u, v)
 	local mapID = chain[#chain]

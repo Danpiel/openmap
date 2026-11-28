@@ -620,5 +620,10 @@
  "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.": "Muestra el terreno también desde la vista de todo el mundo, no solo de cerca. Con la vista del terreno activada.",
  "With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button.": "Con el mando, los ajustes de OpenMap están en su menú del mapa: sal de Opciones con B, abre el mapa y pulsa A sobre el botón de OpenMap.",
  "%d of them already on your map.": "Ya tenías %d en tu mapa.",
- "a quicker first opening of the map after a login": "una primera apertura del mapa más rápida al iniciar sesión"
+ "a quicker first opening of the map after a login": "una primera apertura del mapa más rápida al iniciar sesión",
+ "Use the game's own map pin": "Usar la marca de mapa del juego",
+ "Ctrl-click and Blizzard's map pin button set the game's own map pin, as without addons (other addons that follow it see it, Map Pin Enhanced). Your OpenMap pins stay, and the menu's Drop a pin still adds them.": "Ctrl+clic y el botón de marca de mapa de Blizzard colocan la marca de mapa del propio juego, como sin accesorios (otros accesorios que la siguen la ven: Map Pin Enhanced). Tus marcas de OpenMap se quedan, y Colocar una marca en el menú sigue añadiéndolas.",
+ "Click: follow it": "Clic: seguirlo",
+ "Ctrl-click or Alt-click: remove it": "Ctrl+clic o Alt+clic: quitarlo",
+ "Ctrl-click or Alt-click: delete it": "Ctrl+clic o Alt+clic: eliminarla"
 }

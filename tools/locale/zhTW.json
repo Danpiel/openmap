@@ -620,5 +620,10 @@
  "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.": "不僅在近距離，也在整個世界檢視顯示地形。需開啟地形檢視。",
  "With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button.": "使用控制器時，OpenMap 的設定在地圖上的選單裡：按 B 離開選項，打開地圖，然後在 OpenMap 按鈕上按 A。",
  "%d of them already on your map.": "其中 %d 個已在你的地圖上。",
- "a quicker first opening of the map after a login": "登入後首次開啟地圖更快"
+ "a quicker first opening of the map after a login": "登入後首次開啟地圖更快",
+ "Use the game's own map pin": "使用遊戲內建的地圖標記",
+ "Ctrl-click and Blizzard's map pin button set the game's own map pin, as without addons (other addons that follow it see it, Map Pin Enhanced). Your OpenMap pins stay, and the menu's Drop a pin still adds them.": "CTRL+點擊與 Blizzard 的地圖標記按鈕會放置遊戲內建的地圖標記，與不裝插件時相同（跟隨它的其他插件也看得到：Map Pin Enhanced）。你的 OpenMap 標記會保留，選單中的「放置標記」仍可新增。",
+ "Click: follow it": "點擊：追蹤",
+ "Ctrl-click or Alt-click: remove it": "CTRL+點擊或ALT+點擊：移除",
+ "Ctrl-click or Alt-click: delete it": "CTRL+點擊或ALT+點擊：刪除"
 }

@@ -1,8 +1,9 @@
 --------------------------------------------------------------------------------
 -- Map pins: as many as you like, each with a note and a colour, kept for every character
 -- (OpenMapDB: worldmap -> pins). Ctrl-click the map, or the menu's Drop a pin, adds one (followed:
--- Blizzard's waypoint and its arrow, and TomTom's; Nav.lua) and opens its note; click a pin to
--- change its note or colour, follow it, share it or delete it. The menu's Pins (/openmap pins)
+-- Blizzard's waypoint and its arrow, and TomTom's; Nav.lua) and opens its note (with "Use the game's own map pin",
+-- Ctrl-click is the game's pin: WorldMap.lua); click a pin to change its note or colour, follow it, share it or
+-- delete it (Ctrl-click or Alt-click: gone at once). The menu's Pins (/openmap pins)
 -- lists them all.
 -- Sharing: with your group or guild, or whispered to your target, as addon messages only OpenMap
 -- reads (whoever gets them is asked first; a note arrives as plain text, cut short); or as a code
@@ -21,7 +22,10 @@ mod.defaults.pins = { list = {}, nextId = 1 }
 mod.defaults.pinsShared = true  -- pins others share reach you (you're asked first)
 mod.defaults.pinsAt = false     -- the Pins list's place once dragged: { point, relPoint, x, y } (UIParent's)
 mod.defaults.rightClickOut = true -- right-click on the map zooms out (off: the map's and other addons', Questie's)
-mod.defaults.ctrlClickPin = true -- Ctrl-click on the map drops a pin (off: another addon's Ctrl-click, Map Pin Enhanced's)
+mod.defaults.ctrlClickPin = true -- Ctrl-click on the map drops a pin (off: the game's own map pin, or another addon's Ctrl-click,
+                                --  Map Pin Enhanced's)
+mod.defaults.gamePin = false    -- Ctrl-click and Blizzard's map-pin button set the game's own map pin, not OpenMap's (#524, #505);
+                                --  OpenMap's pins stay, the menu's Drop a pin still adds them (WorldMap.lua)
 mod.defaults.pinsHidden = false -- your pins off the map (right-click Pins; the list still has them)
 mod.defaults.pinsFollowNew = true -- a pin you drop is followed (off: Blizzard's waypoint, and the routes other addons draw to
                                 --  it, Shortest Path Forever's, are left as they are)
@@ -137,7 +141,7 @@ local function PinEnter(self)
 	if Followed(p) then GameTooltip:AddLine(L["Followed (the waypoint)"], 0.5, 0.95, 0.4) end
 	GameTooltip:AddLine(Gold(L["Click: edit its note, follow, share or delete it"]), 0.6, 0.6, 0.6)
 	GameTooltip:AddLine(Gold(L["Shift-click: share in chat"]), 0.6, 0.6, 0.6)
-	GameTooltip:AddLine(Gold(L["Alt-click: delete it"]), 0.6, 0.6, 0.6)
+	GameTooltip:AddLine(Gold(L["Ctrl-click or Alt-click: delete it"]), 0.6, 0.6, 0.6)
 	GameTooltip:Show()
 end
 
@@ -168,9 +172,10 @@ local function PadView() return mod.PadViewOn and mod.PadViewOn() or false end
 
 local function Chatting() return IsModifiedClick and IsModifiedClick("CHATLINK") end
 
+-- (Ctrl-click takes it off as the game's own pin's does, not another pin dropped on it, #520, #524)
 local function PinClick(self)
 	if not self.data then return end
-	if IsAltKeyDown() then                          -- (gone at once: many pins cleared quickly)
+	if IsAltKeyDown() or IsControlKeyDown() then    -- (gone at once: many pins cleared quickly)
 		GameTooltip_Hide()
 		Drop(self.data)
 		mod.RefreshPins()
@@ -187,6 +192,7 @@ function mod.RefreshPins()
 			pin:SetScript("OnEnter", PinEnter)
 			pin:SetScript("OnLeave", GameTooltip_Hide)
 			pin.OnClick = PinClick
+			pin.ctrlClick = true      -- (its own Ctrl-click: WorldMap.lua's OnPinMouseUp; the set's pins are its own)
 		end
 	end
 	S.SetPinSetOn(set, not mod.db.pinsHidden)
@@ -854,6 +860,10 @@ function mod:PinOptions(opts, get, set_, off)
 		desc = L["Map pins your party or raid shares with you are added at once, without asking."] }
 	opts.rightClickOut = { type = "toggle", name = L["Right-click zooms out"], order = 35.95, width = "full", get = get, set = set_, disabled = off,
 		desc = L["Right-click on the map steps out to the zone or continent around it. Off, right-click is left to the map and other addons (Questie's objectives); the menu's way out still works."] }
-	opts.ctrlClickPin = { type = "toggle", name = L["Ctrl-click drops a pin"], order = 35.9, width = "full", get = get, set = set_, disabled = off,
+	opts.ctrlClickPin = { type = "toggle", name = L["Ctrl-click drops a pin"], order = 35.9, width = "full", get = get, set = set_,
+		disabled = function() return off() or mod.db.gamePin == true end,   -- (the game's pin then: below)
 		desc = L["Ctrl-click on the map drops a pin. Turn it off if another addon drops its own pin on Ctrl-click (Map Pin Enhanced): the menu's Drop a pin still works."] }
+	opts.gamePin = { type = "toggle", name = L["Use the game's own map pin"], order = 35.89, width = "full", get = get, disabled = off,
+		set = function(info, v) set_(info, v) if mod.SetPinMode then mod.SetPinMode(false) end end,
+		desc = L["Ctrl-click and Blizzard's map pin button set the game's own map pin, as without addons (other addons that follow it see it, Map Pin Enhanced). Your OpenMap pins stay, and the menu's Drop a pin still adds them."] }
 end

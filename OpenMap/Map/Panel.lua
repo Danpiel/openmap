@@ -406,6 +406,7 @@ local function Rows()
 	rows[#rows + 1] = { L["Moving about"], tab = "more" }
 	rows[#rows + 1] = optRow(L["Load the zone in view"], "autoSwitch", Icon("Ability_Hunter_Pathfinding"))
 	fromOptions(L["Ctrl-click drops a pin"], "ctrlClickPin", Icon("INV_Misc_Map_01"))
+	fromOptions(L["Use the game's own map pin"], "gamePin", Icon("INV_Misc_Map_01"))
 	fromOptions(L["Follow new pins"], "pinsFollowNew", Icon("INV_Misc_Map_01"))
 	if _G.TomTom and TomTom.AddWaypoint then      -- (#444: only with TomTom on)
 		fromOptions(L["TomTom waypoint too"], "tomtom", Icon("INV_Misc_Map_01"))
