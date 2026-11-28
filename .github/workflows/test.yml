@@ -54,6 +54,7 @@ jobs:
       - run: python -P tools/offline-test/combatlayers.py
       - run: python -P tools/offline-test/taint.py
       - run: python -P tools/offline-test/cursor.py
+      - run: python -P tools/offline-test/highlight.py
       - run: python -P tools/offline-test/flights.py
       - run: python -P tools/offline-test/menutoggle.py
       - run: python -P tools/offline-test/search.py
