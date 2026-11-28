@@ -265,7 +265,7 @@
   "where": [
    "Map/Nav.lua:476",
    "Map/Nav.lua:498",
-   "Map/Stitch.lua:1281"
+   "Map/Stitch.lua:1300"
   ]
  },
  {
@@ -488,7 +488,7 @@
    "Map/Nav.lua:476",
    "Map/Nav.lua:498",
    "Map/Routes.lua:208",
-   "Map/Stitch.lua:1281"
+   "Map/Stitch.lua:1300"
   ]
  },
  {
@@ -697,14 +697,14 @@
  {
   "en": "Click: go to the other end",
   "where": [
-   "Map/Stitch.lua:1291"
+   "Map/Stitch.lua:1310"
   ]
  },
  {
   "en": "Click: open its map",
   "where": [
    "Map/Dungeons.lua:1366",
-   "Map/Stitch.lua:1285"
+   "Map/Stitch.lua:1304"
   ]
  },
  {
@@ -3164,8 +3164,8 @@
  {
   "en": "To",
   "where": [
-   "Map/Stitch.lua:1284",
-   "Map/Stitch.lua:1290"
+   "Map/Stitch.lua:1303",
+   "Map/Stitch.lua:1309"
   ]
  },
  {
@@ -3564,7 +3564,7 @@
    "Map/Nav.lua:476",
    "Map/Nav.lua:498",
    "Map/Routes.lua:208",
-   "Map/Stitch.lua:1281"
+   "Map/Stitch.lua:1300"
   ]
  },
  {

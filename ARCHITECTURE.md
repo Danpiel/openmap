@@ -130,11 +130,16 @@ a generation check discards callbacks from a previous opening. No map ID is forc
 
 **Baked zones** (`Data/ZoneArt.lua`, `MapZones/`, from `render.py --bake-zones`): the zone
 layers above (base art, overlays, their colour-match copies, the interiors, the gaps' finer
-maps) composited offline onto the world in 512-px tiles at 16 px per world unit. At the
+maps) composited offline onto the world in 512-px tiles at 16 px per world unit (the art's colour sampled with a
+cubic spline: bilinear there and again on screen, they kept about 80% of the zones' own sharpness). At the
 settings they're baked at (colour match and desaturation at their defaults, unexplored areas
 not hidden) they're drawn instead of the live zone layers, a few dozen tiles where the live
 layers are hundreds of masked textures, until the view passes the tiles' own pixels; then
-the live layers take over (`Baked.FADE`, in screen px per tile px), tile by tile near the view.
+the live layers take over (`Baked.FADE`, in screen px per tile px), tile by tile near the view. Most zones'
+own art is 7 to 13 px per world unit, under the tiles' 16, so the tiles carry them about as sharp as the live
+layers would and those zones hand over against `ns.MapZoneArt.handPx` (32), twice as far in. The nine whose art
+is finer (`ns.MapZoneArt.finer`) hand over at the tiles' own px, as do the tiles over them and the zones those
+tiles share (`Baked.Early`); English only.
 The tiles carry the art's lettering: they're drawn on an English client, or on one whose language has
 its own set baked from its own art (`MapZones/<locale>/`, `ns.MapZoneArt.locales`: `Baked.lettered`);
 any other client draws the live layers at every zoom.
