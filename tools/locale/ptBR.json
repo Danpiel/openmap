@@ -588,5 +588,6 @@
  "Not on the map: %s": "Não está no mapa: %s",
  "Always": "Sempre",
  "How soon the minimap's detail mixes in as you zoom in: further right, sooner. At the far right, Always: from the whole world, at every zoom.": "Quão cedo o detalhe do minimapa se mistura ao aproximar: mais à direita, mais cedo. Totalmente à direita, Sempre: desde o mundo inteiro, em qualquer zoom.",
- "At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom).": "No zoom mais próximo, quanto do minimapa do jogo é misturado para dar detalhe, nunca mais que a opacidade do minimapa (o máximo em qualquer zoom)."
+ "At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom).": "No zoom mais próximo, quanto do minimapa do jogo é misturado para dar detalhe, nunca mais que a opacidade do minimapa (o máximo em qualquer zoom).",
+ "%d of them already on your map.": "Já estavam no seu mapa: %d."
 }

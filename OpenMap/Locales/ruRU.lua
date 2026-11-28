@@ -12,6 +12,7 @@ L["%d changes, newest first."] = "Изменений: %d, сначала нов�
 L["%d drawn"] = "Нарисовано: %d"
 L["%d m"] = "%d м"
 L["%d notes"] = "Заметок: %d"
+L["%d of them already on your map."] = "Уже есть на вашей карте: %d."
 L["%d stops"] = "пересадок: %d"
 L["%d versions"] = "Версий: %d"
 L["%s is also changing the world map. Turn off its world map options (or the addon) so the two don't fight."] = "%s тоже изменяет карту мира. Отключите в ней настройки карты мира (или ее саму), чтобы они не конфликтовали."
