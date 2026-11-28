@@ -62,7 +62,7 @@ class LayerTests(unittest.TestCase):
     def test_icon_sets_and_art_move_with_the_view(self):
         stitch = src("Stitch.lua")
         pinset = re.search(r"\nfunction S\.PinSet\(key, minZoom, level\)\n.*?\nend\n", stitch, re.S).group(0)
-        self.assertIn('CreateFrame("Frame", nil, pinRoot)', pinset)
+        self.assertIn('S.NewFrame("Frame", pinRoot)', pinset)   # (made under pinRoot, in a fight too: S.NewFrame)
         rehost = re.search(r"\nfunction S\.Rehost\(canvas\)\n.*?\nend\n", stitch, re.S).group(0)
         for needle in ("root:SetParent(to)", "chart:SetParent(to)", "pinRoot:SetParent(over)"):
             self.assertIn(needle, rehost)

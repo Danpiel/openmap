@@ -30,7 +30,7 @@ class InstanceTests(unittest.TestCase):
             inside, kind = false, 'none'
         """)
         helpers = STITCH[STITCH.index('local places ='):STITCH.index('-- the menu\'s Icon size:')]
-        for name in ('PinSet', 'SetPinSetOn'):
+        for name in ('NewFrame', 'PinSet', 'SetPinSetOn'):
             helpers += re.search(r'function S\.' + name + r'\(.*?\nend\n', STITCH, re.S).group()
         self.lua.execute(helpers)
         self.lua.execute(re.search(r'function mod:RefreshInstancePins\(.*?\nend\n', WORLD, re.S).group())
