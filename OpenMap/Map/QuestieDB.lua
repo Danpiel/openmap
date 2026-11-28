@@ -33,6 +33,8 @@ local function BuildQuestieDBProvider(ldb)
 		QueryNPCSingle = ldb.Npc.Get,
 		QueryObjectSingle = ldb.Object and ldb.Object.Get or nil,
 	}
+	-- (no NPCs yet: its database still loading, tried again later)
+	if type(db.NPCPointers) ~= "table" or next(db.NPCPointers) == nil then return nil end
 
 	local zones = {
 		GetUiMapIdByAreaId = function(_, areaID) return areaToUiMap[areaID] end,
@@ -67,20 +69,34 @@ local function BuildQuestieDBProvider(ldb)
 	return { db = db, zones = zones }
 end
 
+-- true when there's nothing more to do (registered, or Questie / another provider there); false: try
+-- again later. QuestieDB's ZoneDB tables read here are its own, not an API: any error in reading
+-- them leaves the map as it is without QuestieDB, silently
 local function RegisterStandaloneQuestieDB()
-	if _G.QuestieLoader then return end
-	if mod.TownsfolkProvider and mod.TownsfolkProvider() then return end
+	if _G.QuestieLoader then return true end
+	if mod.TownsfolkProvider and mod.TownsfolkProvider() then return true end
 	local api = _G.OpenMapAPI
-	if type(api) ~= "table" or type(api.RegisterTownsfolkProvider) ~= "function" then return end
-	local p = BuildQuestieDBProvider(_G.LibQuestieDB)
-	if p then
-		api.RegisterTownsfolkProvider("QuestieDB", p)
-	end
+	if type(api) ~= "table" or type(api.RegisterTownsfolkProvider) ~= "function" then return true end
+	local ok, p = pcall(BuildQuestieDBProvider, _G.LibQuestieDB)
+	if not ok then return true end      -- (a QuestieDB this doesn't understand: not tried again)
+	if not p then return false end
+	return (pcall(api.RegisterTownsfolkProvider, "QuestieDB", p))
 end
 
 mod.RegisterStandaloneQuestieDB = RegisterStandaloneQuestieDB
 mod.DecodeQuestieDBTable = DecodeTable
 
-if _G.LibQuestieDB then
-	RegisterStandaloneQuestieDB()
+-- now, else once logged in, then every few seconds for a while (its database may load after OpenMap)
+local TRIES, EVERY = 10, 3
+if _G.LibQuestieDB and not RegisterStandaloneQuestieDB() and ns and ns.RegisterEvent then
+	local owner = {}
+	ns.RegisterEvent(owner, "PLAYER_LOGIN", function()
+		ns.UnregisterEvent(owner, "PLAYER_LOGIN")
+		local n = 0
+		local function Try()
+			n = n + 1
+			if not RegisterStandaloneQuestieDB() and n < TRIES then C_Timer.After(EVERY, Try) end
+		end
+		Try()
+	end)
 end

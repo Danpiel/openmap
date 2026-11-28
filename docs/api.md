@@ -160,4 +160,10 @@ OM.RegisterTownsfolkProvider("MyNPCs", {
 Questie's own `QuestieDB` and `ZoneDB` modules have this shape. Yours is used whenever it's
 registered, Questie or not; pass `nil` to take it off.
 
+Optional, for a dungeon map's Quests tab: `db.QuestPointers` and `db.QueryQuestSingle` (fields read:
+"zoneOrSort", "name", "questLevel", "requiredRaces", "requiredClasses"), with `zones.GetDungeons`,
+`zones.GetAreaIdByUiMapId` and `zones.GetAreaIdByName`, as Questie's have them. The tab is offered
+only when these are there and `QuestPointers` isn't empty. OpenMap registers the standalone
+QuestieDB addon this way when Questie itself isn't loaded (Map/QuestieDB.lua).
+
 Errors in your functions are reported (the game's error handler) and don't break the map.

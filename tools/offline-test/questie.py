@@ -295,6 +295,30 @@ class StandaloneQuestieDBProvider(unittest.TestCase):
         """)
         self.assertIsNone(self.lua.eval("OpenMapAPI.registered['QuestieDB']"))
 
+    def test_fails_soft_on_a_questiedb_it_does_not_understand(self):
+        self.lua.execute("""
+            LibQuestieDB = {
+                Npc = { GetAllIds = function() return { [1] = true } end, Get = function() end },
+                Enum = { npcFlags = {} },
+                Support = { Get = function() error("no such module") end },
+            }
+            done = mod.RegisterStandaloneQuestieDB()
+        """)
+        self.assertTrue(self.lua.eval("done"))
+        self.assertIsNone(self.lua.eval("OpenMapAPI.registered['QuestieDB']"))
+
+    def test_tried_again_while_its_npcs_are_loading(self):
+        self.lua.execute("""
+            LibQuestieDB = {
+                Npc = { GetAllIds = function() return {} end, Get = function() end },
+                Enum = { npcFlags = {} },
+                Support = { Get = function() return { private = { areaIdToUiMapId = "return { [12] = 1429 }" } } end },
+            }
+            done = mod.RegisterStandaloneQuestieDB()
+        """)
+        self.assertFalse(self.lua.eval("done"))
+        self.assertIsNone(self.lua.eval("OpenMapAPI.registered['QuestieDB']"))
+
     def test_no_object_scan_for_mailboxes_and_single_decode_helper(self):
         self.assertNotIn("obj.GetAllIds", self.townsfolk_src)
         self.assertNotIn("DecodeTable", self.townsfolk_src)

@@ -78,7 +78,9 @@ end
 -- without Questie)
 function mod.HasTownsfolk()
 	local loaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
-	return provider ~= nil or _G.QuestieLoader ~= nil or (loaded and loaded("Questie")) and true or false
+	-- (the standalone QuestieDB: its provider may come a little after login, QuestieDB.lua)
+	return provider ~= nil or _G.QuestieLoader ~= nil or _G.LibQuestieDB ~= nil
+		or (loaded and loaded("Questie")) and true or false
 end
 
 local function Questie()
