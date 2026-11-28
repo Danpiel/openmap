@@ -13,6 +13,8 @@
 --   "OpenMap_DungeonMapShown" (info)       a dungeon's map is up: { mapID, instances = { { name,
 --                                          minLevel, maxLevel, raid, bosses = { name, ... } } } }
 --   "OpenMap_DungeonMapHidden" ()          and it went
+--   "OpenMap_Showing" (kind)               (version 6) which of OpenMap's maps is on screen changed: "stitched",
+--                                          "pad" (its controller view) or false
 --------------------------------------------------------------------------------
 
 local _, ns = ...
@@ -211,6 +213,38 @@ function mod.CardSections()
 end
 
 --------------------------------------------------------------------------------
+-- (version 6) Which of OpenMap's maps is on screen: its usual map, or its controller view (PadView.lua,
+-- with the game's Gamepad UI), where IsStitched() is false and Blizzard's canvas is see-through
+--------------------------------------------------------------------------------
+
+-- which of OpenMap's maps is on screen now: "stitched", "pad" or false
+function API.Showing()
+	if mod.PadViewShown and mod.PadViewShown() then return "pad" end
+	local map = _G.WorldMapFrame      -- (OpenMap's usual map stays "stitched" while it's closed: not on screen then)
+	return API.IsStitched() and map ~= nil and map:IsShown() and "stitched" or false
+end
+
+local showingWas = false
+local function ShowingChanged()
+	local now = API.Showing()
+	if now ~= showingWas then
+		showingWas = now
+		Fire("OpenMap_Showing", now)
+	end
+end
+mod.OnPadView = function() ShowingChanged() end   -- (PadView.lua: its view shown or hidden)
+-- the map opened or closed: OpenMap's usual map comes on screen and goes with it (WorldMap.lua says only
+-- when the map turns stitched or back), and the controller view goes as soon as the map does
+if EventUtil and EventUtil.ContinueOnAddOnLoaded then
+	EventUtil.ContinueOnAddOnLoaded("Blizzard_WorldMap", function()
+		local map = _G.WorldMapFrame
+		if not (map and map.HookScript) then return end
+		map:HookScript("OnShow", ShowingChanged)
+		map:HookScript("OnHide", ShowingChanged)
+	end)
+end
+
+--------------------------------------------------------------------------------
 -- Telling other addons
 --------------------------------------------------------------------------------
 
@@ -223,6 +257,7 @@ mod.OnStitchedChanged = function(on)
 		wasStitched = on
 		Fire("OpenMap_StitchedChanged", on)
 	end
+	ShowingChanged()
 end
 
 local viewWaiting, viewLast = false, 0
