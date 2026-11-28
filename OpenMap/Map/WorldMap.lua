@@ -1249,7 +1249,8 @@ local function HookHighlight()
 			pin.omHooked = true
 			hooksecurefunc(pin, "Refresh", function(self)
 				if mod.instanceWorldHidden then return self.HighlightTexture:Hide() end
-				if active and not mod.db.hoverHighlight then return self.HighlightTexture:Hide() end
+				-- (off: none whatever map is underneath, not only while it's stitched: a city's glow up close, #475 #501)
+				if mod.enabled and not mod.db.hoverHighlight then return self.HighlightTexture:Hide() end
 				if active and map:GetMapID() == WORLD and select(3, View()) >= ZONE_HIGHLIGHT then
 					return HighlightZone(self)
 				end

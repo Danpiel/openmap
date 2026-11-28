@@ -50,12 +50,13 @@ class HighlightTests(unittest.TestCase):
             function tex:ClearAllPoints() self.x, self.y = nil, nil end
             function tex:SetSize(w, h) self.w, self.h = w, h end
             function tex:SetPoint(_, x, y) self.x, self.y = x, y end
-            -- Blizzard's pin: its Refresh shows the host map's child under the cursor (on the world, a continent)
+            -- Blizzard's pin: its Refresh shows the host map's child under the cursor (on the world, a continent;
+            -- on a zone, a city)
             pin = { HighlightTexture = tex }
             function pin:GetWidth() return 1000 end
             function pin:GetHeight() return 500 end
             function pin:Refresh()
-                if hostID == WORLD then tex:SetAtlas("continent") tex:ClearAllPoints() tex:Show() else tex:Hide() end
+                tex:SetAtlas(hostID == WORLD and "continent" or "city") tex:ClearAllPoints() tex:Show()
             end
             map = { GetMapID = function() return hostID end,
                 EnumeratePinsByTemplate = function() local done return function() if not done then done = true return pin end end end }
@@ -96,6 +97,23 @@ class HighlightTests(unittest.TestCase):
         self.lua.execute("cu = 0.85 scale = 2")
         self.assertTrue(self.frame().shown)
         self.assertEqual(self.lua.eval("looks"), 3)
+
+    def test_off_none(self):
+        self.lua.execute("mod.db.hoverHighlight = false")
+        self.assertFalse(self.frame().shown)
+        self.lua.execute("hostID = DUROTAR")
+        self.assertFalse(self.frame().shown)
+
+    def test_off_none_on_a_map_not_stitched(self):
+        # (the map underneath not OpenMap's, or not yet: Blizzard's city glow still put away, #475 #501)
+        self.lua.execute("mod.db.hoverHighlight = false active = false hostID = DUROTAR")
+        self.assertFalse(self.frame().shown, "the glow shows with the option off")
+
+    def test_openmap_off_blizzards_glow_left(self):
+        self.lua.execute("mod.db.hoverHighlight = false mod.enabled = false active = false")
+        t = self.frame()
+        self.assertTrue(t.shown)
+        self.assertEqual(t.atlas, "continent")
 
 
 if __name__ == "__main__":
