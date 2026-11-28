@@ -83,10 +83,12 @@ class BakedCullTests(unittest.TestCase):
             cullBox = nil
             SET, MISSING = {}, {}
             function Record() end
+            function PlaceRecord() end
             local function Tex()
                 return { shown = true,
                     SetTexture = function(self, file) SET[#SET + 1] = file return not MISSING[file] end,
-                    SetTexCoord = function() end, SetDesaturation = function() end,
+                    SetTexCoord = function() end, SetDesaturation = function() end, SetAlpha = function() end,
+                    GetPoint = function() end, ClearAllPoints = function() end,
                     Hide = function(self) self.shown = false end, SetShown = function(self, on) self.shown = on end }
             end
             Baked = { path = "Tiles\\\\", inset = 0, desat = 0, tiles = {},
