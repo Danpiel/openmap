@@ -45,6 +45,13 @@ ns.Credits = {
 		{ "LvcidLabs", L["follow mode, a right-click for other addons' buttons, and keys in gold in the tooltips"] },
 		{ "binbuf", L["Terrain view"] },
 		{ "t4styy", L["a quicker first opening of the map after a login"] },
+		{ "mMobiusStrip" },
+		{ "nanopink" },
+		{ "auslander404" },
+		{ "grimmel95" },
+		{ "NuCl34R" },
+		{ "JanitorHead" },
+		{ "byi77" },
 	} },
 	{ L["Map art"], {
 		{ "Blizzard Entertainment", L["the map art is the game's own"] },
