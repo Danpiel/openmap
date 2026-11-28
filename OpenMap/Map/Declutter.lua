@@ -146,7 +146,12 @@ local function ByRank(a, b)
 end
 local function TakeForeign(pin)
 	if pin:IsVisible() and (pin:GetAlpha() or 0) > 0.05 then
-		local x0, y0, x1, y1 = Box(pin)
+		-- (a HereBeDragons pin's icon, where it has one: Questie on Forever has the pin's own GetCenter
+		-- answer nil, to keep its pins from the gamepad cursor)
+		local icon = type(pin.icon) == "table" and pin.icon.GetCenter and pin.icon or nil
+		local x0, y0, x1, y1
+		if icon then x0, y0, x1, y1 = Box(icon) end
+		if not x0 then x0, y0, x1, y1 = Box(pin) end
 		if x0 then Take(x0, y0, x1, y1) end
 	end
 end
