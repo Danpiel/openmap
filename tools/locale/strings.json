@@ -354,13 +354,13 @@
  {
   "en": "At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom).",
   "where": [
-   "Map/Close.lua:986"
+   "Map/Close.lua:991"
   ]
  },
  {
   "en": "At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, unless Terrain view is on.",
   "where": [
-   "Map/Close.lua:981"
+   "Map/Close.lua:986"
   ]
  },
  {
@@ -571,7 +571,7 @@
  {
   "en": "Caves and dungeon entrances",
   "where": [
-   "Map/Close.lua:1000"
+   "Map/Close.lua:1005"
   ]
  },
  {
@@ -1571,7 +1571,7 @@
  {
   "en": "How far in (in times the whole-world view) the minimap's detail starts to mix in: lower comes in sooner, higher later; at 1x it's there from the whole world. Further out than its own tiles can be drawn, smaller copies of it show.",
   "where": [
-   "Map/Close.lua:989"
+   "Map/Close.lua:994"
   ]
  },
  {
@@ -1711,7 +1711,7 @@
  {
   "en": "Land no zone map covers (west of Searing Gorge, Mount Hyjal ...) shows the game's minimap of it, tinted like the zones around it, instead of blank paper.",
   "where": [
-   "Map/Close.lua:997"
+   "Map/Close.lua:1002"
   ]
  },
  {
@@ -1945,7 +1945,7 @@
  {
   "en": "Minimap detail",
   "where": [
-   "Map/Close.lua:980",
+   "Map/Close.lua:985",
    "Map/Panel.lua:398",
    "Map/Panel.lua:1586"
   ]
@@ -1953,20 +1953,20 @@
  {
   "en": "Minimap detail from zoom",
   "where": [
-   "Map/Close.lua:987"
+   "Map/Close.lua:992"
   ]
  },
  {
   "en": "Minimap detail in major cities",
   "where": [
-   "Map/Close.lua:993",
+   "Map/Close.lua:998",
    "Map/Panel.lua:399"
   ]
  },
  {
   "en": "Minimap detail, most opacity",
   "where": [
-   "Map/Close.lua:990"
+   "Map/Close.lua:995"
   ]
  },
  {
@@ -1978,7 +1978,7 @@
  {
   "en": "Minimap in the gaps (experimental)",
   "where": [
-   "Map/Close.lua:995"
+   "Map/Close.lua:1000"
   ]
  },
  {
@@ -1990,7 +1990,7 @@
  {
   "en": "Minimap strength",
   "where": [
-   "Map/Close.lua:984",
+   "Map/Close.lua:989",
    "Map/Panel.lua:1626"
   ]
  },
@@ -2808,13 +2808,13 @@
  {
   "en": "Show the game's real terrain imagery up close, instead of the painted map. Off: the painted map leads, with the minimap detail mixing in as you zoom in.",
   "where": [
-   "Map/Close.lua:975"
+   "Map/Close.lua:980"
   ]
  },
  {
   "en": "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.",
   "where": [
-   "Map/Close.lua:979"
+   "Map/Close.lua:984"
   ]
  },
  {
@@ -2838,7 +2838,7 @@
  {
   "en": "Soften and add paper grain",
   "where": [
-   "Map/Close.lua:998"
+   "Map/Close.lua:1003"
   ]
  },
  {
@@ -2946,14 +2946,14 @@
   "en": "Terrain view",
   "where": [
    "Credits.lua:46",
-   "Map/Close.lua:972",
+   "Map/Close.lua:977",
    "Map/Panel.lua:389"
   ]
  },
  {
   "en": "Terrain view from the whole world",
   "where": [
-   "Map/Close.lua:976",
+   "Map/Close.lua:981",
    "Map/Panel.lua:360"
   ]
  },
@@ -3077,7 +3077,7 @@
  {
   "en": "The minimap's detail over the six major cities' own maps, at half strength at most so the city's plan leads. Off: their own maps alone.",
   "where": [
-   "Map/Close.lua:994"
+   "Map/Close.lua:999"
   ]
  },
  {
@@ -3089,7 +3089,7 @@
  {
   "en": "The most the minimap's detail ever shows, at any zoom: zooming in past where the painted map has any detail left, it takes over toward this.",
   "where": [
-   "Map/Close.lua:992"
+   "Map/Close.lua:997"
   ]
  },
  {
@@ -3264,7 +3264,7 @@
  {
   "en": "Up close",
   "where": [
-   "Map/Close.lua:971",
+   "Map/Close.lua:976",
    "Map/Panel.lua:387"
   ]
  },
@@ -3603,13 +3603,13 @@
  {
   "en": "Zoom right in on a cave, mine or crypt, or a dungeon's entrance area, and its map surfaces from underground: Blizzard's own where it drew one, else the game's minimap of it. Over one, the zoom goes on past the deepest zoom.",
   "where": [
-   "Map/Close.lua:1001"
+   "Map/Close.lua:1006"
   ]
  },
  {
   "en": "Zoomed in, the painted map runs out of pixels: this softens it and lays paper grain over it. The softening rests while the map moves, so the map is sharp while you zoom or pan and softens a moment after it stops. Off (the default): always sharp.",
   "where": [
-   "Map/Close.lua:999"
+   "Map/Close.lua:1004"
   ]
  },
  {
