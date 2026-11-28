@@ -142,7 +142,7 @@
  {
   "en": "A bar along the map's foot: your position, and the zone and position under the cursor.",
   "where": [
-   "Map/Extras.lua:1298"
+   "Map/Extras.lua:1346"
   ]
  },
  {
@@ -190,7 +190,7 @@
  {
   "en": "A map addon brings its own HereBeDragons (%s), which OpenMap doesn't know: its pins keep the game's own placement.",
   "where": [
-   "Map/Extras.lua:696"
+   "Map/Extras.lua:744"
   ]
  },
  {
@@ -841,7 +841,7 @@
  {
   "en": "Coordinates",
   "where": [
-   "Map/Extras.lua:1297",
+   "Map/Extras.lua:1345",
    "Map/Panel.lua:350"
   ]
  },
@@ -1295,7 +1295,7 @@
  {
   "en": "Everyone who reports problems and ideas on CurseForge.",
   "where": [
-   "Credits.lua:60"
+   "Credits.lua:67"
   ]
  },
  {
@@ -1313,7 +1313,7 @@
  {
   "en": "Fade while moving",
   "where": [
-   "Map/Extras.lua:1307",
+   "Map/Extras.lua:1355",
    "Map/Panel.lua:1628"
   ]
  },
@@ -1579,7 +1579,7 @@
  {
   "en": "Hovering a zone shows its level range, coloured for your level, and if you know Fishing, the skill at which every cast there lands.",
   "where": [
-   "Map/Extras.lua:1300"
+   "Map/Extras.lua:1348"
   ]
  },
  {
@@ -1610,7 +1610,7 @@
  {
   "en": "How much the map fades while you walk or ride, so you can see where you're going. 0% keeps it solid. It never fades while the mouse is over it.",
   "where": [
-   "Map/Extras.lua:1309"
+   "Map/Extras.lua:1357"
   ]
  },
  {
@@ -1653,7 +1653,7 @@
  {
   "en": "If a word reads wrong in your language, say so on CurseForge: it's fixed for the next version.",
   "where": [
-   "Credits.lua:57"
+   "Credits.lua:64"
   ]
  },
  {
@@ -1779,7 +1779,7 @@
  {
   "en": "Libraries",
   "where": [
-   "Credits.lua:52"
+   "Credits.lua:59"
   ]
  },
  {
@@ -1841,7 +1841,7 @@
  {
   "en": "Map art",
   "where": [
-   "Credits.lua:49"
+   "Credits.lua:56"
   ]
  },
  {
@@ -1860,7 +1860,7 @@
  {
   "en": "Map frame rate cap",
   "where": [
-   "Map/Extras.lua:1304",
+   "Map/Extras.lua:1352",
    "Map/Panel.lua:1629"
   ]
  },
@@ -2176,7 +2176,7 @@
  {
   "en": "On the map",
   "where": [
-   "Map/Extras.lua:1296",
+   "Map/Extras.lua:1344",
    "Map/Panel.lua:223"
   ]
  },
@@ -2374,7 +2374,7 @@
  {
   "en": "Other addons' icons rest while zooming",
   "where": [
-   "Map/Extras.lua:1301"
+   "Map/Extras.lua:1349"
   ]
  },
  {
@@ -2516,7 +2516,7 @@
  {
   "en": "Questie's icons (and other addons' map icons) are hidden while the map zooms and back as soon as it stops. Each one is laid out again on every frame of a zoom, and with Questie's hundreds that costs a lot of frame rate.",
   "where": [
-   "Map/Extras.lua:1303"
+   "Map/Extras.lua:1351"
   ]
  },
  {
@@ -2638,7 +2638,7 @@
  {
   "en": "Reports and ideas",
   "where": [
-   "Credits.lua:59"
+   "Credits.lua:66"
   ]
  },
  {
@@ -3066,7 +3066,7 @@
  {
   "en": "The frame rate at most while the map is open (0: off). A big map draws many layers over the whole screen every frame; 60 halves the graphics card's work at 120 fps, for a smooth enough map. The game's own frame rate setting comes back as the map closes.",
   "where": [
-   "Map/Extras.lua:1306"
+   "Map/Extras.lua:1354"
   ]
  },
  {
@@ -3249,7 +3249,7 @@
  {
   "en": "Translations",
   "where": [
-   "Credits.lua:56"
+   "Credits.lua:63"
   ]
  },
  {
@@ -3630,7 +3630,7 @@
  {
   "en": "Zone levels",
   "where": [
-   "Map/Extras.lua:1299",
+   "Map/Extras.lua:1347",
    "Map/Panel.lua:349"
   ]
  },
@@ -3838,7 +3838,7 @@
  {
   "en": "the map art is the game's own",
   "where": [
-   "Credits.lua:50"
+   "Credits.lua:57"
   ]
  },
  {
