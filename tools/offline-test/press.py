@@ -17,6 +17,9 @@ class PressTests(unittest.TestCase):
             cx, cy = 100, 100
             sc = { mouseButtonInfo = { LeftButton = { down = false } } }
             function sc:GetCursorPosition() return cx, cy end
+            follow = { held = false }          -- (follow mode's state, WorldMap.lua: not following here)
+            function StopFollowing() end
+            function IsMouseButtonDown() return false end
             function Down() sc.mouseButtonInfo.LeftButton.down = true PressDown(nil, 'LeftButton') end
             function MoveTo(x, y) cx, cy = x, y PressTrack() end
         """)
