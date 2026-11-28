@@ -1,8 +1,9 @@
 # Builds OpenMap's map data from the game's own tables (the client's build: tools/clients.py):
 #   OpenMap/Data/<client>/Reveal.lua   explored-area pieces per zone art   (WorldMapOverlay, WorldMapOverlayTile)
 #   OpenMap/Data/<client>/Places.lua   instance entrances, levels and bosses, boat, zeppelin and airship docks and
-#                             routes (Map, GroupFinderActivity, LFGDungeons, ContentTuning, DungeonEncounter, TaxiNodes, TaxiPath,
-#                             TaxiPathNode; retail's entrances: JournalInstanceEntrance, JournalInstance)
+#                             routes, the ways into other maps (Map, GroupFinderActivity, LFGDungeons, ContentTuning,
+#                             DungeonEncounter, TaxiNodes, TaxiPath, TaxiPathNode; retail's entrances: JournalInstanceEntrance,
+#                             JournalInstance)
 # The tables are fetched as CSV from wago.tools into a cache folder. A client with a world of its own
 # (Data/<client>/World.lua, tools/map-data/world.py: run that first) keeps only the places on it.
 # usage: python -P tools/map-data/build.py <cache dir> [build]
@@ -346,6 +347,17 @@ if not FOREVER_CLIENT:
         to = (back[0]["cont"], back[0]["x"], back[0]["y"]) if back else None
         docks.append({"kind": p["kind"], "route": p["route"], "cont": p["cont"], "x": p["x"], "y": p["y"], "to": to, "faction": p["faction"]})
 
+# ------------------------------------------------------------------ the ways into other maps
+# A map of its own that isn't an instance (the Deeprun Tram, #131: the search found nothing for it): where a
+# ghost returns from it (Map's corpse point; the tram's is its way in from Stormwind, the one the table has),
+# named by its area (AreaTable, through Map's AreaTableID)
+ways = []
+for r in map_rows:
+    if r["InstanceType"] != "0" or r["MapType"] != "2" or r["CorpseMapID"] not in ("0", "1") or r["AreaTableID"] in ("", "0"): continue
+    c, x, y = int(r["CorpseMapID"]), float(r["Corpse_0"]), float(r["Corpse_1"])
+    if (x == 0 and y == 0) or r["MapName_lang"].startswith("<") or not on_world(c, x, y): continue
+    ways.append((int(r["ID"]), int(r["AreaTableID"]), r["MapName_lang"], c, x, y))
+
 def item(i):
     lv = lambda v: "nil" if v is None else str(v)
     return "{ %d, %s, %s, %s, %s }" % (i["id"], lua_str(i["name"]), "true" if i["raid"] else "false", lv(i["min"]), lv(i["max"]))
@@ -364,6 +376,8 @@ with open(os.path.join(DATA, "Places.lua"), "w", encoding="utf-8", newline="\n")
     f.write("--     (an airship's continent can be 2991, Zephras Isle: not on the stitched map yet); faction =: one faction's only\n")
     f.write("--   sailings[i] = { kind, route, { { continent, { x1, y1, x2, y2, ... } }, ... } }: the way it sails,\n")
     f.write("--     dock to dock, in pieces per continent map (between pieces it's crossing the open sea)\n")
+    f.write("--   ways[i] = { mapID, areaID, name, continent, x, y }: a map of its own that isn't an instance (the Deeprun\n")
+    f.write("--     Tram), at its way in: where a ghost returns from it\n")
     f.write(HEADER + "ns.MapPlaces = {\n\tinstances = {\n")
     for g in groups:
         items = ", ".join(item(i) for i in g["list"])
@@ -382,7 +396,9 @@ with open(os.path.join(DATA, "Places.lua"), "w", encoding="utf-8", newline="\n")
     for kind, route, segs in sailings:
         f.write("\t\t{ %s, %s, { %s } },\n" % (lua_str(kind), lua_str(route), ", ".join(
             "{ %d, { %s } }" % (c, ", ".join("%.0f, %.0f" % q for q in pts_)) for c, pts_ in segs)))
+    f.write("\t},\n\tways = {\n")
+    for w in ways: f.write("\t\t{ %d, %d, %s, %d, %.1f, %.1f },\n" % (w[0], w[1], lua_str(w[2]), w[3], w[4], w[5]))
     f.write("\t},\n}\n")
 print("sailings:", len(sailings), [(k, r, len(sg)) for k, r, sg in sailings])
 print("places:", len(groups), "instance entrances (", len(inst), "instances ),", len(unplaced), "without an entrance,",
-      len(bosses), "boss lists,", len(docks), "docks")
+      len(bosses), "boss lists,", len(docks), "docks,", len(ways), "ways into other maps")

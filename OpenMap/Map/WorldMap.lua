@@ -1429,36 +1429,51 @@ end
 
 -- the hover highlight. Blizzard's shows the host map's children: on the world, whole
 -- continents. Once the continents' art (and its zone outlines) is in, it's the zone under
--- the cursor instead: the continent's own highlight for it, placed on the world
+-- the cursor instead: the continent's own highlight for it, placed on the world (or with the map
+-- underneath kept where it opened, on that map: Blizzard's would show only that map's children, #412)
 local ZONE_HIGHLIGHT = 1.5      -- zoom from which the world highlights zones (Stitch.lua's continents half in)
-local lastHU, lastHV, lastHK      -- (the highlight's cursor: it's redone only when that moves a pixel)
-local function HighlightZone(pin)
-	local tex = pin.HighlightTexture
-	local u, v, pu = mod.CursorWorld()
-	local key = sc:GetCanvasScale()
-	if u and lastHU and lastHK == key and math.abs(u - lastHU) < pu and math.abs(v - lastHV) < pu then return end
-	lastHU, lastHV, lastHK = u, v, key
+-- (the highlight's cursor, and what it found: looked up again only when that moves a pixel, and put back
+-- each frame, as Blizzard's Refresh puts up its own continent's glow every frame first: the map flickered, #507)
+local hlLast = {}
+local function FindZoneHighlight(pin, u, v, host)
+	local h = hlLast
+	h.shown = false
 	local cont
 	for _, id in ipairs(u and S.ChainAt(u, v) or {}) do
 		local info = C_Map.GetMapInfo(id)
 		if info and info.mapType == Enum.UIMapType.Continent then cont = id end
 	end
 	local l, r, t, b = S.Rect(cont or WORLD)
-	if not cont or not l then tex:Hide() return end
+	if not cont or not l then return end
 	local x, y = FromWorld(cont, u, v)
-	local fid, atlas, tx, ty, w, h, left, top = C_Map.GetMapHighlightInfoAtPosition(cont, x, y)
-	if not ((fid and fid > 0) or atlas) or not w or w <= 0 or h <= 0 then tex:Hide() return end
-	if atlas then
-		tex:SetAtlas(atlas, false, "TRILINEAR")
-	else
-		tex:SetTexture(fid, nil, nil, "TRILINEAR")
-		tex:SetTexCoord(0, tx, 0, ty)
+	local fid, atlas, tx, ty, w, ht, left, top = C_Map.GetMapHighlightInfoAtPosition(cont, x, y)
+	if not ((fid and fid > 0) or atlas) or not w or w <= 0 or ht <= 0 then return end
+	-- from the continent's normalized space to the host map's (the world's, 0..1, or the map underneath)
+	local hl, hr, htop, hb = S.Rect(host)
+	if not hl then return end
+	local pw, ph = pin:GetWidth() / (hr - hl), pin:GetHeight() / (hb - htop)
+	h.shown, h.fid, h.atlas, h.tx, h.ty = true, fid, atlas, tx, ty
+	h.w, h.h = w * (r - l) * pw, ht * (b - t) * ph
+	h.x, h.y = (l + left * (r - l) - hl) * pw, -(t + top * (b - t) - htop) * ph
+end
+local function HighlightZone(pin)
+	local tex, h = pin.HighlightTexture, hlLast
+	local u, v, pu = mod.CursorWorld()
+	local key, host = sc:GetCanvasScale(), map:GetMapID()
+	if not (u and h.u and h.key == key and h.host == host and math.abs(u - h.u) < pu and math.abs(v - h.v) < pu) then
+		h.u, h.v, h.key, h.host = u, v, key, host
+		FindZoneHighlight(pin, u, v, host)
 	end
-	-- from the continent's normalized space to the world's (this map's)
-	local pw, ph = pin:GetWidth(), pin:GetHeight()
+	if not h.shown then return tex:Hide() end
+	if h.atlas then
+		tex:SetAtlas(h.atlas, false, "TRILINEAR")
+	else
+		tex:SetTexture(h.fid, nil, nil, "TRILINEAR")
+		tex:SetTexCoord(0, h.tx, 0, h.ty)
+	end
 	tex:ClearAllPoints()
-	tex:SetSize(w * (r - l) * pw, h * (b - t) * ph)
-	tex:SetPoint("TOPLEFT", (l + left * (r - l)) * pw, -(t + top * (b - t)) * ph)
+	tex:SetSize(h.w, h.h)
+	tex:SetPoint("TOPLEFT", h.x, h.y)
 	tex:Show()
 end
 local function HookHighlight()
@@ -1468,8 +1483,9 @@ local function HookHighlight()
 			pin.omHooked = true
 			hooksecurefunc(pin, "Refresh", function(self)
 				if mod.instanceWorldHidden then return self.HighlightTexture:Hide() end
-				if active and not mod.db.hoverHighlight then return self.HighlightTexture:Hide() end
-				if active and map:GetMapID() == WORLD and select(3, View()) >= ZONE_HIGHLIGHT then
+				-- (off: none whatever map is underneath, not only while it's stitched: a city's glow up close, #475 #501)
+				if mod.enabled and not mod.db.hoverHighlight then return self.HighlightTexture:Hide() end
+				if active and (map:GetMapID() == WORLD or not mod.db.autoSwitch) and select(3, View()) >= ZONE_HIGHLIGHT then
 					return HighlightZone(self)
 				end
 			end)

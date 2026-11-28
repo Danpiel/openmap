@@ -236,6 +236,22 @@ class WindowTests(unittest.TestCase):
         self.assertIn("InPvP()", on[:on.index("\nend")])
 
 
+class MoverTests(unittest.TestCase):
+    def test_move_any_and_blizzmove_own_the_window(self):
+        # (BlizzMove, like Move Any, places and scales the window: OpenMap stands aside for either, #452)
+        src = (ROOT / 'Map/Window.lua').read_text(encoding='utf-8')
+        part = src[src.index("local function MoveAnyOn()"):]
+        part = part[:part.index("\nend\n") + 5]
+        lua = LuaRuntime(unpack_returned_tuples=True)
+        lua.execute('on = {} C_AddOns = { IsAddOnLoaded = function(name) return on[name] or false end }\n'
+                    + part.replace("local function MoveAnyOn", "function MoveAnyOn", 1))
+        self.assertFalse(lua.eval('MoveAnyOn()'))
+        lua.execute('on = { MoveAny = true }')
+        self.assertTrue(lua.eval('MoveAnyOn()'))
+        lua.execute('on = { BlizzMove = true }')
+        self.assertTrue(lua.eval('MoveAnyOn()'))
+
+
 class BisectTests(unittest.TestCase):
     def test_left_out_only_in_the_version_it_was_set_in(self):
         # (/openmap bisect, for the test builds: a new version starts with everything on, the parts a test left out
