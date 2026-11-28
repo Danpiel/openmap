@@ -397,13 +397,19 @@ end
 -- the map always opens following you at it, straight there (Nav.lua's SavedView, FollowOnShow), however
 -- it was left.
 local following = false
-local followHeld = false        -- the button pressed on the map while following: it waits (a drag or a click that zooms stops it; any other click lets it go on)
-local FOLLOW_ON_OPEN = 0.15     -- the map opens following you when you're this near its middle (a share of the half view)
-local FOLLOW_OPEN_FRAMES = 30    -- frames drawn after the map opens that Follow mode goes on once the view is on you (frames,
-                                --  not seconds: the first opening builds the map, one frame of a second or more)
 local followOpenUntil = 0       -- (frames left; 0: not opening, or the user has moved the map since)
-local closedOn                  -- the map underneath as the map closed (Blizzard reopens on it first: FollowResetView)
-local followOpenSince            -- (GetTime() of the opening's first frame drawn: the look lasts FOLLOW_OPEN_FRAMES and a second)
+-- (the rest in one table: this file's main chunk is near Lua 5.1's 200 locals)
+local follow = {
+	held = false,               -- the button pressed on the map while following: it waits (a drag or a click that zooms stops it; any other click lets it go on)
+	ON_OPEN = 0.15,             -- the map opens following you when you're this near its middle (a share of the half view)
+	OPEN_FRAMES = 30,           -- frames drawn after the map opens that Follow mode goes on once the view is on you (frames,
+	                            --  not seconds: the first opening builds the map, one frame of a second or more)
+	EASE = 18,                  -- the ease's approach, per second (FollowStep)
+	closedOn = nil,             -- the map underneath as the map closed (Blizzard reopens on it first: FollowResetView)
+	openSince = nil,            -- (GetTime() of the opening's first frame drawn: the look lasts OPEN_FRAMES and a second)
+	atZoom = nil,               -- the zoom it's following you at (FollowZoomNow)
+	lit = false,                -- (Find me's look as last shown: lit or not)
+}
 
 -- Inside a dungeon (an instance, or a dungeon's map over the world's: NeedRoll's or OpenMap's own) Follow
 -- mode isn't there at all: the map opens, resets and is moved as it does without it, Find me is as it was.
@@ -457,12 +463,11 @@ local function FollowScroll(u, v)
 	if mod.RefreshView then mod.RefreshView() end   -- (ApplyView: OpenMap's art for the view, as a drag's pan does)
 end
 
--- each frame with no zoom or glide running: the view eased onto you (FOLLOW_EASE: the steps of where the game
+-- each frame with no zoom or glide running: the view eased onto you (follow.EASE: the steps of where the game
 -- says you are, and of frame times, smoothed out; a few pixels behind you at a run). Moved by fractions of a
 -- pixel, every frame: by whole pixels it went in jerks. Far off (a jump, a teleport), straight onto you
-local FOLLOW_EASE = 18           -- the ease's approach, per second
 local function FollowStep(elapsed)
-	if followHeld then return end    -- (a press: a drag or a zoom may be starting)
+	if follow.held then return end    -- (a press: a drag or a zoom may be starting)
 	-- (a view refused in combat waits for its end: not asked again each frame. Follow mode's own in a fight is
 	-- the own view's, FollowScroll)
 	if waitingView and not InCombatLockdown() then return end
@@ -473,7 +478,7 @@ local function FollowStep(elapsed)
 	local dx, dy = (fu - u) / pu, (fv - v) / pv   -- (in pixels)
 	if math.abs(dx) < 0.05 and math.abs(dy) < 0.05 then return end
 	if math.abs(dx) < 200 and math.abs(dy) < 200 and elapsed then
-		local k = 1 - math.exp(-elapsed * FOLLOW_EASE)
+		local k = 1 - math.exp(-elapsed * follow.EASE)
 		if math.abs(dx) * k > 0.05 or math.abs(dy) * k > 0.05 then fu, fv = u + (fu - u) * k, v + (fv - v) * k end
 	end
 	FollowScroll(fu, fv)
@@ -482,10 +487,8 @@ end
 
 -- the zoom Follow mode is following you at, noted each frame (Animate): kept as it stops or the map closes. Not
 -- read from the view then: another map put up (the world's) has moved the view already, and that zoom was kept
-local followAtZoom
-local followLit = false         -- (Find me's look as last shown: lit or not)
 local function FollowZoomNow()
-	return anim and anim.mode == "anchor" and anim.target or followAtZoom or select(3, View())
+	return anim and anim.mode == "anchor" and anim.target or follow.atZoom or select(3, View())
 end
 -- Follow mode stops (a drag, a click that zooms, a glide or a map put up): the zoom it was following
 -- you at, right before, is kept for the next opening. A wheel zoom under way counts at the zoom it's going to
@@ -495,7 +498,7 @@ local function StopFollowing()
 		if ns.Safe.Finite(zoom) and zoom > 0 then mod.db.followZoom = zoom end
 	end
 	following = false
-	followAtZoom = nil
+	follow.atZoom = nil
 end
 mod.StopFollowing = StopFollowing   -- (Setup reaches it here: it is at Lua 5.1's 60 upvalues)
 
@@ -506,9 +509,9 @@ local function FollowOpenCheck()
 	if following or followOpenUntil == 0 then return end
 	if not map:IsShown() or not FollowHere() then followOpenUntil = 0 return end
 	if not active then return end
-	followOpenSince = followOpenSince or GetTime()
+	follow.openSince = follow.openSince or GetTime()
 	if followOpenUntil > 1 then followOpenUntil = followOpenUntil - 1
-	elseif GetTime() - followOpenSince > 1 then followOpenUntil = 0 return end
+	elseif GetTime() - follow.openSince > 1 then followOpenUntil = 0 return end
 	if anim then return end
 	local fu, fv = PlayerWorldNow()
 	if not fu then return end
@@ -517,10 +520,10 @@ local function FollowOpenCheck()
 	local display = MapUtil and MapUtil.GetDisplayableMapForPlayer and ns.Safe.Call(MapUtil.GetDisplayableMapForPlayer)
 	-- (your map, or the one the map was left on, which it reopens on before yours: a continent, after a drag
 	-- out over the sea. Not another map put up for something else)
-	if id ~= zone and id ~= display and id ~= closedOn then return end
+	if id ~= zone and id ~= display and id ~= follow.closedOn then return end
 	local u, v, zoom = View()
 	local hu, hv = mod.ViewHalfExtents(zoom)
-	if math.abs(fu - u) <= hu * FOLLOW_ON_OPEN and math.abs(fv - v) <= hv * FOLLOW_ON_OPEN then following = true return end
+	if math.abs(fu - u) <= hu * follow.ON_OPEN and math.abs(fv - v) <= hv * follow.ON_OPEN then following = true return end
 	-- (not on you, on your map, untouched: the view the opening should have had, if it's Follow mode's, put up
 	-- now. The first opening builds the map, and the view put up as it opens can be the whole zone then)
 	local yours = (id == zone or id == display) and id or nil   -- (the map left on: the view your map would have)
@@ -529,7 +532,7 @@ local function FollowOpenCheck()
 	ShowWorld(ou, ov, Clamp(oz, LeastZoom(), MaxZoomAt(ou, ov)))
 	userMoved = true
 	following = true
-	followAtZoom = Clamp(oz, LeastZoom(), MaxZoomAt(ou, ov))
+	follow.atZoom = Clamp(oz, LeastZoom(), MaxZoomAt(ou, ov))
 end
 
 -- wheel: zoom about the point under the cursor (zooming in never takes it out: deep over a cave,
@@ -613,11 +616,11 @@ end
 -- after Blizzard's own OnUpdate, so its panning never adds to ours
 local function Animate(_, elapsed)
 	FollowOpenCheck()   -- (Follow mode, as the map opens)
-	if following ~= followLit then   -- (Find me lit while following, Panel.lua: its look follows each change)
-		followLit = following
+	if following ~= follow.lit then   -- (Find me lit while following, Panel.lua: its look follows each change)
+		follow.lit = following
 		if mod.RefreshPanel then mod:RefreshPanel() end
 	end
-	if following and active then followAtZoom = anim and anim.mode == "anchor" and anim.target or select(3, View()) else followAtZoom = nil end
+	if following and active then follow.atZoom = anim and anim.mode == "anchor" and anim.target or select(3, View()) else follow.atZoom = nil end
 	local tilt = active and mod.db.padMap and PadFocus() and PadStickTilt() or nil
 	if tilt == nil and active and (sc.gamepadZoom or 0) ~= 0 then
 		local speed = sc.gamepadZoomSpeed
@@ -1264,7 +1267,7 @@ local function FollowResetView(mapID)
 	-- comes after the opening, a reset of its own)
 	if not live then
 		-- (your map, or the one it was left on: the view the opening has for you, when it's Follow mode's)
-		if not (YourMap(mapID) or (closedOn and mapID == closedOn)) then return end
+		if not (YourMap(mapID) or (follow.closedOn and mapID == follow.closedOn)) then return end
 		local _, _, zoom = mod.SavedView()
 		return mod.FollowOpenView(nil, zoom)
 	end
@@ -1272,7 +1275,7 @@ local function FollowResetView(mapID)
 	if following then
 		local fu, fv = PlayerWorldNow()
 		-- (at the zoom it's following you at: not the view last drawn, which can be from before a move onto you)
-		if fu then return fu, fv, followAtZoom or mod.db.followZoom or live[3] end
+		if fu then return fu, fv, follow.atZoom or mod.db.followZoom or live[3] end
 		return
 	end
 	-- (the map just opened, maybe first on another map, the one it was left on, then on yours: the view it
@@ -1549,9 +1552,9 @@ end
 -- Follow mode held by a press (OnGrab): a left drag stops it; let go without one, it goes on (a click that
 -- zoomed the map has stopped it already: GlideTo)
 local function FollowHoldTrack()
-	if not followHeld then return end
-	if followHeld == "LeftButton" and press.moved then followHeld = false StopFollowing() return end
-	if not IsMouseButtonDown(followHeld) then followHeld = false end
+	if not follow.held then return end
+	if follow.held == "LeftButton" and press.moved then follow.held = false StopFollowing() return end
+	if not IsMouseButtonDown(follow.held) then follow.held = false end
 end
 local function PressTrack()
 	PressMoved()
@@ -1641,7 +1644,7 @@ local function OnGrab(_, button)
 	-- (OnCanvasClick's glide) stops it then, keeping the zoom from before; any other click lets it go on.
 	-- Middle-click (Find me at this zoom) leaves it as it is. In a fight (the own view's press, no button) it stops
 	if button == "LeftButton" or button == "RightButton" then
-		followHeld = following and button or false
+		follow.held = following and button or false
 	elseif button ~= "MiddleButton" then
 		StopFollowing()
 	end
@@ -1733,14 +1736,14 @@ end
 -- Follow mode as the map closes: the zoom it was following you at, and the map it closed on, for the next opening
 -- (out of Setup: its upvalues are at Lua's limit)
 function mod.FollowOnHide()
-	if not FollowHere() then following, followAtZoom = false, nil return end
-	closedOn = map and map:GetMapID()
+	if not FollowHere() then following, follow.atZoom = false, nil return end
+	follow.closedOn = map and map:GetMapID()
 	if active then
 		local zoom = FollowZoomNow()
 		if following and ns.Safe.Finite(zoom) and zoom > 0 then mod.db.followZoom = zoom end
 	end
 	following = false
-	followAtZoom = nil
+	follow.atZoom = nil
 end
 
 -- Follow mode as the map opens: the view is put straight on you, at the zoom kept (FollowOpenView, here
@@ -1749,20 +1752,20 @@ end
 function mod.FollowOnShow()
 	following = false
 	if not FollowHere() then followOpenUntil = 0 return end
-	followOpenUntil = FOLLOW_OPEN_FRAMES   -- (FollowOpenCheck, each frame)
-	followOpenSince = nil
+	followOpenUntil = follow.OPEN_FRAMES   -- (FollowOpenCheck, each frame)
+	follow.openSince = nil
 	-- (reopened with no reset, the map as it was left, a drag away from you: put on you now, before it's drawn.
 	-- Your map, or the one it was left on; not one put up for a quest)
 	if not active or mod.db.followPlayer ~= true then return end
 	local id = map:GetMapID()
 	local yours = YourMap(id)
-	if not (yours or (closedOn and id == closedOn)) then return end
+	if not (yours or (follow.closedOn and id == follow.closedOn)) then return end
 	local fu, fv, fz = mod.FollowOpenView(yours and id or nil)
 	if not fu then return end
 	fz = Clamp(fz, LeastZoom(), MaxZoomAt(fu, fv))
 	ShowWorld(fu, fv, fz)
 	userMoved = true
-	following, followAtZoom = true, fz
+	following, follow.atZoom = true, fz
 end
 
 -- the view the map opens on in Follow mode, for Nav.lua's SavedView: you, at the zoom kept (or `zoom`, before
