@@ -259,7 +259,7 @@
   "where": [
    "Map/Nav.lua:476",
    "Map/Nav.lua:498",
-   "Map/Stitch.lua:1277"
+   "Map/Stitch.lua:1281"
   ]
  },
  {
@@ -482,7 +482,7 @@
    "Map/Nav.lua:476",
    "Map/Nav.lua:498",
    "Map/Routes.lua:208",
-   "Map/Stitch.lua:1277"
+   "Map/Stitch.lua:1281"
   ]
  },
  {
@@ -691,14 +691,14 @@
  {
   "en": "Click: go to the other end",
   "where": [
-   "Map/Stitch.lua:1287"
+   "Map/Stitch.lua:1291"
   ]
  },
  {
   "en": "Click: open its map",
   "where": [
    "Map/Dungeons.lua:1366",
-   "Map/Stitch.lua:1281"
+   "Map/Stitch.lua:1285"
   ]
  },
  {
@@ -765,7 +765,7 @@
  {
   "en": "Click: zoom to this quest",
   "where": [
-   "Map/Quests.lua:84"
+   "Map/Quests.lua:85"
   ]
  },
  {
@@ -809,7 +809,7 @@
   "en": "Completed",
   "where": [
    "Map/Dungeons.lua:1922",
-   "Map/Quests.lua:77"
+   "Map/Quests.lua:78"
   ]
  },
  {
@@ -3158,8 +3158,8 @@
  {
   "en": "To",
   "where": [
-   "Map/Stitch.lua:1280",
-   "Map/Stitch.lua:1286"
+   "Map/Stitch.lua:1284",
+   "Map/Stitch.lua:1290"
   ]
  },
  {
@@ -3558,7 +3558,7 @@
    "Map/Nav.lua:476",
    "Map/Nav.lua:498",
    "Map/Routes.lua:208",
-   "Map/Stitch.lua:1277"
+   "Map/Stitch.lua:1281"
   ]
  },
  {

@@ -35,7 +35,7 @@ class InstanceTests(unittest.TestCase):
         self.lua.execute(helpers)
         self.lua.execute(re.search(r'function mod:RefreshInstancePins\(.*?\nend\n', WORLD, re.S).group())
         self.lua.execute("""
-            affected = { 'friends', 'friendzones', 'boats', 'zeppelins', 'routes', 'flight', 'route', 'quests' }
+            affected = { 'friends', 'friendzones', 'boats', 'zeppelins', 'routes', 'flight', 'route', 'quests', 'questoffers' }
             preserved = { 'group', 'waypoint', 'ping', 'userpins', 'sketch', 'dungeons', 'needroll' }
             for _, keys in ipairs({ affected, preserved }) do
                 for _, key in ipairs(keys) do S.PinSet(key, 0) end
