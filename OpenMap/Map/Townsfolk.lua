@@ -150,11 +150,17 @@ function mod.SetTownsfolkProvider(p)
 	mod:RefreshTownsfolk()
 end
 
+function mod.TownsfolkProvider()
+	return provider
+end
+
 -- whether there's a database to read: Questie's, or one given (a player's own: Questie's database
 -- without Questie)
 function mod.HasTownsfolk()
 	local loaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
-	return provider ~= nil or _G.QuestieLoader ~= nil or (loaded and loaded("Questie")) and true or false
+	-- (the standalone QuestieDB: its provider may come a little after login, QuestieDB.lua)
+	return provider ~= nil or _G.QuestieLoader ~= nil or _G.LibQuestieDB ~= nil
+		or (loaded and loaded("Questie")) and true or false
 end
 
 local function Questie()
