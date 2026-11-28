@@ -136,7 +136,7 @@ to take it off.
 
 ### Docking the map in a frame of yours
 
-(version 5) OpenMap keeps the windowed map where it was put and at its scale: whenever anything
+(version 6) OpenMap keeps the windowed map where it was put and at its scale: whenever anything
 else places, scales or sizes `WorldMapFrame`, it puts the saved place back. An addon that docks the
 map in a frame of its own holds the window first, and lets it go when it undocks:
 

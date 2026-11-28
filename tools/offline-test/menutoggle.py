@@ -101,7 +101,10 @@ class MenuToggleTests(unittest.TestCase):
         self.assertEqual(self.lua.eval("refreshed"), before + 1)
 
     def test_version_5(self):
-        self.assertIn("local API = { major = 1, version = 5 }", API)
+        # (version 5 brought these; later ones only add)
+        m = re.search(r"local API = \{ major = 1, version = (\d+) \}", API)
+        self.assertIsNotNone(m)
+        self.assertGreaterEqual(int(m.group(1)), 5)
 
 
 
