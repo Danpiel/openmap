@@ -454,13 +454,17 @@ local holeMasks = {}
 -- another language's banner where it's wider than the English (ns.MapBannerLocales, banners.py's BANNERS_LOCALE:
 -- Mulgore's "PENHASCO DO TROVÃO" ran past the English cut and hole): its entry of `kind` ("banners", "holes",
 -- "cuts") for `id`, or nil, and the folder it's in
+-- the languages whose banners over the city were checked in game (ptBR: #430); the others keep the zone's
+-- whole banner in their language under the city's map, as before (#47). render.py's BANNER_LOCALES matches
+S.BANNER_LOCALES = { ptBR = true }
+function S.BannerOverCity() return Baked.english or S.BANNER_LOCALES[GetLocale()] or false end
 function S.BannerLocale(kind, id)
 	local L = ns.MapBannerLocales and ns.MapBannerLocales[GetLocale()]
 	local e = L and L[kind] and L[kind][id]
 	return e, e and (GetLocale() .. "\\") or ""
 end
 local function BannerHole(parent, p)
-	if parent.omBanner then return end
+	if parent.omBanner or not S.BannerOverCity() then return end
 	if not (p.mapID and ns.MapBannerHoles and ns.MapBannerHoles[p.mapID]) then return end
 	local key = tostring(parent) .. p.mapID
 	local _, sub = S.BannerLocale("holes", p.mapID)
@@ -1694,7 +1698,7 @@ function S.BuildNow(parent, artLevel, range, iconLevel)
 	-- English cut's shape (the same scroll, in the same place), so it isn't hidden under the city's map
 	-- as that comes in (Thunder Bluff's on ptBR showed only its last letter)
 	for _, c in ipairs(cities) do
-		local b = ns.MapBanners and ns.MapBanners[c.mapID]
+		local b = S.BannerOverCity() and ns.MapBanners and ns.MapBanners[c.mapID]
 		local p = b and Place(b[1])
 		if p then
 			local f = S.NewFrame("Frame", citiesRoot)

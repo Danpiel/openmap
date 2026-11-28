@@ -86,6 +86,8 @@ WOW = os.environ.get("OPENMAP_WOW")
 # Baked.lettered); enUS's are MapZones/ itself
 LOCALE = os.environ.get("OPENMAP_LOCALE", "enUS")
 ENGLISH = LOCALE[:2] == "en"
+BANNER_LOCALES = {"ptBR"}                         # (Stitch.lua's S.BANNER_LOCALES: banners over the city checked in game)
+BANNER_OVER = ENGLISH or LOCALE in BANNER_LOCALES
 ZONES_DIR = os.path.join(TEXDIR, "MapZones") if ENGLISH else os.path.join(TEXDIR, "MapZones", LOCALE)
 _casc = []
 def local(fid, p):
@@ -238,6 +240,7 @@ def banner_locale(kind, id_):
 
 def banner_hole(id_):
     """MapBannerHole for a zone: another language's where its banner is wider (banner_locale)"""
+    if not BANNER_OVER: return None                   # (a language not checked keeps its whole banner, Stitch.lua)
     return mask(("MapBannerHole/%s/%d" % (LOCALE, id_)) if banner_locale("holes", id_) else ("MapBannerHole/%d" % id_))
 
 def city_title(city):
@@ -787,7 +790,7 @@ def render(cu, cv, zoom, path):
             cname_ = ("MapCityMask/%s/%d" % (LOCALE, m["id"])) if banner_locale("cuts", m["id"]) else ("MapCityMask/%d" % m["id"])
             cut_ = os.path.join(TEXDIR, cname_ + ".tga")    # (cut down to the city: banners.py)
             place(m, base, mask(cname_) if os.path.exists(cut_) else M_ROUND, alpha=a_)
-            b_ = banner(m["id"])                          # its zone's banner for it: its title at every zoom,
+            b_ = BANNER_OVER and banner(m["id"])          # its zone's banner for it: its title at every zoom,
             if b_:                                        # or giving way to its own (Stitch.lua's MapCityTitles)
                 out_ = smooth(zf, (BANNER_OUT[0] * f_, BANNER_OUT[1] * f_)) if city_title(m["id"]) else 0
                 place(b_, b_["img"], None, alpha=d * (1 - out_))
