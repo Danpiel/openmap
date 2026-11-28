@@ -10,8 +10,9 @@
 -- every quest is OpenMap's icon there, the zone Blizzard's map is on too (with "all quests" off, only
 -- that zone's). A click on an icon, in either view, zooms to the quest and makes it the focused one if
 -- it's tracked: Blizzard's quest log and its list of tracked quests aren't changed from OpenMap's code (Click).
--- The "!" of the quests you can start there are OpenMap's icons too: the zone Blizzard's map is on, its
--- quest lines' starts (C_QuestLine.GetAvailableQuestLines), as its own pins for them show.
+-- The "!" of the quests you can start (C_QuestLine.GetAvailableQuestLines, as Blizzard's own pins for them
+-- show) are OpenMap's icons too, from every zone as the quests are: Blizzard shows them only on a zone's own
+-- map, so zoomed out to a continent there were none (#523). The zone Blizzard's map is on keeps its own.
 --------------------------------------------------------------------------------
 
 local _, ns = ...
@@ -97,30 +98,48 @@ end
 -- usual map has Blizzard's own icons and areas for this: left as it is)
 local focusTint                 -- (a client without the gold atlas: the badge tinted gold instead)
 local drawn = {}                -- the quests' icons up now (Draw)
+local offered = {}              -- the "!" up now (Draw)
 local focusedPin                -- the one of them in the focused look (Focus)
 
 -- Keep the stitched pins ready. Blizzard changes its pins as the host changes, while the
 -- quest scan finishes later. Leave the host's pins to Blizzard in the same frame.
+-- (Blizzard's "!" pins: QuestOfferPinTemplate; StorylineQuestPinTemplate on a client with the older provider)
+local OFFER_TEMPLATES = { "QuestOfferPinTemplate", "StorylineQuestPinTemplate" }
 local function UpdateOwnership()
-	if not drawn[1] or not map:IsShown() then return end
+	if not (drawn[1] or offered[1]) or not map:IsShown() then return end
 	local pad = PadView()
 	local zoneOnly = pad and mod.db.allQuests == false and map:GetMapID()
 	local host = not pad and mod.HostMap() or nil
-	local native, continent, l, r, t, b
+	local native, nativeOffers, continent, l, r, t, b
 	if host then
 		local info = C_Map.GetMapInfo(host)
 		continent = info and info.mapType == Enum.UIMapType.Continent
 		l, r, t, b = S.Rect(host)
-		native = {}
+		native, nativeOffers = {}, {}
 		for pin in map:EnumeratePinsByTemplate("QuestPinTemplate") do
 			local id = pin.GetQuestID and pin:GetQuestID() or pin.questID   -- (a client whose pins lack the getter)
 			if id then native[id] = true end
+		end
+		if offered[1] then
+			for _, template in ipairs(OFFER_TEMPLATES) do
+				for pin in map:EnumeratePinsByTemplate(template) do
+					local id = pin.questID
+					if id then nativeOffers[id] = true end
+				end
+			end
 		end
 	end
 	for _, pin in ipairs(drawn) do
 		local q = pin.data
 		local inHost = l and pin.u >= l and pin.u <= r and pin.v >= t and pin.v <= b
 		local owned = host and (q.map == host or native[q.id] and (continent or inHost))
+		pin:SetShown(not owned and (not zoneOnly or q.map == zoneOnly))
+	end
+	-- the "!" likewise: the zone underneath's are Blizzard's, and one of its pins shows (a city's in it, say)
+	for _, pin in ipairs(offered) do
+		local q = pin.data
+		local inHost = l and pin.u >= l and pin.u <= r and pin.v >= t and pin.v <= b
+		local owned = host and (q.map == host or nativeOffers[q.id] and inHost)
 		pin:SetShown(not owned and (not zoneOnly or q.map == zoneOnly))
 	end
 end
@@ -223,24 +242,36 @@ local function Mark(pin, complete)
 	m:Show()
 end
 
--- the controller view's "!": the quests you can start in the zone Blizzard's map is on (its quest
--- lines' pins, unseen under the view, show the same); not those in your log (drawn above), nor
--- another floor's, nor a hidden one
-local function Offers(ids)
-	local zone = map and map.GetMapID and map:GetMapID()
-	if not (offerSet and zone and S.Rect(zone) and C_QuestLine and C_QuestLine.GetAvailableQuestLines) then return end
-	S.SetPinSetOn(offerSet, true)
+-- one zone's "!" into the reading `r`: the quests you can start there (its quest lines' starts, as
+-- Blizzard's pins for them show on its own map); not another floor's, nor a hidden one. Only read, never
+-- asked for (C_QuestLine.RequestQuestLinesForMap is Blizzard's map's, for the zone it's on): a zone the
+-- game has none for has none here either. The zone underneath's are left to Blizzard (UpdateOwnership)
+local function ReadOffers(r, mapID)
 	local same = Enum.QuestLineFloorLocation and Enum.QuestLineFloorLocation.Same or 2
-	local seen = {}
-	for _, q in ipairs(C_QuestLine.GetAvailableQuestLines(zone) or NONE) do
+	for _, q in ipairs(C_QuestLine.GetAvailableQuestLines(mapID) or NONE) do
 		local id = q.questID
-		if id and q.x and q.y and not q.isHidden and not q.inProgress and not ids[id] and not seen[id]
+		if id and q.x and q.y and not q.isHidden and not q.inProgress
 			and (q.floorLocation == nil or q.floorLocation == same) then
-			seen[id] = true
-			local u, v = mod.ToWorld(zone, q.x, q.y)
-			local pin = S.AddPin(offerSet, u, v, OFFER, { id = id, name = q.questName, line = q.questLineName })
+			local u, v = mod.ToWorld(mapID, q.x, q.y)
+			local key = u and (id .. ":" .. math.floor(u / SAME) .. ":" .. math.floor(v / SAME))
+			if key and not r.offerSeen[key] then
+				r.offerSeen[key] = true
+				r.offers[#r.offers + 1] = { u, v, id, q.questName, q.questLineName, mapID }
+			end
+		end
+	end
+end
+
+-- the "!" read: not those in your log (their icons are drawn), nor one done since the game last said
+local function DrawOffers(r)
+	local done = C_QuestLog.IsQuestFlaggedCompleted
+	for _, o in ipairs(r.offers) do
+		local id = o[3]
+		if not r.ids[id] and not (done and done(id)) then
+			local pin = S.AddPin(offerSet, o[1], o[2], OFFER, { id = id, name = o[4], line = o[5], map = o[6] })
 			pin:SetScript("OnEnter", EnterOffer)
 			pin:SetScript("OnLeave", GameTooltip_Hide)
+			offered[#offered + 1] = pin
 		end
 	end
 end
@@ -267,14 +298,16 @@ local function ReadMap(r, mapID)
 			end
 		end
 	end
+	if r.offers then ReadOffers(r, mapID) end
 end
 
 -- every zone read: the icons, all at once
 local function Draw(r)
 	if offerSet then
 		S.ClearPinSet(offerSet)
-		S.SetPinSetOn(offerSet, false)
+		S.SetPinSetOn(offerSet, r.offers ~= nil)
 	end
+	wipe(offered)
 	if focusedPin then Style(focusedPin, false) focusedPin = nil end   -- (its tint: AddPin keeps it)
 	S.ClearPinSet(set)
 	wipe(drawn)
@@ -287,9 +320,9 @@ local function Draw(r)
 		pin.OnClick = Click
 		drawn[#drawn + 1] = pin
 	end
+	if r.offers and offerSet then DrawOffers(r) end
 	UpdateOwnership()
 	Focus()
-	if r.pad then Offers(r.ids) end
 end
 
 local Soon
@@ -367,6 +400,7 @@ function mod:RefreshQuests()
 			S.ClearPinSet(offerSet)
 			S.SetPinSetOn(offerSet, false)
 		end
+		wipe(offered)
 		if focusedPin then Style(focusedPin, false) focusedPin = nil end
 		S.ClearPinSet(set)
 		wipe(drawn)
@@ -382,7 +416,10 @@ function mod:RefreshQuests()
 	end
 	UpdateOwnership()
 	-- (the zones read over the next frames, the icons put up once all are in: the reader, above)
-	reading = { list = list, at = 1, found = {}, seen = {}, ids = {}, pad = pad, ms = 0, frames = 0, worst = 0 }
+	-- (the "!" with them, where the game has the quest line API)
+	local offers = offerSet and C_QuestLine and C_QuestLine.GetAvailableQuestLines and {} or nil
+	reading = { list = list, at = 1, found = {}, seen = {}, ids = {}, ms = 0, frames = 0, worst = 0,
+		offers = offers, offerSeen = {} }
 	reader:Show()
 end
 
