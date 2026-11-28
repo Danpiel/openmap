@@ -79,7 +79,7 @@ class BakedCullTests(unittest.TestCase):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         # a world of 10 x 10 baked tiles, each 0.1 a side; the frame they're on shown (the zones' detail in)
         self.lua.execute("""
-            S = {}
+            S = { FadeIn = function() end, SetAlphaSoft = function(tex, a) tex:SetAlpha(a) end }
             cullBox = nil
             SET, MISSING = {}, {}
             function Record() end

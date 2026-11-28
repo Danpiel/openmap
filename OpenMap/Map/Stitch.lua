@@ -3769,7 +3769,7 @@ function Baked.Cull()
 		end
 		if t.early and t.tex and t.a ~= ea then
 			t.a = ea
-			t.tex:SetAlpha(ea)
+			S.SetAlphaSoft(t.tex, ea)   -- (toward it, if the tile is still fading in: S.FadeIn)
 		end
 	end
 end
