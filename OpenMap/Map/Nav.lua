@@ -423,6 +423,10 @@ local function Places()
 			addAt(t[2], kind, S.FromYards(t[6], t[7], t[8]))
 		end
 	end
+	-- maps of their own that aren't instances (the Deeprun Tram, #131), by their area's name: at their way in
+	for _, w in ipairs(data.ways or {}) do
+		addAt(C_Map.GetAreaInfo and C_Map.GetAreaInfo(w[2]) or w[3], L["Area"], S.FromYards(w[4], w[5], w[6]))
+	end
 	-- caves (Blizzard's micro maps, Data's Caves): the middle of each
 	for _, c in pairs(ns.MapCaves or {}) do
 		addAt(c[1], L["Cave"], S.FromYards(c[2], (c[3] + c[5]) / 2, (c[4] + c[6]) / 2))
