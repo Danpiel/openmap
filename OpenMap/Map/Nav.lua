@@ -169,17 +169,23 @@ local function Holding()
 	local m = _G.WorldMapFrame
 	return mod.PadViewOn and mod.PadViewOn() and m and m:IsShown() or false
 end
+-- (the map closed in a fight: the write as the fight ends, as OpenMap's other waypoint calls, #295; shown as
+-- held till then. A waypoint chosen meanwhile drops the held one: held = nil where it's set)
 local function PutHeld()
-	local h = held
-	held = nil
-	if h == false then
-		if C_Map.ClearUserWaypoint then pcall(C_Map.ClearUserWaypoint) end
-	elseif h then
-		if pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(h[1], h[2], h[3])) and h[4]
-			and C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
-			pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true)
+	if held == nil then return end
+	ns.OutOfCombat("heldWaypoint", function()
+		if Holding() then return end   -- (the map open again by then: as it next closes)
+		local h = held
+		held = nil
+		if h == false then
+			if C_Map.ClearUserWaypoint then pcall(C_Map.ClearUserWaypoint) end
+		elseif h then
+			if pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(h[1], h[2], h[3])) and h[4]
+				and C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
+				pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true)
+			end
 		end
-	end
+	end)
 end
 local function Hold(h)
 	held = h
@@ -220,7 +226,10 @@ end
 local function ClearPin()
 	if Holding() then       -- (the controller view: as the map closes, above)
 		if C_Map.HasUserWaypoint and C_Map.HasUserWaypoint() then Hold(false) else held = nil end
-	elseif C_Map.ClearUserWaypoint then pcall(C_Map.ClearUserWaypoint) end
+	else
+		held = nil
+		if C_Map.ClearUserWaypoint then pcall(C_Map.ClearUserWaypoint) end
+	end
 	mod.char.pin = nil
 	ClearTomTom()
 	RefreshWaypoint()
@@ -295,6 +304,7 @@ function mod.OwnViewWaypoint()
 	local zx, zy = mod.FromWorld(zone, u, v)
 	if not (zx and zy and zx >= 0 and zx <= 1 and zy >= 0 and zy <= 1 and UiMapPoint) then return false end
 	zoning = true
+	held = nil                                      -- (a newer one than any held: above)
 	-- (the waypoint itself as the fight ends: set from OpenMap's code in it, the tracker's redraw failed, #295)
 	ns.OutOfCombat("waypoint", function()
 		local ok = pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(zone, zx, zy))
@@ -340,6 +350,7 @@ end
 function mod.TrackPoint(mapID, x, y, title)
 	local info = C_Map.GetMapInfo(mapID)
 	local blizzard = false
+	held = nil                                      -- (a newer one than any held: above)
 	if C_Map.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates and not InCombatLockdown()   -- (#295)
 		and (not C_Map.CanSetUserWaypointOnMap or C_Map.CanSetUserWaypointOnMap(mapID)) then
 		if Holding() then       -- (the controller view: as the map closes, above)
