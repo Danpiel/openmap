@@ -9,7 +9,7 @@
  {
   "en": "%.1f km",
   "where": [
-   "Map/Nav.lua:1347"
+   "Map/Nav.lua:1402"
   ]
  },
  {
@@ -45,7 +45,7 @@
  {
   "en": "%d m",
   "where": [
-   "Map/Nav.lua:1348"
+   "Map/Nav.lua:1403"
   ]
  },
  {
@@ -202,7 +202,7 @@
  {
   "en": "A pin you follow on the map sets TomTom's waypoint and arrow as well as Blizzard's.",
   "where": [
-   "Map/Nav.lua:1379"
+   "Map/Nav.lua:1434"
   ]
  },
  {
@@ -257,9 +257,9 @@
  {
   "en": "Airship",
   "where": [
-   "Map/Nav.lua:421",
-   "Map/Nav.lua:443",
-   "Map/Stitch.lua:1224"
+   "Map/Nav.lua:476",
+   "Map/Nav.lua:498",
+   "Map/Stitch.lua:1238"
   ]
  },
  {
@@ -290,7 +290,7 @@
  {
   "en": "Always remember",
   "where": [
-   "Map/Nav.lua:1372",
+   "Map/Nav.lua:1427",
    "Map/Panel.lua:416"
   ]
  },
@@ -309,9 +309,9 @@
  {
   "en": "Area",
   "where": [
-   "Map/Nav.lua:420",
-   "Map/Nav.lua:466",
-   "Map/Nav.lua:472"
+   "Map/Nav.lua:475",
+   "Map/Nav.lua:521",
+   "Map/Nav.lua:527"
   ]
  },
  {
@@ -410,8 +410,8 @@
  {
   "en": "Battleground",
   "where": [
-   "Map/Nav.lua:420",
-   "Map/Nav.lua:476"
+   "Map/Nav.lua:475",
+   "Map/Nav.lua:531"
   ]
  },
  {
@@ -479,10 +479,10 @@
  {
   "en": "Boat",
   "where": [
-   "Map/Nav.lua:421",
-   "Map/Nav.lua:443",
+   "Map/Nav.lua:476",
+   "Map/Nav.lua:498",
    "Map/Routes.lua:208",
-   "Map/Stitch.lua:1224"
+   "Map/Stitch.lua:1238"
   ]
  },
  {
@@ -558,8 +558,8 @@
  {
   "en": "Cave",
   "where": [
-   "Map/Nav.lua:420",
-   "Map/Nav.lua:453"
+   "Map/Nav.lua:475",
+   "Map/Nav.lua:508"
   ]
  },
  {
@@ -577,21 +577,21 @@
  {
   "en": "Center on player",
   "where": [
-   "Map/Nav.lua:1371",
+   "Map/Nav.lua:1426",
    "Map/Panel.lua:416"
   ]
  },
  {
   "en": "Center on player, keep zoom",
   "where": [
-   "Map/Nav.lua:1371",
+   "Map/Nav.lua:1426",
    "Map/Panel.lua:416"
   ]
  },
  {
   "en": "Center on your zone",
   "where": [
-   "Map/Nav.lua:1371",
+   "Map/Nav.lua:1426",
    "Map/Panel.lua:416"
   ]
  },
@@ -605,7 +605,7 @@
  {
   "en": "Choose one behavior. Center on player: always open on you. Center on player, keep zoom: open on you, at the zoom you closed the map at. Center on your zone: open on the whole zone you're in, wherever you are in it. Always remember: restore your previous position and zoom, even after changing zones. Remember while visible: restore only if your current location is inside the previous view, even across zone boundaries. Otherwise, open on you. Maps opened for a quest still show the quest's area.",
   "where": [
-   "Map/Nav.lua:1373"
+   "Map/Nav.lua:1428"
   ]
  },
  {
@@ -629,7 +629,7 @@
  {
   "en": "Class-coloured dots for your group anywhere on the stitched map.",
   "where": [
-   "Map/Nav.lua:1375"
+   "Map/Nav.lua:1430"
   ]
  },
  {
@@ -691,14 +691,14 @@
  {
   "en": "Click: go to the other end",
   "where": [
-   "Map/Stitch.lua:1234"
+   "Map/Stitch.lua:1248"
   ]
  },
  {
   "en": "Click: open its map",
   "where": [
    "Map/Dungeons.lua:1366",
-   "Map/Stitch.lua:1228"
+   "Map/Stitch.lua:1242"
   ]
  },
  {
@@ -753,7 +753,7 @@
  {
   "en": "Click: stop following it",
   "where": [
-   "Map/Nav.lua:316"
+   "Map/Nav.lua:365"
   ]
  },
  {
@@ -815,8 +815,8 @@
  {
   "en": "Continent",
   "where": [
-   "Map/Nav.lua:420",
-   "Map/Nav.lua:427"
+   "Map/Nav.lua:475",
+   "Map/Nav.lua:482"
   ]
  },
  {
@@ -1056,8 +1056,8 @@
   "en": "Dungeon",
   "where": [
    "Map/Dungeons.lua:606",
-   "Map/Nav.lua:420",
-   "Map/Nav.lua:435"
+   "Map/Nav.lua:475",
+   "Map/Nav.lua:490"
   ]
  },
  {
@@ -1307,7 +1307,7 @@
  {
   "en": "Find a place",
   "where": [
-   "Map/Nav.lua:746",
+   "Map/Nav.lua:801",
    "Map/Panel.lua:1825"
   ]
  },
@@ -1352,8 +1352,8 @@
  {
   "en": "Flight master",
   "where": [
-   "Map/Nav.lua:421",
-   "Map/Nav.lua:440"
+   "Map/Nav.lua:476",
+   "Map/Nav.lua:495"
   ]
  },
  {
@@ -1488,7 +1488,7 @@
  {
   "en": "Group",
   "where": [
-   "Map/Nav.lua:1067",
+   "Map/Nav.lua:1122",
    "Map/Pins.lua:573"
   ]
  },
@@ -1853,8 +1853,8 @@
  {
   "en": "Map pin",
   "where": [
-   "Map/Nav.lua:421",
-   "Map/Nav.lua:492",
+   "Map/Nav.lua:476",
+   "Map/Nav.lua:547",
    "Map/Pins.lua:134",
    "Map/Pins.lua:493",
    "Map/Pins.lua:616",
@@ -2015,7 +2015,7 @@
  {
   "en": "NPC",
   "where": [
-   "Map/Nav.lua:421"
+   "Map/Nav.lua:476"
   ]
  },
  {
@@ -2095,7 +2095,7 @@
  {
   "en": "Not on the map: %s",
   "where": [
-   "Map/Nav.lua:657"
+   "Map/Nav.lua:712"
   ]
  },
  {
@@ -2125,7 +2125,7 @@
  {
   "en": "Object",
   "where": [
-   "Map/Nav.lua:421"
+   "Map/Nav.lua:476"
   ]
  },
  {
@@ -2365,7 +2365,7 @@
  {
   "en": "Party and raid members",
   "where": [
-   "Map/Nav.lua:1374",
+   "Map/Nav.lua:1429",
    "Map/Panel.lua:250"
   ]
  },
@@ -2452,7 +2452,7 @@
  {
   "en": "Quest",
   "where": [
-   "Map/Nav.lua:421"
+   "Map/Nav.lua:476"
   ]
  },
  {
@@ -2514,8 +2514,8 @@
    "Map/Dungeons.lua:1358",
    "Map/Dungeons.lua:1406",
    "Map/Dungeons.lua:1843",
-   "Map/Nav.lua:420",
-   "Map/Nav.lua:435"
+   "Map/Nav.lua:475",
+   "Map/Nav.lua:490"
   ]
  },
  {
@@ -2566,7 +2566,7 @@
  {
   "en": "Remember while visible",
   "where": [
-   "Map/Nav.lua:1372",
+   "Map/Nav.lua:1427",
    "Map/Panel.lua:417"
   ]
  },
@@ -2762,7 +2762,7 @@
  {
   "en": "Shift-click: share in chat",
   "where": [
-   "Map/Nav.lua:317",
+   "Map/Nav.lua:366",
    "Map/Pins.lua:139",
    "Map/Pins.lua:733"
   ]
@@ -2844,7 +2844,7 @@
  {
   "en": "Somewhere in %s",
   "where": [
-   "Map/Nav.lua:1069"
+   "Map/Nav.lua:1124"
   ]
  },
  {
@@ -3021,7 +3021,7 @@
  {
   "en": "The distance under the game's waypoint arrow on your screen, in meters (km from 1000) instead of yards.",
   "where": [
-   "Map/Nav.lua:1382"
+   "Map/Nav.lua:1437"
   ]
  },
  {
@@ -3158,8 +3158,8 @@
  {
   "en": "To",
   "where": [
-   "Map/Stitch.lua:1227",
-   "Map/Stitch.lua:1233"
+   "Map/Stitch.lua:1241",
+   "Map/Stitch.lua:1247"
   ]
  },
  {
@@ -3177,7 +3177,7 @@
  {
   "en": "TomTom waypoint too",
   "where": [
-   "Map/Nav.lua:1376",
+   "Map/Nav.lua:1431",
    "Map/Panel.lua:411"
   ]
  },
@@ -3196,8 +3196,8 @@
  {
   "en": "Townsfolk",
   "where": [
-   "Map/Nav.lua:421",
-   "Map/Nav.lua:480",
+   "Map/Nav.lua:476",
+   "Map/Nav.lua:535",
    "Map/Panel.lua:299"
   ]
  },
@@ -3295,13 +3295,13 @@
  {
   "en": "Waypoint",
   "where": [
-   "Map/Nav.lua:314"
+   "Map/Nav.lua:363"
   ]
  },
  {
   "en": "Waypoint distance in meters",
   "where": [
-   "Map/Nav.lua:1380",
+   "Map/Nav.lua:1435",
    "Map/Panel.lua:414"
   ]
  },
@@ -3345,7 +3345,7 @@
  {
   "en": "When reopening the map",
   "where": [
-   "Map/Nav.lua:1369"
+   "Map/Nav.lua:1424"
   ]
  },
  {
@@ -3401,6 +3401,12 @@
   "en": "With a gamepad, that map opens once you're out of combat.",
   "where": [
    "Map/Dungeons.lua:1234"
+  ]
+ },
+ {
+  "en": "With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button.",
+  "where": [
+   "Init.lua:109"
   ]
  },
  {
@@ -3549,10 +3555,10 @@
  {
   "en": "Zeppelin",
   "where": [
-   "Map/Nav.lua:421",
-   "Map/Nav.lua:443",
+   "Map/Nav.lua:476",
+   "Map/Nav.lua:498",
    "Map/Routes.lua:208",
-   "Map/Stitch.lua:1224"
+   "Map/Stitch.lua:1238"
   ]
  },
  {
@@ -3571,8 +3577,8 @@
  {
   "en": "Zone",
   "where": [
-   "Map/Nav.lua:420",
-   "Map/Nav.lua:427"
+   "Map/Nav.lua:475",
+   "Map/Nav.lua:482"
   ]
  },
  {

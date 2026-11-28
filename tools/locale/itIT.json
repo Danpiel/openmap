@@ -617,5 +617,6 @@
  "Terrain view": "Vista del terreno",
  "Show the game's real terrain imagery up close, instead of the painted map. Off: the painted map leads, with the minimap detail mixing in as you zoom in.": "Mostra il terreno reale del gioco da vicino, al posto della mappa dipinta. Disattivato: la mappa dipinta prevale e il dettaglio della minimappa si fonde ingrandendo.",
  "Terrain view from the whole world": "Vista del terreno da tutto il mondo",
- "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.": "Mostra il terreno anche dalla vista del mondo intero, non solo da vicino. Con la vista del terreno attiva."
+ "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.": "Mostra il terreno anche dalla vista del mondo intero, non solo da vicino. Con la vista del terreno attiva.",
+ "With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button.": "Con il controller, le impostazioni di OpenMap sono nel suo menu sulla mappa: esci dalle Opzioni con B, apri la mappa e premi A sul pulsante di OpenMap."
 }
