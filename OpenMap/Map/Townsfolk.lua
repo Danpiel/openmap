@@ -15,9 +15,10 @@ local function Pick(atlases, textures, size)
 	for _, a in ipairs(atlases) do
 		if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(a) then return { atlas = a, size = size } end
 	end
-	for _, t in ipairs(textures) do
+	for i, t in ipairs(textures) do
 		if not GetFileIDFromPath or GetFileIDFromPath(t) then
-			local look = { texture = t, size = size }
+			-- (without GetFileIDFromPath the first is taken unchecked: the next one if it's missing, S.Look)
+			local look = { texture = t, size = size, fallback = textures[i + 1] or "Interface\\GossipFrame\\TrainerGossipIcon" }
 			if t:find("\\Icons\\", 1, true) then look.coords = { 0.08, 0.92, 0.08, 0.92 } end
 			return look
 		end

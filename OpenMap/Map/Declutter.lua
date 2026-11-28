@@ -62,7 +62,6 @@ local function Box(f)
 	if not x then return end
 	local s = f:GetEffectiveScale()
 	local hw, hh = f:GetWidth() * s / 2 + PAD / 2, f:GetHeight() * s / 2 + PAD / 2
-	s = f:GetEffectiveScale()
 	x, y = x * s, y * s
 	return x - hw, y - hh, x + hw, y + hh
 end
@@ -154,6 +153,9 @@ end
 
 local function Pass()
 	if not S.PinSets then return end
+	-- (the map closed: left as it is, laid out again when it opens, WorldMapFrame's OnShow below)
+	local _, pinRoot = S.Roots()
+	if not (pinRoot and pinRoot:IsVisible()) then return end
 	local mode = mod.db and mod.db.declutter or "hide"
 	if mode == "off" then
 		-- every icon back as it was, on its place
@@ -180,7 +182,8 @@ local function Pass()
 			local rank, never = RankOf(key), NEVER[key] or key:sub(1, 3) ~= "tf_"
 			for i, pin in ipairs(set.pins) do
 				-- (one hidden by an earlier pass is still a candidate: omClut)
-				if shown and (pin.omClut or pin:IsShown()) and InView(pin) then
+				-- (in view first: a table lookup, where IsShown on each of thousands of townsfolk is a call)
+				if shown and InView(pin) and (pin.omClut or pin:IsShown()) then
 					Add(pin, rank, i, never)
 				elseif pin.omClut or pin.omDX then
 					Fade(pin, false)   -- (out of view: as it was, for when it comes back)
@@ -266,9 +269,13 @@ do  -- (a pin moved into another cell: its new cell; MovePin returns nothing, so
 	local orig = S.MovePin
 	if type(orig) == "function" then
 		S.MovePin = function(set, pin, ...)
+			local u, v = pin and pin.u, pin and pin.v
 			orig(set, pin, ...)
-			if pin then pin.omCell = pin:GetParent() end
-			Dirty()
+			-- (your group's dots are put again every half second: a pass only when one moved)
+			if pin and (pin.u ~= u or pin.v ~= v) then
+				pin.omCell = pin:GetParent()
+				Dirty()
+			end
 		end
 	end
 end
