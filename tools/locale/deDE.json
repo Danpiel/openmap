@@ -626,5 +626,10 @@
  "%d highlights recorded: saved (OpenMapDB: worldmap, highlights) once you /reload or log out.": "%d Hervorhebungen aufgezeichnet: gespeichert (OpenMapDB: worldmap, highlights), sobald Ihr /reload eingebt oder Euch ausloggt.",
  "Areas you haven't explored yet: shown as they are, or hidden like Blizzard's own map (blank parchment until you get there).": "Gebiete, die Ihr noch nicht erforscht habt: so, wie sie sind, oder ausgeblendet wie auf Blizzards eigener Karte (leeres Pergament, bis Ihr dort gewesen seid).",
  "%d of them already on your map.": "%d davon sind schon auf Eurer Karte.",
- "a quicker first opening of the map after a login": "ein schnelleres erstes Öffnen der Karte nach dem Einloggen"
+ "a quicker first opening of the map after a login": "ein schnelleres erstes Öffnen der Karte nach dem Einloggen",
+ "Use the game's own map pin": "Kartenmarkierung des Spiels verwenden",
+ "Ctrl-click and Blizzard's map pin button set the game's own map pin, as without addons (other addons that follow it see it, Map Pin Enhanced). Your OpenMap pins stay, and the menu's Drop a pin still adds them.": "STRG-Klick und Blizzards Kartenmarkierungsknopf setzen die eigene Kartenmarkierung des Spiels, wie ohne Addons (andere Addons, die ihr folgen, sehen sie: Map Pin Enhanced). Eure OpenMap-Markierungen bleiben, und „Markierung setzen“ im Menü fügt weiterhin welche hinzu.",
+ "Click: follow it": "Klick: verfolgen",
+ "Ctrl-click or Alt-click: remove it": "STRG-Klick oder Alt-Klick: entfernen",
+ "Ctrl-click or Alt-click: delete it": "STRG-Klick oder Alt-Klick: löschen"
 }

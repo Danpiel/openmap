@@ -40,7 +40,7 @@ LAYERS = {
     "the place name under the cursor": ("Extras.lua", "(mod.OwnViewHover and mod.OwnViewHover())"),
     "the coordinates": ("OwnView.lua", "mod.CoordsBar and mod.CoordsBar()"),
     "the brightness shade": ("OwnView.lua", "mod.brightnessShade"),
-    "Ctrl-click: Blizzard's waypoint": ("WorldMap.lua", "if own.on and mod.OwnViewWaypoint then mod.OwnViewWaypoint() return true end"),
+    "Ctrl-click: the game's waypoint": ("WorldMap.lua", "if not pinBtn.RuleOff() and mod.OwnViewWaypoint then mod.OwnViewWaypoint() end"),
     "wheel zoom, drag, clicks": ("OwnView.lua", 'view:SetScript("OnMouseWheel"'),
 }
 

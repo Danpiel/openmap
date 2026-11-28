@@ -620,5 +620,10 @@
  "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.": "가까이 확대했을 때뿐 아니라 전체 세계 보기에서도 지형을 표시합니다. 지형 보기가 켜져 있어야 합니다.",
  "With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button.": "컨트롤러를 사용할 때는 OpenMap 설정이 지도의 메뉴에 있습니다: B로 설정을 닫고, 지도를 연 다음 OpenMap 버튼에서 A를 누르세요.",
  "%d of them already on your map.": "그중 %d개는 이미 지도에 있습니다.",
- "a quicker first opening of the map after a login": "접속 후 처음 지도를 열 때 더 빠르게"
+ "a quicker first opening of the map after a login": "접속 후 처음 지도를 열 때 더 빠르게",
+ "Use the game's own map pin": "게임 자체 지도 핀 사용",
+ "Ctrl-click and Blizzard's map pin button set the game's own map pin, as without addons (other addons that follow it see it, Map Pin Enhanced). Your OpenMap pins stay, and the menu's Drop a pin still adds them.": "Ctrl 클릭과 블리자드의 지도 핀 버튼이 애드온이 없을 때처럼 게임 자체의 지도 핀을 꽂습니다 (그 핀을 따르는 다른 애드온도 볼 수 있습니다: Map Pin Enhanced). OpenMap 핀은 그대로 남고, 메뉴의 '핀 꽂기'로 계속 추가할 수 있습니다.",
+ "Click: follow it": "클릭: 추적",
+ "Ctrl-click or Alt-click: remove it": "Ctrl 클릭 또는 Alt 클릭: 제거",
+ "Ctrl-click or Alt-click: delete it": "Ctrl 클릭 또는 Alt 클릭: 삭제"
 }

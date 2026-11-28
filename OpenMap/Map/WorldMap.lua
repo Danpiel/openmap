@@ -1517,11 +1517,23 @@ function pinBtn.Disarm()
 	pinBtn.syncing = false
 end
 
--- a left click drops a pin under the cursor when the menu's pin button or Blizzard's map-pin
--- button is on, or with Ctrl (unless that's turned off: ctrlClickPin)
+-- whose pin a Ctrl-click and Blizzard's map-pin button drop: the game's own with "Use the game's own map pin"
+-- (gamePin), and a Ctrl-click with "Ctrl-click drops a pin" off (the game's, or another addon's: #19); else OpenMap's (#524)
+function pinBtn.GameCtrl() return mod.db.gamePin == true or mod.db.ctrlClickPin == false end
+function pinBtn.GameButton() return mod.db.gamePin == true end
+
+-- a left click drops OpenMap's pin under the cursor when the menu's pin button or Blizzard's map-pin
+-- button is on, or with Ctrl (unless either is the game's pin: above)
 local function Dropping(button)
 	return active and button == "LeftButton" and mod.DropWaypoint
-		and ((IsControlKeyDown() and mod.db.ctrlClickPin ~= false) or (mod.PinMode and mod.PinMode()) or pinBtn.ArmedNow())
+		and ((IsControlKeyDown() and not pinBtn.GameCtrl()) or (mod.PinMode and mod.PinMode())
+			or (pinBtn.ArmedNow() and not pinBtn.GameButton()))
+end
+
+-- a left click that's for the game's own pin (above; Dropping first: the menu's pin button is OpenMap's)
+local function GameClick(button)
+	return active and button == "LeftButton"
+		and ((IsControlKeyDown() and pinBtn.GameCtrl()) or (pinBtn.ArmedNow() and pinBtn.GameButton()))
 end
 
 local function DropAtCursor()
@@ -1598,6 +1610,7 @@ local function GroupDotUnderCursor()
 end
 
 local function OnCanvasClick(from, button)
+	if from then pinBtn.seen = true end       -- (Blizzard's waypoint provider passed it on: pinBtn.Up)
 	-- (a right-click on the map of the battleground you're in, or on a group dot anywhere, is never OpenMap's:
 	-- Blizzard's group dots' Report AFK menu and its own way up a map, #472)
 	if from and button == "RightButton" then
@@ -1616,11 +1629,15 @@ local function OnCanvasClick(from, button)
 	-- (Shift-click is other addons' first, Shortest Path Forever's journeys: handled by none of them,
 	-- it comes back here through NavigateToCursor, `from` nil, and zooms in as a click)
 	if from and button == "LeftButton" and IsShiftKeyDown() then return PathTo() end
-	-- (Ctrl-click with "Ctrl-click drops a pin" off is other addons', Map Pin Enhanced's, and Blizzard's
-	-- own waypoint: passed on, not a zoom that ends the click here (#19))
-	if from and button == "LeftButton" and IsControlKeyDown() and mod.db.ctrlClickPin == false then
+	-- (a click for the game's own pin is Blizzard's waypoint provider's, which comes before this and took it unless the
+	-- game's rule is against it, and other addons', Map Pin Enhanced's: passed on, not a zoom that ends the click
+	-- here (#19))
+	if from and GameClick(button) then
 		-- (in a fight Blizzard's canvas is under OpenMap's own view and never gets it: the waypoint set from here, Nav.lua)
-		if own.on and mod.OwnViewWaypoint then mod.OwnViewWaypoint() return true end
+		if own.on then
+			if not pinBtn.RuleOff() and mod.OwnViewWaypoint then mod.OwnViewWaypoint() end
+			return true
+		end
 		return false
 	end
 	-- (right-click with "Right-click zooms out" off is the map's and other addons', Questie's objectives:
@@ -1689,7 +1706,7 @@ local function OnPinMouseUp(pin, button)
 	if InCombatLockdown() then
 		local dragged = mod.OwnDragStop and mod.OwnDragStop()
 		if button == "LeftButton" and not dragged then
-			if Dropping(button) then DropAtCursor() return end
+			if pinBtn.OnIcon(pin, button) then return end
 			if pin.OnClick then pin:OnClick() end
 		end
 		return
@@ -1700,16 +1717,56 @@ local function OnPinMouseUp(pin, button)
 		return
 	end
 	sc.mouseButtonInfo.LeftButton.down = false
-	if Dropping(button) then DropAtCursor() return end
+	if pinBtn.OnIcon(pin, button) then return end
 	if pin.OnClick then pin:OnClick() end
 end
 
 -- a click on one of Blizzard's map icons goes to its pin handlers, not the canvas's: dropping a
 -- pin works there too (Blizzard's own only took Ctrl-clicks, never the menu's pin button)
+-- (the game's pin there: set from here at the cursor, on the zone there, as a click on the map would be)
 local function OnBlizzardPinAction(_, action, button)
-	if not Dropping(button) then return false end
-	if action == MapCanvasMixin.MouseAction.Click then DropAtCursor() end
+	local drop = Dropping(button)
+	local game = not drop and GameClick(button) and not pinBtn.RuleOff() and mod.OwnViewWaypoint
+	if not (drop or game) then return false end
+	if action == MapCanvasMixin.MouseAction.Click then
+		if drop then DropAtCursor() else mod.OwnViewWaypoint() end
+	end
 	return action ~= MapCanvasMixin.MouseAction.Up
+end
+
+-- a left click on one of OpenMap's icons: OpenMap's pin dropped on it, or the game's set there; a pin's (the map
+-- pins', the waypoint's) own Ctrl-click is its own, taking it off (Pins.lua, Nav.lua). True if it's done
+function pinBtn.OnIcon(pin, button)
+	if IsControlKeyDown() and pin.ctrlClick then return false end
+	if Dropping(button) then DropAtCursor() return true end
+	if GameClick(button) and not pinBtn.RuleOff() and mod.OwnViewWaypoint then mod.OwnViewWaypoint() return true end
+	return false
+end
+
+-- Blizzard's waypoint provider takes a Ctrl-click and a click with its map-pin button on before OpenMap's handler
+-- (its priority 90; OpenMap's after Blizzard's, #472) and sets the game's waypoint at the cursor on the map
+-- underneath, clamped to its edge. After it, from hooks on the map's mouse down and up (nothing of Blizzard's
+-- written): OpenMap's pin instead where the click is OpenMap's, else the game's put where the click was (Nav.lua)
+function pinBtn.Down(_, button)
+	if button ~= "LeftButton" then return end
+	pinBtn.armedDown = pinBtn.Armed()
+	pinBtn.before = mod.GameWaypointNow and mod.GameWaypointNow() or false
+	pinBtn.seen = false
+end
+function pinBtn.Up(_, button)
+	if button ~= "LeftButton" or not active or own.on or pinBtn.seen or InCombatLockdown() or pinBtn.RuleOff() then return end
+	if not mod.GameWaypointClicked or not press.x then return end
+	local x, y = sc:GetCursorPosition()
+	local dx, dy = x - press.x, y - press.y
+	if dx * dx + dy * dy > PRESS_SLOP_SQ then return end    -- (not a click to Blizzard either: its own test)
+	local game
+	if pinBtn.armedDown then game = pinBtn.GameButton()
+	elseif IsControlKeyDown() then game = pinBtn.GameCtrl()
+	else
+		if mod.ZoneWaypoint then mod.ZoneWaypoint() end    -- (another addon's waypoint, set by its click)
+		return
+	end
+	if mod.GameWaypointClicked(pinBtn.before, game) and not game then DropAtCursor() end
 end
 
 -- one part of the setup, its time kept (ns.loadMs.parts: /openmap status)
@@ -1872,10 +1929,12 @@ local function Setup()
 	sc:HookScript("OnMouseWheel", OnMouseWheel)
 	sc:HookScript("OnMouseDown", OnGrab)
 	sc:HookScript("OnMouseDown", PressDown)
+	sc:HookScript("OnMouseDown", pinBtn.Down)
 	-- Listen directly: Blizzard's canvas click dispatcher only tracks left/right buttons.
 	sc:HookScript("OnMouseUp", function(_, button)
 		if active and button == "MiddleButton" then mod:FindMe(true) end
 	end)
+	sc:HookScript("OnMouseUp", pinBtn.Up)
 	sc:HookScript("OnUpdate", Animate)
 	sc:HookScript("OnUpdate", PressTrack)
 	-- the gamepad (Forever's gamepad mode): its zoom stick is ours on the stitched map (PadZoom);
@@ -1965,6 +2024,7 @@ local function Setup()
 		hookedPinBtn = btn
 		hooksecurefunc(btn, "SetActive", function(_, on)
 			if pinBtn.syncing or pinBtn.RuleOff() or not active or not mod.SetPinMode then return end
+			if on and pinBtn.GameButton() then return end     -- (the game's own pin: not OpenMap's pin mode)
 			pinBtn.syncing = true
 			mod.SetPinMode(on and true or false)
 			pinBtn.syncing = false
