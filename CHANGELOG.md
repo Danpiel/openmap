@@ -39,6 +39,9 @@
 
 ### Improved
 
+- **No "script ran too long" opening the map with Questie**: when placing other addons' icons runs long, the ones
+  OpenMap adds beyond the map's edge and off the view are placed over the next frames instead of all in the
+  one that opens the map (#433, #162). By viceaperez.
 - **A quicker first opening**: the first time you open the map after logging in, it loads only the ready-made
   zone tiles near your view, not all 223 at once, so that first opening no longer hitches. `/openmap status`
   keeps how long the session's first opening took. By tastydev.

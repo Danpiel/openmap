@@ -4,11 +4,12 @@
 local _, ns = ...
 
 ns.MapChangelog = {
-	{ version = "v0.8.15 (unreleased)", date = "", heads = { [1] = "New", [5] = "Improved", [8] = "Fixed", }, items = {
+	{ version = "v0.8.15 (unreleased)", date = "", heads = { [1] = "New", [5] = "Improved", [9] = "Fixed", }, items = {
 		"|cff6e2c0aFollow mode|r: right-click Find me (or type /openmap follow) and the map keeps you in the middle as you move, and opens on you at the zoom you last followed at. A drag, a click that zooms or a glide somewhere else stops it; Find me starts it again. It's off until you turn it on, stays out of the way inside instances, and in a fight only moves OpenMap's own view. By Lvcidx0.",
 		"|cff6e2c0aThe map opens on the cave you're in|r: open the map inside a cave and it opens with that cave's map up, centred on you, instead of the whole zone with the cave a speck. By JanitorHead.",
 		"|cff6e2c0a\"Use the game's own map pin\"|r (Options, and the menu's More): Ctrl-click and Blizzard's map pin button set the game's own pin, as without addons. Your OpenMap pins stay, and the menu's Drop a pin still adds them (#505).",
 		"|cff6e2c0aFor other addons|r (API version 6, docs/api.md): OpenMapAPI.HoldWindow(owner, on) lets an addon dock the world map in a frame of its own. By grimmel95. OpenMapAPI.Showing() says which of OpenMap's maps is on screen, and OpenMap_Showing fires when that changes (#57). By NuCl34R.",
+		"|cff6e2c0aNo \"script ran too long\" opening the map with Questie|r: when placing other addons' icons runs long, the ones OpenMap adds beyond the map's edge and off the view are placed over the next frames instead of all in the one that opens the map (#433, #162). By viceaperez.",
 		"|cff6e2c0aThe map fades in as it opens|r: its art and icons come in together once the files are in, instead of piece by piece. Once per opening: going back from a dungeon map or the game's own map is instant. By wealdly.",
 		"|cff6e2c0aGerman|r: the last two texts are translated again since their English changed. By byi77.",
 		"|cff6e2c0aController view|r: picking a quest in the quest log beside the map takes the view to it, your corpse's tombstone shows while you run back, and a Questie icon's tooltip no longer stays on screen. By kr0ozin. Waypoint changes in the controller view wait until the map closes and a fight ends, and icons made with the map open in a fight no longer bring \"Interface action failed\" (#474). By auslander404.",

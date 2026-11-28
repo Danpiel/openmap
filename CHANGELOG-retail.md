@@ -19,6 +19,9 @@
 
 ### Improved
 
+- **No "script ran too long" opening the map with Questie**: when placing other addons' icons runs long, the ones
+  OpenMap adds beyond the map's edge and off the view are placed over the next frames instead of all in the
+  one that opens the map (#433, #162). By viceaperez.
 - **The map fades in as it opens**: its art and icons come in together once the files are in, instead of piece
   by piece. Once per opening: going back from a dungeon map or the game's own map is instant. By wealdly.
 - **German**: the last two texts are translated again since their English changed. By byi77.
