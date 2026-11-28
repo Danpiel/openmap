@@ -619,5 +619,6 @@
  "Terrain view from the whole world": "全世界地形视图",
  "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.": "不仅在近距离，也在整个世界视图显示地形。需开启地形视图。",
  "With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button.": "使用手柄时，OpenMap 的设置在地图上的菜单里：按 B 离开选项，打开地图，然后在 OpenMap 按钮上按 A。",
- "%d of them already on your map.": "其中%d个已在你的地图上。"
+ "%d of them already on your map.": "其中%d个已在你的地图上。",
+ "a quicker first opening of the map after a login": "登录后首次打开地图更快"
 }

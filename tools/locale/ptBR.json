@@ -619,5 +619,6 @@
  "Terrain view from the whole world": "Visão do terreno do mundo inteiro",
  "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.": "Mostra o terreno também na visão do mundo inteiro, não só de perto. Com a visão do terreno ativada.",
  "With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button.": "Com o controle, as configurações do OpenMap ficam no menu dele no mapa: saia das Opções com B, abra o mapa e aperte A no botão do OpenMap.",
- "%d of them already on your map.": "Já estavam no seu mapa: %d."
+ "%d of them already on your map.": "Já estavam no seu mapa: %d.",
+ "a quicker first opening of the map after a login": "uma primeira abertura do mapa mais rápida depois de entrar no jogo"
 }

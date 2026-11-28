@@ -44,6 +44,7 @@ ns.Credits = {
 		{ "gOOvER", L["your position read safely, the maximized dungeon map, the Stockade's map, and German"] },
 		{ "LvcidLabs", L["follow mode, a right-click for other addons' buttons, and keys in gold in the tooltips"] },
 		{ "binbuf", L["Terrain view"] },
+		{ "t4styy", L["a quicker first opening of the map after a login"] },
 	} },
 	{ L["Map art"], {
 		{ "Blizzard Entertainment", L["the map art is the game's own"] },

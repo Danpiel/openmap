@@ -619,5 +619,6 @@
  "Terrain view from the whole world": "전체 세계에서 지형 보기",
  "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.": "가까이 확대했을 때뿐 아니라 전체 세계 보기에서도 지형을 표시합니다. 지형 보기가 켜져 있어야 합니다.",
  "With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button.": "컨트롤러를 사용할 때는 OpenMap 설정이 지도의 메뉴에 있습니다: B로 설정을 닫고, 지도를 연 다음 OpenMap 버튼에서 A를 누르세요.",
- "%d of them already on your map.": "그중 %d개는 이미 지도에 있습니다."
+ "%d of them already on your map.": "그중 %d개는 이미 지도에 있습니다.",
+ "a quicker first opening of the map after a login": "접속 후 처음 지도를 열 때 더 빠르게"
 }
