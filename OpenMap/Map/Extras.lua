@@ -419,7 +419,7 @@ local NEAR = 0.5                        -- how far round the map underneath (its
 local VIEW_NEAR = 1.5                   -- ... and wherever the view is, out to this many times its half-size (zoomed
                                         --  out over a zone, its neighbours' quests too, not only the next zone's)
 local PLACE_MS = 8                      -- a library's whole refresh (every icon it has, all zones) past this many ms:
-                                        --  the icons OpenMap adds beyond the map's edge wait for the next frames
+                                        --  OpenMap's icons beyond the map's edge and off the view wait for later frames
 local LATE_MS = 3                       -- ... placed then, this many ms of them a frame (one opening tripped the
                                         --  game's "script ran too long" with Questie's hundreds: #433)
 
@@ -429,6 +429,14 @@ local function InView(wu, wv)
 	local u, v, hu, hv = mod.PinView()
 	if not u then return false end
 	return math.abs(wu - u) <= hu * VIEW_NEAR and math.abs(wv - v) <= hv * VIEW_NEAR
+end
+
+-- ... and on the view itself (no view known: taken as on it)
+local function OnView(wu, wv)
+	if not mod.PinView then return true end
+	local u, v, hu, hv = mod.PinView()
+	if not u then return true end
+	return math.abs(wu - u) <= hu and math.abs(wv - v) <= hv
 end
 
 -- Other addons' icons hidden while the map zooms (the menu's option, on by default): every pin on the
@@ -619,7 +627,7 @@ local function SetUpPins(name, pins)
 	if spec.questie then questie.pins, questie.template = pins, template HookQuestieOrder() end
 	local HandlePin = provider.HandlePin
 	local mapTypes = {}
-	-- icons OpenMap adds beyond the map's edge in a refresh that already ran long (PLACE_MS): icon -> { the
+	-- icons OpenMap adds beyond the map's edge, off the view, in a refresh that already ran long (PLACE_MS): icon -> { the
 	-- map they're for, x, y, frame level type }, placed over the next frames (LATE_MS a frame). Kept while
 	-- the map is closed: an opening on the same zone doesn't refresh, so nothing would place them again
 	local late, refreshAt = {}, nil
@@ -697,7 +705,9 @@ local function SetUpPins(name, pins)
 		local profile = spec.questie and _G.Questie and Questie.db and Questie.db.profile
 		if profile and profile.hideIconsOnContinents and mtype == Enum.UIMapType.Continent then return end
 		if (x < -NEAR or x > 1 + NEAR or y < -NEAR or y > 1 + NEAR) and not InView(wu, wv) then return end
-		if refreshAt and (x < 0 or x > 1 or y < 0 or y > 1) and debugprofilestop() - refreshAt > PLACE_MS then
+		-- (those on the view are placed now: a pan onto the next zone refreshes it all, and they'd blink)
+		if refreshAt and (x < 0 or x > 1 or y < 0 or y > 1) and debugprofilestop() - refreshAt > PLACE_MS
+			and not OnView(wu, wv) then
 			late[icon] = { mapID, x, y, data.frameLevelType }
 			lateFrame:Show()
 			return

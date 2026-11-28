@@ -197,8 +197,9 @@ class IconLayers(unittest.TestCase):
 
 class PlacedOverFrames(unittest.TestCase):
     """A library's refresh that runs long (Extras.lua's PLACE_MS): the icons OpenMap adds beyond the map's
-    edge are placed over the next frames, LATE_MS a frame, not all in the one that opened the map (#433:
-    "script ran too long" with Questie's hundreds). Those on the map itself are placed at once"""
+    edge and off the view are placed over the next frames, LATE_MS a frame, not all in the one that opened
+    the map (#433: "script ran too long" with Questie's hundreds). Those on the map itself, or on the view,
+    are placed at once"""
 
     def setUp(self):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
@@ -208,6 +209,7 @@ class PlacedOverFrames(unittest.TestCase):
             part(r"\nlocal NEAR = [^\n]*\n"),
             part(r"\nlocal PLACE_MS = [^\n]*\n"),
             part(r"\nlocal LATE_MS = [^\n]*\n"),
+            part(r"\nlocal function OnView\(wu, wv\).*?\nend\n"),
             part(r"\nlocal function SetUpPins\(name, pins\).*?\nend\n"),
         ])
         self.lua.execute("""
@@ -237,6 +239,8 @@ class PlacedOverFrames(unittest.TestCase):
             end
             mod = { IsStitched = function() return true end, TimeAfter = function(_, fn, ...) return fn(...) end,
                 FromWorld = function(_, u, v) return u, v end }
+            half = 0.5                                   -- the view: this zone's map, and this far round its middle
+            function mod.PinView() return 0.5, 0.5, half, half end
             S = { WORLD = 947, Rect = function() return 0, 1, 0, 1 end }
             C_Map = { GetMapInfo = function() return { mapType = 3 } end }
             Enum = { UIMapType = { Continent = 2 } }
@@ -278,6 +282,14 @@ class PlacedOverFrames(unittest.TestCase):
             self.lua.execute("NextFrame()")
         self.assertEqual(self.lua.eval("Placed(outside)"), 20, "each icon placed once, in the end")
         self.assertFalse(self.lua.eval("lateFrame.shown"), "nothing left: the frame stops")
+
+    def test_on_the_view_at_once(self):
+        self.lua.execute("""
+            half, acquired = 1, {}                       -- (zoomed out: the next zone's icons on the view)
+            for icon in pairs(icons) do icon.parent = nil end
+            lib.worldmapProvider:RefreshAllData()
+        """)
+        self.assertEqual(self.lua.eval("Placed(outside)"), 20, "an icon on the view made to wait (it would blink)")
 
     def test_a_few_a_frame(self):
         before = self.lua.eval("Placed(outside)")
