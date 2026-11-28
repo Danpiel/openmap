@@ -37,11 +37,16 @@ local windowOwner = {}          -- (its event handler's key)
 
 -- At PLAYER_LOGIN, enabled addons have finished loading. An installed but disabled
 -- Move Any must not affect OpenMap's layout (GetAddOnEnableState can misreport it).
+-- BlizzMove moves and scales the window too, and keeps its place: stood aside for as Move Any is (the
+-- two put the window back in their own places, and it opened off the screen, #452)
 local function MoveAnyOn()
 	local loaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
 	if not loaded then return false end
-	local ok, on = pcall(loaded, "MoveAny")
-	return ok and on and true or false
+	for _, name in ipairs({ "MoveAny", "BlizzMove" }) do
+		local ok, on = pcall(loaded, name)
+		if ok and on then return true end
+	end
+	return false
 end
 mod.MoveAnyOn = MoveAnyOn
 
