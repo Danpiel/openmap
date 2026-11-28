@@ -418,6 +418,10 @@ local NEAR = 0.5                        -- how far round the map underneath (its
                                         --  on the map is laid out again on every frame of a pan or zoom: /openmap bench)
 local VIEW_NEAR = 1.5                   -- ... and wherever the view is, out to this many times its half-size (zoomed
                                         --  out over a zone, its neighbours' quests too, not only the next zone's)
+local PLACE_MS = 8                      -- a library's whole refresh (every icon it has, all zones) past this many ms:
+                                        --  the icons OpenMap adds beyond the map's edge wait for the next frames
+local LATE_MS = 3                       -- ... placed then, this many ms of them a frame (one opening tripped the
+                                        --  game's "script ran too long" with Questie's hundreds: #433)
 
 -- a world point (normalized) in the view, or near it
 local function InView(wu, wv)
@@ -615,7 +619,34 @@ local function SetUpPins(name, pins)
 	if spec.questie then questie.pins, questie.template = pins, template HookQuestieOrder() end
 	local HandlePin = provider.HandlePin
 	local mapTypes = {}
+	-- icons OpenMap adds beyond the map's edge in a refresh that already ran long (PLACE_MS): icon -> { the
+	-- map they're for, x, y, frame level type }, placed over the next frames (LATE_MS a frame). Kept while
+	-- the map is closed: an opening on the same zone doesn't refresh, so nothing would place them again
+	local late, refreshAt = {}, nil
+	local lateFrame = CreateFrame("Frame")
+	lateFrame:Hide()
+	lateFrame:SetScript("OnUpdate", function(f)
+		if not next(late) or not map:IsShown() then f:Hide() return end
+		local canvas = provider:GetMap()
+		local mapID = canvas and canvas:GetMapID()
+		local registered = pins.worldmapPins
+		local start = debugprofilestop()
+		for icon, wait in pairs(late) do
+			late[icon] = nil
+			local holder = icon:GetParent()
+			-- (still the map it was for, still the library's, not on a pin since)
+			if wait[1] == mapID and mod.IsStitched() and not (holder and holder.icon == icon)
+				and (type(registered) ~= "table" or registered[icon]) then
+				canvas:AcquirePin(template, icon, wait[2], wait[3], wait[4])
+				if spec.questie or spec.lift then Lift(icon, spec.questie) end
+				count.ours = count.ours + 1
+			end
+			if debugprofilestop() - start > LATE_MS then return end
+		end
+	end)
+	map:HookScript("OnShow", function() if next(late) then lateFrame:Show() end end)
 	provider.HandlePin = function(self, icon, data, ...)
+		late[icon] = nil                                -- (handled again now: placed now or waits again)
 		-- (an older Questie's path stretch: not put on the stitched map at all, OpenMap draws the paths
 		-- there, as Questie's would be out of place and size; DrawQuestiePaths)
 		if spec.questie and icon.type == "line" and mod.IsStitched() then return end
@@ -666,6 +697,11 @@ local function SetUpPins(name, pins)
 		local profile = spec.questie and _G.Questie and Questie.db and Questie.db.profile
 		if profile and profile.hideIconsOnContinents and mtype == Enum.UIMapType.Continent then return end
 		if (x < -NEAR or x > 1 + NEAR or y < -NEAR or y > 1 + NEAR) and not InView(wu, wv) then return end
+		if refreshAt and (x < 0 or x > 1 or y < 0 or y > 1) and debugprofilestop() - refreshAt > PLACE_MS then
+			late[icon] = { mapID, x, y, data.frameLevelType }
+			lateFrame:Show()
+			return
+		end
 		self:GetMap():AcquirePin(template, icon, x, y, data.frameLevelType)
 		if spec.questie or spec.lift then Lift(icon, spec.questie) end
 		count.ours = count.ours + 1
@@ -676,7 +712,9 @@ local function SetUpPins(name, pins)
 		provider.RefreshAllData = function(self, ...)
 			local before = self:GetMap() and self:GetMap():GetMapID()
 			if before ~= count.mapID then count.placed, count.ours, count.moved, count.mapID = 0, 0, 0, before end
+			refreshAt = debugprofilestop and debugprofilestop()
 			local a, b, c = mod.TimeAfter(spec.questie and "Questie's icons placed" or "map pins placed", Refresh, self, ...)
+			refreshAt = nil
 			if spec.questie then LiftQuestie() end   -- (the ones it kept from before: not handled again)
 			return a, b, c
 		end

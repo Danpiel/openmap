@@ -195,5 +195,122 @@ class IconLayers(unittest.TestCase):
         self.assertGreater(player, 1000)
 
 
+class PlacedOverFrames(unittest.TestCase):
+    """A library's refresh that runs long (Extras.lua's PLACE_MS): the icons OpenMap adds beyond the map's
+    edge are placed over the next frames, LATE_MS a frame, not all in the one that opened the map (#433:
+    "script ran too long" with Questie's hundreds). Those on the map itself are placed at once"""
+
+    def setUp(self):
+        self.lua = LuaRuntime(unpack_returned_tuples=True)
+        code = "\n".join([
+            part(r"\nlocal SHOW_CURRENT = [^\n]*\n"),
+            part(r"\nlocal SHOW_CONTINENT = [^\n]*\n"),
+            part(r"\nlocal NEAR = [^\n]*\n"),
+            part(r"\nlocal PLACE_MS = [^\n]*\n"),
+            part(r"\nlocal LATE_MS = [^\n]*\n"),
+            part(r"\nlocal function SetUpPins\(name, pins\).*?\nend\n"),
+        ])
+        self.lua.execute("""
+            clock, mapID, shown = 0, 1429, true          -- debugprofilestop's ms; each icon handled costs 1
+            function debugprofilestop() return clock end
+            frames = {}
+            function CreateFrame()
+                local f = { shown = true, scripts = {} }
+                function f:Show() self.shown = true end
+                function f:Hide() self.shown = false end
+                function f:SetScript(s, fn) self.scripts[s] = fn end
+                frames[#frames + 1] = f
+                return f
+            end
+            function NextFrame()                         -- (one frame: each shown frame's OnUpdate)
+                for _, f in ipairs(frames) do if f.shown and f.scripts.OnUpdate then f.scripts.OnUpdate(f) end end
+            end
+            onShow = {}
+            map = { IsShown = function() return shown end, HookScript = function(_, s, fn) onShow[#onShow + 1] = fn end }
+            function OpenMap() shown = true for _, fn in ipairs(onShow) do fn() end end
+            acquired = {}                                -- icon -> times placed
+            canvas = { GetMapID = function() return mapID end }
+            function canvas:AcquirePin(template, icon, x, y)
+                clock = clock + 1
+                acquired[icon] = (acquired[icon] or 0) + 1
+                icon.parent = { icon = icon, SetPosition = function() end }
+            end
+            mod = { IsStitched = function() return true end, TimeAfter = function(_, fn, ...) return fn(...) end,
+                FromWorld = function(_, u, v) return u, v end }
+            S = { WORLD = 947, Rect = function() return 0, 1, 0, 1 end }
+            C_Map = { GetMapInfo = function() return { mapType = 3 } end }
+            Enum = { UIMapType = { Continent = 2 } }
+            function PinSpec() return { questie = true } end
+            function NoteAdds() return {} end
+            function PoolTemplate() return "pins" end
+            function HookQuestieOrder() end
+            function LiftQuestie() end
+            function Lift() end
+            function InView() return true end
+            pinTemplates, questie = {}, { placed = 0, ours = 0, moved = 0 }
+            -- the library: 2 icons on this zone's map, 20 on the next one's (beyond its right edge); its own
+            -- HandlePin places none of them (as HereBeDragons does on the stitched map, #10)
+            icons, inside, outside = {}, {}, {}
+            local function Icon(x)
+                local icon = { GetParent = function(self) return self.parent end }
+                icons[icon] = { uiMapID = 1430, mapX = x, mapY = 0.5, worldMapShowFlag = 2 }
+                return icon
+            end
+            for i = 1, 2 do inside[i] = Icon(0.5) end
+            for i = 1, 20 do outside[i] = Icon(1.2) end
+            lib = { worldmapPins = icons, worldmapProvider = { GetMap = function() return canvas end } }
+            function lib.worldmapProvider:HandlePin(icon, data) clock = clock + 1 end
+            function lib.worldmapProvider:RefreshAllData()
+                for _, icon in ipairs(inside) do self:HandlePin(icon, icons[icon]) end
+                for _, icon in ipairs(outside) do self:HandlePin(icon, icons[icon]) end
+            end
+            function Placed(list) local n = 0 for _, icon in ipairs(list) do n = n + (acquired[icon] or 0) end return n end
+        """ + code + "\nSetUp, LATE = SetUpPins, LATE_MS\n")
+        self.assertEqual(self.lua.eval("SetUp('Questie', lib)"), "done")   # (with the map open: refreshed already)
+        self.lua.execute("lateFrame = frames[1]")
+
+    def test_on_the_map_at_once_beyond_its_edge_over_frames(self):
+        self.assertEqual(self.lua.eval("Placed(inside)"), 2)
+        now = self.lua.eval("Placed(outside)")
+        self.assertGreater(now, 0, "the refresh's first ms: placed at once")
+        self.assertLess(now, 20, "a refresh past PLACE_MS still placed every icon at once")
+        for _ in range(20):
+            self.lua.execute("NextFrame()")
+        self.assertEqual(self.lua.eval("Placed(outside)"), 20, "each icon placed once, in the end")
+        self.assertFalse(self.lua.eval("lateFrame.shown"), "nothing left: the frame stops")
+
+    def test_a_few_a_frame(self):
+        before = self.lua.eval("Placed(outside)")
+        self.lua.execute("NextFrame()")
+        step = self.lua.eval("Placed(outside)") - before
+        self.assertGreater(step, 0)
+        self.assertLessEqual(step, self.lua.eval("LATE") + 1)
+
+    def test_kept_while_the_map_is_closed(self):
+        before = self.lua.eval("Placed(outside)")
+        self.lua.execute("shown = false NextFrame() NextFrame()")
+        self.assertEqual(self.lua.eval("Placed(outside)"), before)
+        self.lua.execute("OpenMap()")                   # (the same zone: no refresh, the waiting ones go on)
+        for _ in range(20):
+            self.lua.execute("NextFrame()")
+        self.assertEqual(self.lua.eval("Placed(outside)"), 20)
+
+    def test_not_on_another_map_or_once_the_library_dropped_it(self):
+        self.lua.execute("icons[outside[20]] = nil mapID = 1430")
+        for _ in range(20):
+            self.lua.execute("NextFrame()")
+        self.assertEqual(self.lua.eval("acquired[outside[20]]"), None)
+        self.lua.execute("mapID = 1429")
+        self.assertLess(self.lua.eval("Placed(outside)"), 20, "placed on a map it wasn't for")
+
+    def test_handled_again_while_waiting_placed_once(self):
+        self.lua.execute("lib.worldmapProvider:RefreshAllData()")   # (a second refresh, icons still waiting)
+        for _ in range(40):
+            self.lua.execute("NextFrame()")
+        for i in range(1, 21):
+            self.assertEqual(self.lua.eval("acquired[outside[%d]] or 0" % i), 1)
+        self.assertEqual(self.lua.eval("lateFrame.shown"), False)
+
+
 if __name__ == "__main__":
     unittest.main()
