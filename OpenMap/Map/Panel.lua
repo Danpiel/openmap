@@ -61,6 +61,10 @@ local function SetIcon(tex, look)
 end
 -- OpenMap's own icon (tools/icon/build.py), framed and trimmed as a spell icon is
 local OPENMAP_ICON = { texture = "Interface\\AddOns\\OpenMap\\Media\\Textures\\OpenMapIcon", icon = true }
+-- the map's terrain view (Blizzard's own icon, as the Minimap detail setting uses)
+local TERRAIN_ICON = Icon("Spell_Nature_FarSight")
+-- ... offered where the imagery has its smaller copies to reach the whole-world view (WoW Forever's)
+local TERRAIN = ns.MapMinimapLOD and true or false
 
 -- Blizzard's action-button frame round `tex` (`size` square): this client's, with its rounded
 -- mask on the icon, else the classic slot's
@@ -352,6 +356,16 @@ local function Rows()
 			mod:Refresh()
 			if ns.NotifyOptions then ns.NotifyOptions() end
 		end)
+	if TERRAIN then
+		rows[#rows + 1] = row(L["Terrain view from the whole world"], "terrainAll", TERRAIN_ICON,
+			function() return db.terrainAll end,
+			function(v)
+				db.terrainAll = v
+				if v then db.terrainView = true end
+				mod:Refresh()
+				if ns.NotifyOptions then ns.NotifyOptions() end
+			end)
+	end
 	rows[#rows + 1] = row(L["Minimap button"], "minimapButton", OPENMAP_ICON, function() return db.minimapButton end,
 		function(v)
 			db.minimapButton = v
@@ -371,6 +385,16 @@ local function Rows()
 	-- (here too, not only in Options: a player thought it gone)
 	fromOptions(L["OpenMap's map with the Gamepad UI (test)"], "padView", Icon("INV_Misc_Map_01"))
 	rows[#rows + 1] = { L["Up close"] }
+	if TERRAIN then
+		rows[#rows + 1] = row(L["Terrain view"], nil, TERRAIN_ICON,
+			function() return db.terrainView end,
+			function(v)
+				db.terrainView = v
+				if not v then db.terrainAll = false end
+				mod:Refresh()
+				if ns.NotifyOptions then ns.NotifyOptions() end
+			end)
+	end
 	rows[#rows + 1] = optRow(L["Minimap detail"], "minimap", Icon("Spell_Nature_FarSight"))
 	rows[#rows + 1] = optRow(L["Minimap detail in major cities"], "cityMinimap", Icon("Spell_Arcane_TeleportStormWind"))
 	if ns.MapGaps then                           -- (a client with gaps between its zones)
@@ -1563,12 +1587,12 @@ function mod:SetupPanel(worldMap)
 		get = function() return miniLo + miniHi - (mod.db.minimapFrom or 20) end,
 		set = function(v) mod.db.minimapFrom = miniLo + miniHi - v if mod.RefreshView then mod.RefreshView() end end,
 		text = function(v) return v >= miniHi and L["Always"] or ("%dx"):format(miniLo + miniHi - v) end,
-		enabled = function() return mod.db.minimap and (mod.db.minimapMix or 0) > 0 end,
+		enabled = function() return mod.db.minimap and (mod.db.minimapMix or 0) > 0 and not (TERRAIN and mod.db.terrainView) end,
 		tip = L["How soon the minimap's detail mixes in as you zoom in: further right, sooner. At the far right, Always: from the whole world, at every zoom."] })
 	opacityRow = SliderRow(sliders, COL, { label = L["Minimap opacity"], icon = Icon("Spell_Nature_FarSight"), range = { 0, 1, 0.05 },
 		get = function() return mod.db.minimapDeep end,
 		set = function(v) mod.db.minimapDeep = v if mod.RefreshView then mod.RefreshView() end end,
-		enabled = function() return mod.db.minimap and (mod.db.minimapMix or 0) > 0 end,
+		enabled = function() return mod.db.minimap and (mod.db.minimapMix or 0) > 0 and not (TERRAIN and mod.db.terrainView) end,
 		fmt = "%d%%", show = function(v) return math.floor(v * 100 + 0.5) end,
 		tip = L["The most the minimap's detail ever shows, at any zoom."] })
 	-- (Options' other sliders, through its own setters)

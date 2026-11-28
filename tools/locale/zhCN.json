@@ -612,5 +612,10 @@
  "Pet trainers": "宠物训练师",
  "Overlapping icons": "重叠的图标",
  "Townsfolk icons never cover another icon": "镇民图标从不遮挡其他图标",
- "Move them beside it instead of hiding them": "移到旁边而不是隐藏"
+ "Move them beside it instead of hiding them": "移到旁边而不是隐藏",
+ "At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, unless Terrain view is on.": "在最接近的缩放级别混入游戏的小地图以增加细节（树木、岩石、建筑）。关闭：除非开启地形视图，否则只显示绘制的地图。",
+ "Terrain view": "地形视图",
+ "Show the game's real terrain imagery up close, instead of the painted map. Off: the painted map leads, with the minimap detail mixing in as you zoom in.": "在近距离缩放时显示游戏的真实地形，而不是绘制的地图。关闭：绘制的地图优先，放大时混入小地图细节。",
+ "Terrain view from the whole world": "全世界地形视图",
+ "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.": "不仅在近距离，也在整个世界视图显示地形。需开启地形视图。"
 }

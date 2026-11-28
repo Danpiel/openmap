@@ -612,5 +612,10 @@
  "Pet trainers": "Instrutores de mascotes",
  "Overlapping icons": "Ícones sobrepostos",
  "Townsfolk icons never cover another icon": "Ícones de serviços nunca cobrem outro ícone",
- "Move them beside it instead of hiding them": "Movê-los para o lado em vez de ocultá-los"
+ "Move them beside it instead of hiding them": "Movê-los para o lado em vez de ocultá-los",
+ "At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, unless Terrain view is on.": "No zoom mais próximo, mistura o minimapa do jogo para dar detalhe (árvores, rochas, construções). Desativado: você só vê o mapa pintado, a menos que a visão do terreno esteja ativada.",
+ "Terrain view": "Visão do terreno",
+ "Show the game's real terrain imagery up close, instead of the painted map. Off: the painted map leads, with the minimap detail mixing in as you zoom in.": "Mostra o terreno real do jogo de perto, em vez do mapa pintado. Desativado: o mapa pintado manda e o detalhe do minimapa se mistura ao aproximar o zoom.",
+ "Terrain view from the whole world": "Visão do terreno do mundo inteiro",
+ "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.": "Mostra o terreno também na visão do mundo inteiro, não só de perto. Com a visão do terreno ativada."
 }

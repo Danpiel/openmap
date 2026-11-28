@@ -612,5 +612,10 @@
  "Pet trainers": "Учителя питомцев",
  "Overlapping icons": "Перекрывающиеся значки",
  "Townsfolk icons never cover another icon": "Значки полезных NPC не закрывают другие",
- "Move them beside it instead of hiding them": "Сдвигать в сторону, а не скрывать"
+ "Move them beside it instead of hiding them": "Сдвигать в сторону, а не скрывать",
+ "At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, unless Terrain view is on.": "На самом близком масштабе подмешивает миникарту игры для деталей (деревья, камни, здания). Выкл.: вы видите только нарисованную карту, если не включён вид местности.",
+ "Terrain view": "Вид местности",
+ "Show the game's real terrain imagery up close, instead of the painted map. Off: the painted map leads, with the minimap detail mixing in as you zoom in.": "Показывает настоящий рельеф игры вблизи вместо нарисованной карты. Выкл.: нарисованная карта ведёт, а при приближении подмешиваются детали миникарты.",
+ "Terrain view from the whole world": "Вид местности на весь мир",
+ "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.": "Показывает рельеф и в масштабе всего мира, а не только вблизи. При включённом виде местности."
 }
