@@ -1198,12 +1198,13 @@ end
 
 -- the hover highlight. Blizzard's shows the host map's children: on the world, whole
 -- continents. Once the continents' art (and its zone outlines) is in, it's the zone under
--- the cursor instead: the continent's own highlight for it, placed on the world
+-- the cursor instead: the continent's own highlight for it, placed on the world (or with the map
+-- underneath kept where it opened, on that map: Blizzard's would show only that map's children, #412)
 local ZONE_HIGHLIGHT = 1.5      -- zoom from which the world highlights zones (Stitch.lua's continents half in)
 -- (the highlight's cursor, and what it found: looked up again only when that moves a pixel, and put back
 -- each frame, as Blizzard's Refresh puts up its own continent's glow every frame first: the map flickered, #507)
 local hlLast = {}
-local function FindZoneHighlight(pin, u, v)
+local function FindZoneHighlight(pin, u, v, host)
 	local h = hlLast
 	h.shown = false
 	local cont
@@ -1216,19 +1217,21 @@ local function FindZoneHighlight(pin, u, v)
 	local x, y = FromWorld(cont, u, v)
 	local fid, atlas, tx, ty, w, ht, left, top = C_Map.GetMapHighlightInfoAtPosition(cont, x, y)
 	if not ((fid and fid > 0) or atlas) or not w or w <= 0 or ht <= 0 then return end
-	-- from the continent's normalized space to the world's (this map's)
-	local pw, ph = pin:GetWidth(), pin:GetHeight()
+	-- from the continent's normalized space to the host map's (the world's, 0..1, or the map underneath)
+	local hl, hr, htop, hb = S.Rect(host)
+	if not hl then return end
+	local pw, ph = pin:GetWidth() / (hr - hl), pin:GetHeight() / (hb - htop)
 	h.shown, h.fid, h.atlas, h.tx, h.ty = true, fid, atlas, tx, ty
 	h.w, h.h = w * (r - l) * pw, ht * (b - t) * ph
-	h.x, h.y = (l + left * (r - l)) * pw, -(t + top * (b - t)) * ph
+	h.x, h.y = (l + left * (r - l) - hl) * pw, -(t + top * (b - t) - htop) * ph
 end
 local function HighlightZone(pin)
 	local tex, h = pin.HighlightTexture, hlLast
 	local u, v, pu = mod.CursorWorld()
-	local key = sc:GetCanvasScale()
-	if not (u and h.u and h.key == key and math.abs(u - h.u) < pu and math.abs(v - h.v) < pu) then
-		h.u, h.v, h.key = u, v, key
-		FindZoneHighlight(pin, u, v)
+	local key, host = sc:GetCanvasScale(), map:GetMapID()
+	if not (u and h.u and h.key == key and h.host == host and math.abs(u - h.u) < pu and math.abs(v - h.v) < pu) then
+		h.u, h.v, h.key, h.host = u, v, key, host
+		FindZoneHighlight(pin, u, v, host)
 	end
 	if not h.shown then return tex:Hide() end
 	if h.atlas then
@@ -1251,7 +1254,7 @@ local function HookHighlight()
 				if mod.instanceWorldHidden then return self.HighlightTexture:Hide() end
 				-- (off: none whatever map is underneath, not only while it's stitched: a city's glow up close, #475 #501)
 				if mod.enabled and not mod.db.hoverHighlight then return self.HighlightTexture:Hide() end
-				if active and map:GetMapID() == WORLD and select(3, View()) >= ZONE_HIGHLIGHT then
+				if active and (map:GetMapID() == WORLD or not mod.db.autoSwitch) and select(3, View()) >= ZONE_HIGHLIGHT then
 					return HighlightZone(self)
 				end
 			end)

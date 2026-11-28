@@ -1,5 +1,6 @@
 """The hover highlight on the stitched map (WorldMap.lua's HighlightZone and HookHighlight): the zone's glow kept
-with the cursor still, not Blizzard's continent glow put up again each frame (#507):
+with the cursor still, not Blizzard's continent glow put up again each frame (#507); none with the option off,
+whatever map is underneath (#475, #501); the zone's glow on the map underneath when it's kept (#412):
 python -P tools/offline-test/highlight.py.
 Run here: that part of WorldMap.lua in Lua 5.1, with Blizzard's highlight pin stubbed (its Refresh, as the game's,
 puts up the glow of the host map's child under the cursor every frame)."""
@@ -114,6 +115,23 @@ class HighlightTests(unittest.TestCase):
         t = self.frame()
         self.assertTrue(t.shown)
         self.assertEqual(t.atlas, "continent")
+
+    def test_following_on_a_zone_blizzards_glow(self):
+        # (the map underneath follows the view: on a zone, Blizzard's glow of its own children, as before)
+        self.lua.execute("hostID = DUROTAR")
+        self.assertEqual(self.frame().atlas, "city")
+
+    def test_map_underneath_kept_the_zones_glow_on_it(self):
+        # ("Load the zone in view" off: the map underneath stays the zone it opened on, #412)
+        self.lua.execute("mod.db.autoSwitch = false hostID = DUROTAR")
+        t = self.frame()
+        self.assertTrue(t.shown, "no highlight with Load the zone in view off")
+        self.assertEqual(t.file, 5000)
+        # (the same place on the world, in Durotar's space: x 0.8 .. 0.9, y 0.4 .. 0.5 across the pin)
+        for got, want in zip((t.x, t.y, t.w, t.h), (-500, 2000, 2500, 5000)):
+            self.assertAlmostEqual(got, want, 6)
+        self.lua.execute("hostID = WORLD")
+        self.assertAlmostEqual(self.frame().x, 750, 6)      # (the host changed: placed again)
 
 
 if __name__ == "__main__":
