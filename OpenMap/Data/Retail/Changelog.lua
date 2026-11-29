@@ -21,7 +21,7 @@ ns.MapChangelog = {
 		"|cff6e2c0aSearch finds the Deeprun Tram|r, at its way in from Stormwind, from the game's own tables (#131).",
 		"|cff6e2c0aThe quill's inks and widths on a dungeon's map|r: pick them on the dungeon pen's bar, shared with the world map's quill (#333).",
 	} },
-	{ version = "v0.8.15 (unreleased)", date = "", heads = { [1] = "Fixed", }, items = {
+	{ version = "v0.8.15", date = "2026-11-29", heads = { [1] = "Fixed", }, items = {
 		"|cff6e2c0aNo \"action blocked\" from opening the map or the quest log in a fight|r: since v0.8.14, opening the world map or the quest log in combat gave \"Interface action failed because of an AddOn\" (SetPassThroughButtons, or SetPropagateMouseClicks), blaming OpenMap (#516, #528, #536). The map's icons wait for the fight to end again to set which mouse buttons pass through them, as up to v0.8.13. This isn't set up in a battleground or arena, so Report AFK from a group member's dot stays the game's (#472). If you came in from the world and Report AFK is blocked there, OpenMap says so once in chat: a /reload in the battleground fixes it.",
 		"|cff6e2c0aA search box on the map's title bar|r: \"Find a place\", at the top right of the map window, takes the map to a zone, city, area, dungeon, cave, flight master, boat or your map pin by its note (with Questie also NPCs, objects and quests). It came in v0.8.14, drawn under the window's title bar where it couldn't be seen.",
 	} },

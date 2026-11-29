@@ -51,7 +51,7 @@
 - **The quill's inks and widths on a dungeon's map**: pick them on the dungeon pen's bar, shared with the world
   map's quill (#333).
 
-## v0.8.15 (unreleased)
+## v0.8.15 (2026-11-29)
 
 ### Fixed
 
