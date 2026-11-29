@@ -45,6 +45,7 @@ function S.AddPin(set, u, v, look, data)
 	local pin = setmetatable({ u = u, v = v, data = data, scripts = {}, shown = true, scale = set.iconScale }, NOOP)
 	function pin:SetScript(k, fn) self.scripts[k] = fn end
 	function pin:SetShown(on) self.shown = on end
+	function pin:IsShown() return self.shown end
 	function pin:CreateTexture() return setmetatable({}, NOOP) end
 	local list = pinsOf[set.key]
 	list[#list + 1] = pin
@@ -493,6 +494,60 @@ class Quests(unittest.TestCase):
             with self.subTest(view=view.__name__):
                 view()
                 self.assertEqual(self.hint(), "Click: zoom to this quest")
+
+    # The focused and the hovered quest's area (PadView.lua draws them) on the usual map too: OpenMap's icons
+    # there are the quests no pin of Blizzard's draws, and a continent's pin for the focused quest draws no area
+
+    def areas(self, focused):
+        self.lua.execute("""
+            areas = {}
+            GameTooltip_Hide = function() end
+            local add = S.AddPin   -- (the focused look tints the icon's texture)
+            S.AddPin = function(...) local pin = add(...) pin.Icon = setmetatable({}, NOOP) return pin end
+            C_SuperTrack.GetSuperTrackedQuestID = function() return %d end
+            function mod.PadQuestFocus(q, m) areas[#areas + 1] = "focus " .. tostring(q) .. " " .. tostring(m) end
+            function mod.PadQuestArea(q, m) areas[#areas + 1] = "hover " .. tostring(q) .. " " .. tostring(m) end
+        """ % focused)
+
+    def last_area(self):
+        return self.lua.eval("areas[#areas]")
+
+    def test_focused_quest_area_on_the_usual_map(self):
+        self.usual_map()
+        self.areas(200)
+        self.lua.execute("Refresh()")
+        self.assertEqual(self.last_area(), "focus 200 %d" % self.lua.eval("OTHER"))
+
+    def test_focused_quest_on_the_zone_underneath_left_to_blizzard(self):
+        # Blizzard's own pin and area for it there: OpenMap draws no second area over it
+        self.usual_map()
+        self.areas(100)
+        self.lua.execute("Refresh()")
+        self.assertEqual(self.last_area(), "focus nil nil")
+
+    def test_focused_quest_area_on_a_continent(self):
+        self.lua.execute("""
+            CONT = 1414
+            local info = C_Map.GetMapInfo
+            C_Map.GetMapInfo = function(id)
+                if id == CONT then return { mapID = id, mapType = Enum.UIMapType.Continent } end
+                return info(id)
+            end
+            stitched, host, padView = true, CONT, false
+            QUESTS[CONT] = { { questID = 100, x = 0.5, y = 0.5 } }
+        """)
+        self.areas(100)
+        self.lua.execute("Refresh()")
+        self.assertEqual(self.ids(), [200], "the focused quest drawn over Blizzard's own pin for it")
+        self.assertEqual(self.last_area(), "focus 100 %d" % self.lua.eval("ZONE"))
+
+    def test_hovered_quest_area_on_the_usual_map(self):
+        self.usual_map()
+        self.areas(0)
+        self.lua.execute("Refresh() for _, p in ipairs(drawn) do if p.shown then pin = p break end end pin.scripts.OnEnter(pin)")
+        self.assertEqual(self.last_area(), "hover 200 %d" % self.lua.eval("OTHER"))
+        self.lua.execute("pin.scripts.OnLeave(pin)")
+        self.assertEqual(self.last_area(), "hover nil nil")
 
     # (every stitched zone's quests in one frame was a hitch: they're read a few a frame)
 

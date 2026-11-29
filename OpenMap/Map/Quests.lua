@@ -84,8 +84,8 @@ local function Enter(pin)
 	end
 	GameTooltip:AddLine(Gold(L["Click: zoom to this quest"]), 0.6, 0.6, 0.6)
 	GameTooltip:Show()
-	-- (the controller view: the quest's area, as Blizzard's map shows it for its own icons: PadView.lua)
-	if PadView() and mod.PadQuestArea then mod.PadQuestArea(q.id, q.map) end
+	-- (the quest's area, as Blizzard's map shows it for its own icons: PadView.lua)
+	if mod.PadQuestArea then mod.PadQuestArea(q.id, q.map) end
 end
 
 local function Leave()
@@ -93,9 +93,8 @@ local function Leave()
 	if mod.PadQuestArea then mod.PadQuestArea(nil) end
 end
 
--- The controller view: the focused (super-tracked) quest's icon in Blizzard's look for it (gold), and
--- its area shown while no other quest is hovered (PadView.lua), as Blizzard's map shows its own. (The
--- usual map has Blizzard's own icons and areas for this: left as it is)
+-- The focused (super-tracked) quest's icon in Blizzard's look for it (gold), and its area shown while
+-- no other quest is hovered (PadView.lua), as Blizzard's map shows its own
 local focusTint                 -- (a client without the gold atlas: the badge tinted gold instead)
 local drawn = {}                -- the quests' icons up now (Draw)
 local offered = {}              -- the "!" up now (Draw)
@@ -105,6 +104,7 @@ local focusedPin                -- the one of them in the focused look (Focus)
 -- quest scan finishes later. Leave the host's pins to Blizzard in the same frame.
 -- (Blizzard's "!" pins: QuestOfferPinTemplate; StorylineQuestPinTemplate on a client with the older provider)
 local OFFER_TEMPLATES = { "QuestOfferPinTemplate", "StorylineQuestPinTemplate" }
+local Focus                     -- (below: UpdateOwnership has the focused area follow its icons)
 local function UpdateOwnership()
 	if not (drawn[1] or offered[1]) or not map:IsShown() then return end
 	local pad = PadView()
@@ -142,6 +142,7 @@ local function UpdateOwnership()
 		local owned = host and (q.map == host or nativeOffers[q.id] and inHost)
 		pin:SetShown(not owned and (not zoneOnly or q.map == zoneOnly))
 	end
+	Focus()
 end
 
 -- one icon in a look: the badge, or the focused quest's gold one
@@ -154,8 +155,14 @@ local function Style(pin, on)
 	if on and focusTint then pin.Icon:SetVertexColor(1, 0.82, 0) else pin.Icon:SetVertexColor(1, 1, 1) end
 end
 
-local function Focus()
-	if not set or not PadView() then return end
+local function HostIsContinent()
+	local host = mod.HostMap and mod.HostMap()
+	local info = host and C_Map.GetMapInfo(host)
+	return info and info.mapType == Enum.UIMapType.Continent or false
+end
+
+function Focus()
+	if not set then return end
 	if focusTint == nil then
 		focusTint = not (C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(FOCUSED.atlas))
 	end
@@ -171,7 +178,10 @@ local function Focus()
 		if found then Style(found, true) end
 		focusedPin = found
 	end
-	if mod.PadQuestFocus then mod.PadQuestFocus(found and tracked or nil, found and found.data.map or nil) end
+	-- (its area: in the controller view always; on the usual map only where Blizzard's map draws none for it,
+	-- that is where OpenMap's icon is the one up (UpdateOwnership), or on a continent, where Blizzard's has no area)
+	local area = found and (PadView() or found:IsShown() or HostIsContinent())
+	if mod.PadQuestFocus then mod.PadQuestFocus(area and tracked or nil, area and found.data.map or nil) end
 end
 
 -- for PadView.lua: where a quest's icon is (world, normalized) and the map it's from. Its icon up now (the
