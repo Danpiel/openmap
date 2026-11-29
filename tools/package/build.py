@@ -25,8 +25,8 @@ args = [a for a in sys.argv[1:] if not a.startswith("--")]
 if len(args) != 1:
     sys.exit(__doc__ or "usage: python -P tools/package/build.py <version> [--dirty] [--no-tests]")
 version = args[0]
-if not re.match(r"^v\d+\.\d+\.\d+(-[a-z0-9.]+)?$", version):
-    sys.exit("version should look like v0.5.0 or v0.5.0-beta")
+if not re.match(r"^v\d+\.\d+\.\d+(\.\d+)?(-[a-z0-9.]+)?$", version):   # (a hotfix: v0.8.14.1)
+    sys.exit("version should look like v0.5.0, v0.5.0.1 or v0.5.0-beta")
 
 
 def git(*a):
