@@ -97,9 +97,22 @@
 
 ### Known issue
 
-- Opening the map in a fight can still bring "Interface action failed" or a blocked-action message naming
-  OpenMap (#516, #467). It's only a message: the map, quest log and action bars work. The fix, the stitched map
-  on a frame of its own, is planned for v0.9.
+- A warning naming OpenMap can still come up as the quest tracker redraws, on levelling up most often
+  ("GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by 'OpenMap'", #531). It's only a
+  message. The fix, the stitched map on a frame of its own, is planned for v0.9.
+
+## v0.8.14.1 (unreleased)
+
+### Fixed
+
+- **No "action blocked" from opening the map or the quest log in a fight**: since v0.8.14, opening the world map
+  or the quest log in combat gave "Interface action failed because of an AddOn" (`SetPassThroughButtons`, or
+  `SetPropagateMouseClicks`), blaming OpenMap (#516, #528, #536). The map's icons wait for the fight to end
+  again to set which mouse buttons pass through them, as up to v0.8.13. This isn't set up in a battleground or
+  arena, so Report AFK from a group member's dot stays the game's (#472). If you came in from the world and
+  Report AFK is blocked there, OpenMap says so once in chat: a /reload in the battleground fixes it.
+- **The search box on the map's title bar can be seen**: "Find a place" was drawn under the window's title bar,
+  with the quest log open or closed. It's over the title bar now, left of the window's buttons.
 
 ## v0.8.14 (2026-11-27)
 

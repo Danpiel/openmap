@@ -623,5 +623,8 @@
  "Ctrl-click and Blizzard's map pin button set the game's own map pin, as without addons (other addons that follow it see it, Map Pin Enhanced). Your OpenMap pins stay, and the menu's Drop a pin still adds them.": "按住Ctrl点击和暴雪的地图标记按钮会放置游戏自带的地图标记，与不装插件时一样（跟随它的其他插件也能看到：Map Pin Enhanced）。你的OpenMap标记会保留，菜单中的“放置标记”仍可添加。",
  "Click: follow it": "点击：追踪",
  "Ctrl-click or Alt-click: remove it": "Ctrl+点击或Alt+点击：移除",
- "Ctrl-click or Alt-click: delete it": "Ctrl+点击或Alt+点击：删除"
+ "Ctrl-click or Alt-click: delete it": "Ctrl+点击或Alt+点击：删除",
+ "At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, however far you zoom.": "放大到最大时，混入游戏小地图以补充细节（树木、岩石、建筑）。关闭时，无论放大多少都只显示手绘地图。",
+ "a right-click for other addons' buttons, and keys in gold in the tooltips": "其他插件按钮的右键点击，以及提示中的金色按键",
+ "%s was blocked. Type /reload here and it works in this battleground.": "%s被阻止了。在这里输入 /reload，在本战场内即可正常使用。"
 }

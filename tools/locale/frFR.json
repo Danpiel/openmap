@@ -623,5 +623,8 @@
  "Ctrl-click and Blizzard's map pin button set the game's own map pin, as without addons (other addons that follow it see it, Map Pin Enhanced). Your OpenMap pins stay, and the menu's Drop a pin still adds them.": "Ctrl+clic et le bouton de repère de Blizzard posent le repère cartographique du jeu lui-même, comme sans addon (les autres addons qui le suivent le voient : Map Pin Enhanced). Vos repères OpenMap restent, et Poser un repère dans le menu en ajoute toujours.",
  "Click: follow it": "Clic : le suivre",
  "Ctrl-click or Alt-click: remove it": "Ctrl+clic ou Alt+clic : le retirer",
- "Ctrl-click or Alt-click: delete it": "Ctrl+clic ou Alt+clic : le supprimer"
+ "Ctrl-click or Alt-click: delete it": "Ctrl+clic ou Alt+clic : le supprimer",
+ "At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, however far you zoom.": "Au zoom le plus proche, mêler la minicarte du jeu à la carte pour le détail (arbres, rochers, bâtiments). Désactivé, vous ne voyez que la carte peinte, quel que soit le zoom.",
+ "a right-click for other addons' buttons, and keys in gold in the tooltips": "un clic droit pour les boutons des autres addons et les touches en or dans les infobulles",
+ "%s was blocked. Type /reload here and it works in this battleground.": "%s a été bloqué. Tapez /reload ici et cela fonctionnera dans ce champ de bataille."
 }

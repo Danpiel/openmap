@@ -118,8 +118,18 @@ local function Flush()
 	end
 end
 
-function mod:SetupCombat(worldMap)
-	if map then return end
+local function InPvP()
+	if not IsInInstance then return false end
+	local inside, kind = IsInInstance()
+	return inside and (kind == "pvp" or kind == "arena") or false
+end
+
+-- Not set up in a battleground or arena (v0.8.14 left it off everywhere for #472, and the "action blocked" errors
+-- in fights came back, #516). There Blizzard's group dots' Report AFK must run as Blizzard's alone, and once the
+-- pins are pointed at Deferred nothing can point them back (a write from here is OpenMap's too). So: set up
+-- outside, as the world loads (a /reload in a battleground leaves it off until you leave); and if it was set up
+-- before you went in and the game blames OpenMap for Report AFK there, said once that a /reload fixes it
+local function Install(worldMap)
 	original = MapCanvasPinMixin and MapCanvasPinMixin.CheckMouseButtonPassthrough
 	if type(original) ~= "function" then return end
 	local propagation = SuperTrackablePinMixin and SuperTrackablePinMixin.UpdateMousePropagation
@@ -132,4 +142,29 @@ function mod:SetupCombat(worldMap)
 	if sc and sc.MarkCanvasDirty then hooksecurefunc(sc, "MarkCanvasDirty", ScanPools) end
 	ns.RegisterEvent(owner, "ADDON_LOADED", SweepSoon)
 	ns.RegisterEvent(owner, "PLAYER_REGEN_ENABLED", Flush)
+end
+
+local said = false
+local function Blocked(_, _, addon, action)
+	if said or addon ~= "OpenMap" or not map or not InPvP() then return end
+	action = tostring(action or "")
+	if not (action:find("ReportPlayerIsPVPAFK", 1, true) or action:find("UNKNOWN", 1, true)) then return end
+	said = true
+	ns:Print(ns.L["%s was blocked. Type /reload here and it works in this battleground."], _G.PVP_REPORT_AFK or "Report AFK")
+end
+
+local waitOwner, blockedOwner = {}, {}
+function mod:SetupCombat(worldMap)
+	if map or not worldMap then return end
+	if not InPvP() then
+		Install(worldMap)
+	else
+		ns.RegisterEvent(waitOwner, "PLAYER_ENTERING_WORLD", function()
+			if map or InPvP() then return end
+			ns.UnregisterEvent(waitOwner, "PLAYER_ENTERING_WORLD")
+			Install(worldMap)
+		end)
+	end
+	ns.RegisterEvent(blockedOwner, "ADDON_ACTION_FORBIDDEN", Blocked)
+	ns.RegisterEvent(blockedOwner, "ADDON_ACTION_BLOCKED", Blocked)
 end
