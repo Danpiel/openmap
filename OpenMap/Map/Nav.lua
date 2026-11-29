@@ -775,6 +775,23 @@ end
 local function SearchShown()
 	return map:IsShown() and mod.enabled and mod.IsStitched() and not (mod.PadViewOn and mod.PadViewOn()) or false
 end
+-- In the title bar's strata and over its art. Blizzard's border (title bar, buttons) is in the HIGH strata, its art
+-- at frame level 500 and its title and buttons at 510, over the map's own strata: at the map's strata, or at the
+-- border's level + 3, the search was drawn under the title bar and never seen
+local function Level(f) return f and f.GetFrameLevel and f:GetFrameLevel() or 0 end
+local function LiftSearch()
+	local border = map.BorderFrame
+	local strata = border.GetFrameStrata and border:GetFrameStrata() or nil
+	local top = math.max(Level(border), Level(border.NineSlice), Level(border.TitleContainer),
+		Level(border.MaximizeMinimizeFrame), Level(border.CloseButton))
+	local level = math.max(map:GetFrameLevel() + 8, top + 3)
+	if strata and holder:GetFrameStrata() ~= strata then
+		holder:SetFrameStrata(strata)
+		box:SetFrameStrata(strata)
+	end
+	if holder:GetFrameLevel() ~= level then holder:SetFrameLevel(level) end
+	if box:GetFrameLevel() ~= level + 1 then box:SetFrameLevel(level + 1) end
+end
 local function RefreshSearch()
 	if not holder then return end
 	local on = SearchShown()
@@ -782,6 +799,7 @@ local function RefreshSearch()
 	if not on then list:Hide() end
 	holder:SetShown(on)
 	if not on then return end
+	LiftSearch()                                    -- (the game sets the map's strata again as it opens)
 	local p = holder.placed
 	local border = map.BorderFrame
 	if not p or p[1] ~= map:GetWidth() or p[2] ~= map:GetHeight() or p[3] ~= SearchButtons(border) then PlaceSearch() end
@@ -803,12 +821,8 @@ function mod.SetupTitleSearch(worldMap)
 	holder = CreateFrame("Frame", nil, worldMap)
 	holder:SetAllPoints(worldMap)
 	holder:EnableMouse(false)
-	-- (over the title bar's art and its drag strip, Window.lua's at the map's level + 5)
-	local border = worldMap.BorderFrame
-	local level = math.max(worldMap:GetFrameLevel() + 8, (border.GetFrameLevel and border:GetFrameLevel() or 0) + 3)
-	holder:SetFrameLevel(level)
 	mod.CreateSearch(holder, SEARCH_MAX)
-	box:SetFrameLevel(level + 1)
+	LiftSearch()                                    -- (over the title bar's art, and Window.lua's drag strip)
 	holder:Hide()
 	-- (whether OpenMap's map is up, and the window's size and buttons, checked a few times a second while the map is
 	-- open: they change with every map, full screen, the quest log, a drag of a corner)

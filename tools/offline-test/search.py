@@ -54,6 +54,7 @@ class TitleSearchTests(unittest.TestCase):
             function F:SetFrameLevel(l) self.level = l end
             function F:GetFrameLevel() return self.level end
             function F:SetFrameStrata(s) self.strata = s end
+            function F:GetFrameStrata() return self.strata or (self.parent and self.parent:GetFrameStrata()) or "MEDIUM" end
             function F:EnableMouse(on) self.mouse = on end
             function F:Show() self.shown = true end
             function F:Hide() self.shown = false if self.scripts.OnHide then self.scripts.OnHide(self) end end
@@ -80,7 +81,11 @@ class TitleSearchTests(unittest.TestCase):
             rawset(buttons, 'GetLeft', function(self) return self.left end)
             close = Locked({ shown = true, left = 950 })
             rawset(close, 'GetLeft', function(self) return self.left end)
-            border = Locked({ TitleContainer = Locked({ TitleText = title }), MaximizeMinimizeFrame = buttons, CloseButton = close, level = 30 })
+            -- (as Blizzard's: the border in the HIGH strata, over the map's own; its art at frame level 500, its title
+            -- and buttons at 510: PortraitFrameTemplateMinimizable, Blizzard_WorldMap.xml)
+            rawset(buttons, 'level', 510) rawset(close, 'level', 510)
+            border = Locked({ TitleContainer = Locked({ TitleText = title, level = 510 }), NineSlice = Locked({ level = 500 }),
+                MaximizeMinimizeFrame = buttons, CloseButton = close, level = 30, strata = "HIGH" })
             map = Locked({ shown = true, w = 1000, h = 700, level = 10, scripts = {}, hooks = {} })
             rawset(map, "BorderFrame", border)
             opened = 0
@@ -124,10 +129,37 @@ class TitleSearchTests(unittest.TestCase):
         lst = self.lua.eval("List()")
         self.assertEqual((lst.points[1][1], lst.points[1][3]), ("TOPRIGHT", "BOTTOMRIGHT"))
 
+    def assertOverTitleBar(self):
+        holder, box = self.holder(), self.box()
+        self.assertEqual(holder.strata, self.lua.eval("border:GetFrameStrata()"))
+        self.assertEqual(box.strata, holder.strata)
+        for part in ("border", "border.NineSlice", "border.TitleContainer", "buttons", "close"):
+            self.assertGreater(holder.level, self.lua.eval(part + ".level"), part)
+        self.assertGreater(box.level, holder.level)
+        self.assertGreater(holder.level, self.lua.eval("map.level") + 5)   # (Window.lua's drag strip)
+
     def test_above_the_title_bar(self):
         self.setup()
-        self.assertGreater(self.holder().level, self.lua.eval("border.level"))
-        self.assertGreater(self.holder().level, self.lua.eval("map.level") + 5)   # (Window.lua's drag strip)
+        self.assertOverTitleBar()
+
+    def test_seen_with_the_quest_log_open_or_closed(self):
+        # (v0.8.14: the map's strata and the border's level + 3, under Blizzard's title bar in HIGH at 500: never seen)
+        self.setup()
+        self.lua.execute("stitched = true Refresh()")
+        self.assertTrue(self.holder().shown)
+        self.assertOverTitleBar()
+        # the quest log beside the map (Blizzard's, in the HIGH strata) on a continent, then a zone, then closed
+        self.lua.execute("rawset(map, 'QuestLog', CreateFrame('Frame', nil, map)) map.QuestLog:SetFrameStrata('HIGH')")
+        for step in ("rawset(map, 'w', 1600) rawset(buttons, 'left', 1500) Refresh()",
+                     "rawset(map, 'w', 1200) rawset(buttons, 'left', 1100) Refresh()",
+                     "map.QuestLog:Hide() rawset(map, 'w', 1000) rawset(buttons, 'left', 900) Refresh()"):
+            self.lua.execute(step)
+            self.assertTrue(self.holder().shown, step)
+            self.assertOverTitleBar()
+            self.assertEqual(self.box().w, 190)
+        # the game setting the window's strata again as it opens (a game rule): the search follows the border's
+        self.lua.execute("rawset(border, 'strata', 'FULLSCREEN') rawset(border.NineSlice, 'level', 600) Refresh()")
+        self.assertOverTitleBar()
 
     def test_only_with_openmaps_map(self):
         self.setup()
