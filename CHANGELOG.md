@@ -70,6 +70,9 @@
 
 ### Fixed
 
+- **The focused quest's area on the usual map**: with "Quests from every zone" on, the blue area of the quest you
+  follow no longer vanishes a moment after the map opens when it's in another zone or you're zoomed out to a
+  continent, and hovering one of OpenMap's quest icons shows its area, as Blizzard's own do. By BelegCufea.
 - **Map pins work both ways again**: "Ctrl-click drops a pin" and Blizzard's map pin button drop an OpenMap pin
   (with its card) where you click. With it off, Ctrl-click sets the game's own pin, which now lands where you
   clicked instead of on the edge of the zone the map had loaded. Removing works the same for both: Ctrl-click or
