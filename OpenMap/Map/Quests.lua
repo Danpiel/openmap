@@ -76,8 +76,8 @@ local function Enter(pin)
 	end
 	GameTooltip:AddLine(Gold(L["Click: zoom to this quest"]), 0.6, 0.6, 0.6)
 	GameTooltip:Show()
-	-- (the controller view: the quest's area, as Blizzard's map shows it for its own icons: PadView.lua)
-	if PadView() and mod.PadQuestArea then mod.PadQuestArea(q.id, q.map) end
+	-- (the quest's area, as Blizzard's map shows it for its own icons: PadView.lua)
+	if mod.PadQuestArea then mod.PadQuestArea(q.id, q.map) end
 end
 
 local function Leave()
@@ -85,12 +85,12 @@ local function Leave()
 	if mod.PadQuestArea then mod.PadQuestArea(nil) end
 end
 
--- The controller view: the focused (super-tracked) quest's icon in Blizzard's look for it (gold), and
--- its area shown while no other quest is hovered (PadView.lua), as Blizzard's map shows its own. (The
--- usual map has Blizzard's own icons and areas for this: left as it is)
+-- The focused (super-tracked) quest's icon in Blizzard's look for it (gold), and its area shown while
+-- no other quest is hovered (PadView.lua), as Blizzard's map shows its own
 local focusTint                 -- (a client without the gold atlas: the badge tinted gold instead)
 local drawn = {}                -- the quests' icons up now (Draw)
 local focusedPin                -- the one of them in the focused look (Focus)
+local continentFocus            -- { id, map }: the focused quest as Blizzard's pin on a continent, which draws no area
 -- one icon in a look: the badge, or the focused quest's gold one
 local function Style(pin, on)
 	local look = on and FOCUSED or BADGE
@@ -101,7 +101,7 @@ local function Style(pin, on)
 end
 
 local function Focus()
-	if not set or not PadView() then return end
+	if not set then return end
 	if focusTint == nil then
 		focusTint = not (C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(FOCUSED.atlas))
 	end
@@ -117,7 +117,10 @@ local function Focus()
 		if found then Style(found, true) end
 		focusedPin = found
 	end
-	if mod.PadQuestFocus then mod.PadQuestFocus(found and tracked or nil, found and found.data.map or nil) end
+	local id, mapID = found and tracked, found and found.data.map
+	local cf = continentFocus
+	if not found and tracked and cf and cf[1] == tracked then id, mapID = tracked, cf[2] end
+	if mod.PadQuestFocus then mod.PadQuestFocus(id, mapID) end
 end
 
 -- a quest you can start: its name, and the quest line it begins (the game's own words)
@@ -201,8 +204,10 @@ local function ReadMap(r, mapID)
 	local have = G("HaveQuestData")
 	for _, q in ipairs(C_QuestLog.GetQuestsOnMap(mapID) or NONE) do
 		local id = q.questID
-		if id and q.x and q.y and not q.isMapIndicatorQuest and (not have or have(id))
-			and not (r.continent and id == r.tracked) then
+		local ok = id and q.x and q.y and not q.isMapIndicatorQuest and (not have or have(id))
+		if ok and r.continent and id == r.tracked then
+			r.trackedMap = r.trackedMap or mapID     -- (Blizzard's pin, with no area there: its zone, for Focus)
+		elseif ok then
 			local u, v = mod.ToWorld(mapID, q.x, q.y)
 			local key = u and (id .. ":" .. math.floor(u / SAME) .. ":" .. math.floor(v / SAME))
 			local onHost = u and r.hostQuests[id] and r.hl and u >= r.hl and u <= r.hr and v >= r.ht and v <= r.hb
@@ -232,6 +237,7 @@ local function Draw(r)
 		pin.OnClick = Click
 		drawn[#drawn + 1] = pin
 	end
+	continentFocus = r.trackedMap and { r.tracked, r.trackedMap } or nil
 	Focus()
 	if r.pad then Offers(r.ids) end
 end

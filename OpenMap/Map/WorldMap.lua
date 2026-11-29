@@ -264,6 +264,7 @@ local function SetView(scale, x, y)
 			end
 		end
 	end
+	if mod.UsualQuestAreaMoved then mod.UsualQuestAreaMoved() end   -- (OpenMap's icons' area: PadView.lua)
 	After("quest areas", g)
 	Clocked("quest areas", t0)
 	sc:MarkAreaTriggersDirty()

@@ -388,6 +388,7 @@ local function AreaFrame(parent, level)
 	pcall(made.SetFillAlpha, made, 128)
 	pcall(made.SetBorderAlpha, made, 192)
 	pcall(made.SetBorderScalar, made, 1.0)
+	made:EnableMouse(false)   -- (a release over it would never reach the map: its drag went on, stuck to the mouse)
 	made:SetFrameLevel(level)
 	return made
 end
@@ -443,6 +444,22 @@ local function ShowArea()
 	else
 		HideArea(area.own)
 	end
+	-- the usual map: Blizzard draws the areas of its own icons there; OpenMap's are the other zones' quests.
+	-- On the art's root, not beside it: the root is scaled for the zone Blizzard's map is on
+	area.usual = area.usual or {}
+	local wm, usual = _G.WorldMapFrame, S.Roots()
+	if known and usual and wm and wm:IsShown() and mod.IsStitched and mod.IsStitched()
+		and not (mod.PadViewOn and mod.PadViewOn()) and not (mod.OwnViewOn and mod.OwnViewOn()) then
+		ShowAreaOn(area.usual, usual, usual, S.artTop + 1, questID, mapID)
+	else
+		HideArea(area.usual)
+	end
+end
+
+-- for WorldMap.lua's SetView: drawn again for the new scale, as Blizzard's areas are there
+function mod.UsualQuestAreaMoved()
+	local slot = area.usual
+	if slot and slot.quest and slot.frame and slot.frame:IsShown() then DrawArea(slot.frame, slot.quest) end
 end
 
 -- for OwnView.lua: the area drawn again for the view's new place (as Apply does here)
