@@ -588,5 +588,6 @@
  "Not on the map: %s": "不在地圖上：%s",
  "Always": "總是",
  "How soon the minimap's detail mixes in as you zoom in: further right, sooner. At the far right, Always: from the whole world, at every zoom.": "放大時小地圖細節多早混入：越靠右越早。最右端為「總是」：從整個世界起，任何縮放都顯示。",
- "At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom).": "最近縮放時混入多少遊戲小地圖以顯示細節，不超過小地圖不透明度（任何縮放下的最大值）。"
+ "At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom).": "最近縮放時混入多少遊戲小地圖以顯示細節，不超過小地圖不透明度（任何縮放下的最大值）。",
+ "%s was blocked. Type /reload here and it works in this battleground.": "%s被阻擋了。在這裡輸入 /reload，在本戰場內即可正常使用。"
 }

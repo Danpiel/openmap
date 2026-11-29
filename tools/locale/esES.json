@@ -588,5 +588,6 @@
  "Not on the map: %s": "No está en el mapa: %s",
  "Always": "Siempre",
  "How soon the minimap's detail mixes in as you zoom in: further right, sooner. At the far right, Always: from the whole world, at every zoom.": "Lo pronto que se mezcla el detalle del minimapa al acercar: más a la derecha, antes. Del todo a la derecha, Siempre: desde el mundo entero, a cualquier zoom.",
- "At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom).": "En el zoom más cercano, cuánto del minimapa del juego se mezcla para dar detalle, nunca más que la opacidad del minimapa (lo máximo a cualquier zoom)."
+ "At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom).": "En el zoom más cercano, cuánto del minimapa del juego se mezcla para dar detalle, nunca más que la opacidad del minimapa (lo máximo a cualquier zoom).",
+ "%s was blocked. Type /reload here and it works in this battleground.": "%s se ha bloqueado. Escribe /reload aquí y funcionará en este campo de batalla."
 }
