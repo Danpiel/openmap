@@ -4,7 +4,7 @@
 local _, ns = ...
 
 ns.MapChangelog = {
-	{ version = "v0.8.15 (unreleased)", date = "", heads = { [1] = "New", [10] = "Improved", [18] = "Fixed", [26] = "Known issue", }, items = {
+	{ version = "v0.8.16 (unreleased)", date = "", heads = { [1] = "New", [10] = "Improved", [18] = "Fixed", [26] = "Known issue", }, items = {
 		"|cff6e2c0aFollow mode|r: right-click Find me (or type /openmap follow) and the map keeps you in the middle as you move, and opens on you at the zoom you last followed at. A drag, a click that zooms or a glide somewhere else stops it; Find me starts it again. It's off until you turn it on, stays out of the way inside instances, and in a fight only moves OpenMap's own view. By Lvcidx0.",
 		"|cff6e2c0aThe map opens on the cave you're in|r: open the map inside a cave, mine or crypt and it opens with that cave's map up, centred on you, instead of the whole zone with the cave a speck. With \"Center on player, keep zoom\", the zoom you had before going in comes back once you're out. By JanitorHead.",
 		"|cff6e2c0aTrainers by profession, and ammo vendors|r: profession trainers have a switch and an icon for each of the twelve professions, under \"Profession trainers\". Pet trainers are their own kind, class trainers show your class's icon, and riding and weapon trainers are under \"Other trainers\". If you had \"Profession trainers\" on, every profession is turned on for you once. New: ammo vendors, everyone who sells arrows or bullets. By mMobiusStrip.",
@@ -32,7 +32,7 @@ ns.MapChangelog = {
 		"|cff6e2c0aThe quill's inks and widths on a dungeon's map|r: pick them on the dungeon pen's bar, shared with the world map's quill (#333).",
 		"A warning naming OpenMap can still come up as the quest tracker redraws, on levelling up most often (\"GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by 'OpenMap'\", #531). It's only a message. The fix, the stitched map on a frame of its own, is planned for v0.9.",
 	} },
-	{ version = "v0.8.14.1 (unreleased)", date = "", heads = { [1] = "Fixed", }, items = {
+	{ version = "v0.8.15 (unreleased)", date = "", heads = { [1] = "Fixed", }, items = {
 		"|cff6e2c0aNo \"action blocked\" from opening the map or the quest log in a fight|r: since v0.8.14, opening the world map or the quest log in combat gave \"Interface action failed because of an AddOn\" (SetPassThroughButtons, or SetPropagateMouseClicks), blaming OpenMap (#516, #528, #536). The map's icons wait for the fight to end again to set which mouse buttons pass through them, as up to v0.8.13. This isn't set up in a battleground or arena, so Report AFK from a group member's dot stays the game's (#472). If you came in from the world and Report AFK is blocked there, OpenMap says so once in chat: a /reload in the battleground fixes it.",
 		"|cff6e2c0aThe search box on the map's title bar can be seen|r: \"Find a place\" was drawn under the window's title bar, with the quest log open or closed. It's over the title bar now, left of the window's buttons.",
 	} },

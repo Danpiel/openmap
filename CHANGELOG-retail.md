@@ -1,6 +1,6 @@
 # OpenMap changelog
 
-## v0.8.15 (unreleased)
+## v0.8.16 (unreleased)
 
 ### New
 
@@ -51,7 +51,7 @@
 - **The quill's inks and widths on a dungeon's map**: pick them on the dungeon pen's bar, shared with the world
   map's quill (#333).
 
-## v0.8.14.1 (unreleased)
+## v0.8.15 (unreleased)
 
 ### Fixed
 

@@ -1,6 +1,6 @@
 # OpenMap changelog
 
-## v0.8.15 (unreleased)
+## v0.8.16 (unreleased)
 
 ### New
 
@@ -101,7 +101,7 @@
   ("GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by 'OpenMap'", #531). It's only a
   message. The fix, the stitched map on a frame of its own, is planned for v0.9.
 
-## v0.8.14.1 (unreleased)
+## v0.8.15 (unreleased)
 
 ### Fixed
 
