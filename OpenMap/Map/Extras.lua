@@ -132,35 +132,38 @@ local function Coord(x, y)
 	return ("%.1f, %.1f"):format(x * 100, y * 100)
 end
 
+-- The numbers have a fixed box, so only the label can change the width.
+local function FitPill(fs)
+	local width = math.floor(fs:GetStringWidth() + NUMBERS + 30.5)
+	local pill = fs:GetParent()
+	if pill.omWidth == width then return end
+	pill.omWidth = width
+	pill:SetWidth(width)
+	return true
+end
+
 local throttle = 0
 local function UpdateCoords(_, elapsed)
 	throttle = throttle + elapsed
 	if throttle < 0.05 then return end
 	throttle = 0
+	local cursor = bar.cursor:GetParent()
+	local showCursor, resized = false, false
 	if mod.InstanceWorldHidden() then
 		bar.player.at:SetText("")
-		bar.cursor:GetParent():Hide()
-		return
-	end
-
-	local _, px, py = ns.Safe.PlayerPos()
-	bar.player.at:SetText(Coord(px, py))
-
-	if sc:IsMouseOver() or mod.PadCursor() then
-		local id, zx, zy = PlaceAt()
-		local name = MapName(id)
-		bar.cursor:SetText(name or "")
-		bar.cursor.at:SetText(Coord(zx, zy))
-		bar.cursor:GetParent():Show()
 	else
-		bar.cursor:GetParent():Hide()
+		local _, px, py = ns.Safe.PlayerPos()
+		bar.player.at:SetText(Coord(px, py))
+		if sc:IsMouseOver() or mod.PadCursor() then
+			local id, zx, zy = PlaceAt()
+			bar.cursor:SetText(MapName(id) or "")
+			bar.cursor.at:SetText(Coord(zx, zy))
+			showCursor, resized = true, FitPill(bar.cursor)
+		end
 	end
-	-- a pill's width changes with its name only, never with the numbers (they sit in a box of their own)
-	bar.omPills = bar.omPills or { bar.player, bar.cursor }   -- (not a new table each tick)
-	for _, fs in ipairs(bar.omPills) do
-		local w = math.floor(fs:GetStringWidth() + NUMBERS + 30.5)
-		local pill = fs:GetParent()
-		if pill.omWidth ~= w then pill.omWidth = w pill:SetWidth(w) end
+	if cursor:IsShown() ~= showCursor or resized then
+		cursor:SetShown(showCursor)
+		if mod.RefreshBottomFavorites then mod.RefreshBottomFavorites(true) end
 	end
 end
 
@@ -182,18 +185,23 @@ local function Pill(parent, label)
 	fs.at:SetWidth(NUMBERS)
 	fs.at:SetJustifyH("RIGHT")
 	ns.Look:Font(fs.at, 12)
+	FitPill(fs)
 	return pill, fs
 end
 
--- the labels' place: the bottom-right corner, left of whatever Blizzard keeps there (the quest log's
--- button; Window.lua's, full screen)
+local function QuestToggleLeft()
+	if not map then return end
+	local toggle = map.IsMaximized and map:IsMaximized() and mod.maxLogToggle or map.SidePanelToggle
+	return toggle and toggle:IsShown() and toggle:GetLeft()
+end
+
+-- Leave room for the quest toggle and other small overlays in the corner.
 local function PlaceCoords()
 	if not bar then return end
 	local right, bottom = sc:GetRight(), sc:GetBottom()
-	local x = 8
-	local frames = { mod.maxLogToggle }
-	for _, f in ipairs(map.overlayFrames or {}) do frames[#frames + 1] = f end
-	for _, f in ipairs(frames) do
+	local questLeft = QuestToggleLeft()
+	local x = right and questLeft and math.max(8, right - questLeft + 6) or 8
+	for _, f in ipairs(map.overlayFrames or {}) do
 		local fl, fb, fr = f:IsShown() and f:GetLeft(), f:GetBottom(), f:GetRight()
 		if fl and right and fb and fr and bottom and right - fr < 40 and fb - bottom < 40 and fr - fl < 220 then
 			x = math.max(x, right - fl + 6)
@@ -208,13 +216,13 @@ end
 mod.PlaceCoords = PlaceCoords
 function mod.CoordsBar() return bar end   -- (OwnView.lua: kept over its view in a fight)
 
--- the labels' left edge (Panel.lua's favourites stop short of it), nil while they're hidden
-function mod.CoordsLeft()
-	if not bar or not bar:IsShown() then return end
-	local left
-	for _, pill in ipairs({ bar:GetChildren() }) do
-		if pill:IsShown() and pill:GetLeft() then left = math.min(left or math.huge, pill:GetLeft()) end
-	end
+-- The tab rail uses the steady player label as its boundary; the row also fits around the cursor label.
+function mod.BottomControlsLeft(includeCursor)
+	local left = QuestToggleLeft()
+	if not bar or not bar:IsShown() then return left end
+	local cursor = bar.cursor:GetParent()
+	local pillLeft = includeCursor and cursor:IsShown() and cursor:GetLeft() or bar.player:GetParent():GetLeft()
+	if pillLeft then return math.min(left or math.huge, pillLeft) end
 	return left
 end
 
@@ -229,13 +237,16 @@ local function SetUpCoords()
 		playerPill:SetPoint("RIGHT")
 		cursorPill, bar.cursor = Pill(bar)
 		cursorPill:SetPoint("RIGHT", playerPill, "LEFT", -6, 0)
+		cursorPill:Hide()
 		bar:SetScript("OnUpdate", UpdateCoords)
 		PlaceCoords()
 		map:HookScript("OnShow", function() PlaceCoords() C_Timer.After(0, PlaceCoords) end)
 		sc:HookScript("OnSizeChanged", PlaceCoords)
 		if map.RefreshOverlayFrames then hooksecurefunc(map, "RefreshOverlayFrames", PlaceCoords) end
 	end
+	local wasShown = bar:IsShown()
 	bar:SetShown(mod.db.coords)
+	if bar:IsShown() ~= wasShown and mod.RefreshBottomFavorites then mod.RefreshBottomFavorites() end
 	-- Blizzard's own coordinates (another addon may have turned them on) would double ours; ours off,
 	-- the player's own setting for them comes back
 	for _, name in ipairs(COORDS) do

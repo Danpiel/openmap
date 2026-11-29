@@ -1,5 +1,12 @@
 # OpenMap changelog
 
+## Unreleased
+
+### Fixed
+
+- The quest log button sits beside the coordinates on the windowed map, leaving the bottom-right corner clear to drag.
+- Favourites in the button row and on the bottom tab rail leave room for the quest log button and coordinates.
+
 ## v0.8.14 (2026-11-27)
 
 ### New
