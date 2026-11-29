@@ -1,5 +1,19 @@
 # OpenMap changelog
 
+## v0.8.15 (2026-11-29)
+
+### Fixed
+
+- **No "action blocked" from opening the map or the quest log in a fight**: since v0.8.14, opening the world map
+  or the quest log in combat gave "Interface action failed because of an AddOn" (`SetPassThroughButtons`, or
+  `SetPropagateMouseClicks`), blaming OpenMap (#516, #528, #536). The map's icons wait for the fight to end
+  again to set which mouse buttons pass through them, as up to v0.8.13. This isn't set up in a battleground or
+  arena, so Report AFK from a group member's dot stays the game's (#472). If you came in from the world and
+  Report AFK is blocked there, OpenMap says so once in chat: a /reload in the battleground fixes it.
+- **A search box on the map's title bar**: "Find a place", at the top right of the map window, takes the map
+  to a zone, city, area, dungeon, cave, flight master, boat or your map pin by its note (with Questie also NPCs,
+  objects and quests). It came in v0.8.14, drawn under the window's title bar where it couldn't be seen.
+
 ## v0.8.14 (2026-11-27)
 
 ### New

@@ -592,5 +592,6 @@
  "Not on the map: %s": "Nicht auf der Karte: %s",
  "Always": "Immer",
  "How soon the minimap's detail mixes in as you zoom in: further right, sooner. At the far right, Always: from the whole world, at every zoom.": "Wie früh die Details der Minikarte beim Hineinzoomen eingemischt werden: weiter rechts früher. Ganz rechts, Immer: ab der ganzen Welt, bei jeder Zoomstufe.",
- "At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom).": "Wie viel der Minikarte des Spiels bei der nächsten Zoomstufe für Details eingemischt wird, nie mehr als die Minikarten-Deckkraft (das Höchste bei jeder Zoomstufe)."
+ "At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom).": "Wie viel der Minikarte des Spiels bei der nächsten Zoomstufe für Details eingemischt wird, nie mehr als die Minikarten-Deckkraft (das Höchste bei jeder Zoomstufe).",
+ "%s was blocked. Type /reload here and it works in this battleground.": "%s wurde blockiert. Gebt hier /reload ein, dann funktioniert es auf diesem Schlachtfeld."
 }

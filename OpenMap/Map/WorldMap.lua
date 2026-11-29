@@ -1805,10 +1805,9 @@ local function Setup()
 	Timed("Dungeons", mod.SetupDungeons, mod, map)
 	Timed("Battlegrounds", mod.SetupBattlegrounds, mod, map)
 	if mod.SetupExplore then Timed("Explore", mod.SetupExplore, mod, map) end   -- (Forever's toc only)
-	-- (off since 0.8.14: Combat.lua points every pin's mouse setters at OpenMap's, Blizzard's group dots' too, so
-	-- Blizzard's map refresh ran OpenMap's code and the dot a right-click reads was OpenMap's: Report AFK from the
-	-- battleground map was blocked, #472. Without it no "action blocked" in a fight has been seen since)
-	-- Timed("Combat", mod.SetupCombat, mod, map)
+	-- (the map's pins' mouse setters held through fights: off in 0.8.14 for #472, and opening the map or the quest log
+	-- in a fight was "action blocked" again, #516. Never set up in a battleground or arena: Combat.lua)
+	Timed("Combat", mod.SetupCombat, mod, map)
 	ns.RegisterEvent(viewOwner, "PLAYER_REGEN_ENABLED", mod.CombatOver)
 	-- (a fight with the map open: the own view, OwnView.lua)
 	ns.RegisterEvent(viewOwner, "PLAYER_REGEN_DISABLED", function() if mod.OwnViewStart then mod.OwnViewStart() end end)

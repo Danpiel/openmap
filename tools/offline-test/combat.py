@@ -16,6 +16,14 @@ class CombatTests(unittest.TestCase):
             events, mod = {}, {}
             ns = { GetModule = function() return mod end }
             function ns.RegisterEvent(_, event, callback) events[event] = callback end
+            function ns.UnregisterEvent(_, event) events[event] = nil end
+            ns.L = setmetatable({}, { __index = function(_, k) return k end })
+            printed = {}
+            function ns:Print(fmt, ...) table.insert(printed, fmt:format(...)) end
+            PVP_REPORT_AFK = 'Report Player AFK'
+            -- (where you are: IsInInstance's kind, "none" in the world)
+            where = 'none'
+            function IsInInstance() return where ~= 'none', where end
             function InCombatLockdown() return combat end
             -- (the next frame's callbacks, run by NextFrame: Combat.lua sweeps once a frame after addons load)
             timers = {}
@@ -156,6 +164,76 @@ class CombatTests(unittest.TestCase):
             assert(setters == 3 and pin.propagates == false)
             assert(pin.buttons.n == 1 and pin.buttons[1] == 'RightButton')
         """)
+
+    def test_not_set_up_in_a_battleground_or_arena_until_you_leave(self):
+        # (#472: Report AFK from a group dot must be Blizzard's alone; a /reload there leaves the pins as Blizzard's)
+        for kind in ("pvp", "arena"):
+            self.setUp()
+            self.lua.execute("""
+                where = '%s'
+                local blizzards = MapCanvasPinMixin.CheckMouseButtonPassthrough
+                local existing = ExistingPinMixin.CheckMouseButtonPassthrough
+                mod:SetupCombat(map)
+                assert(MapCanvasPinMixin.CheckMouseButtonPassthrough == blizzards, 'pointed at Deferred inside')
+                assert(ExistingPinMixin.CheckMouseButtonPassthrough == existing, 'a copy pointed at Deferred inside')
+                assert(map.OnShow == nil and events.ADDON_LOADED == nil and events.PLAYER_REGEN_ENABLED == nil)
+                -- zoning into another battleground: still Blizzard's
+                events.PLAYER_ENTERING_WORLD()
+                assert(ExistingPinMixin.CheckMouseButtonPassthrough == existing)
+                -- out in the world: set up, and the fights' setters wait again
+                where = 'none'
+                events.PLAYER_ENTERING_WORLD()
+                assert(ExistingPinMixin.CheckMouseButtonPassthrough ~= existing and events.PLAYER_ENTERING_WORLD == nil)
+                combat = true
+                map:AcquirePin('late', ExistingPinMixin)
+                assert(setters == 0)
+                combat = false
+                events.PLAYER_REGEN_ENABLED()
+                assert(setters == 3)
+            """ % kind)
+
+    def test_set_up_in_the_world_once(self):
+        self.lua.execute("""
+            local blizzards = ExistingPinMixin.CheckMouseButtonPassthrough
+            mod:SetupCombat(map)
+            local deferred = ExistingPinMixin.CheckMouseButtonPassthrough
+            assert(deferred ~= blizzards and events.PLAYER_ENTERING_WORLD == nil)
+            where = 'pvp'
+            mod:SetupCombat(map)
+            assert(ExistingPinMixin.CheckMouseButtonPassthrough == deferred)
+        """)
+
+    def test_report_afk_blocked_in_a_battleground_said_once(self):
+        self.lua.execute("""
+            mod:SetupCombat(map)                    -- (in the world, then into a battleground)
+            where = 'pvp'
+            events.ADDON_ACTION_FORBIDDEN(nil, 'ADDON_ACTION_FORBIDDEN', 'SomeAddon', 'ReportPlayerIsPVPAFK()')
+            events.ADDON_ACTION_BLOCKED(nil, 'ADDON_ACTION_BLOCKED', 'OpenMap', 'CastSpellByName()')
+            assert(#printed == 0)
+            events.ADDON_ACTION_FORBIDDEN(nil, 'ADDON_ACTION_FORBIDDEN', 'OpenMap', 'ReportPlayerIsPVPAFK()')
+            assert(#printed == 1 and printed[1]:find('Report Player AFK', 1, true) and printed[1]:find('/reload', 1, true))
+            events.ADDON_ACTION_FORBIDDEN(nil, 'ADDON_ACTION_FORBIDDEN', 'OpenMap', 'ReportPlayerIsPVPAFK()')
+            assert(#printed == 1)
+        """)
+        # out in the world, or after a /reload in the battleground (nothing set up): not said
+        self.setUp()
+        self.lua.execute("""
+            mod:SetupCombat(map)
+            events.ADDON_ACTION_FORBIDDEN(nil, 'ADDON_ACTION_FORBIDDEN', 'OpenMap', 'ReportPlayerIsPVPAFK()')
+            assert(#printed == 0)
+        """)
+        self.setUp()
+        self.lua.execute("""
+            where = 'pvp'
+            mod:SetupCombat(map)
+            events.ADDON_ACTION_FORBIDDEN(nil, 'ADDON_ACTION_FORBIDDEN', 'OpenMap', 'ReportPlayerIsPVPAFK()')
+            assert(#printed == 0)
+        """)
+
+    def test_set_up_by_the_world_map(self):
+        # (v0.8.14 had it commented out, #472, and opening the map in a fight was "action blocked" again, #516)
+        world = (ROOT / "Map/WorldMap.lua").read_text(encoding="utf-8")
+        self.assertRegex(world, r'\n\tTimed\("Combat", mod\.SetupCombat, mod, map\)\n')
 
     def test_new_mixin_copies_inherit_guards(self):
         self.lua.execute("""
