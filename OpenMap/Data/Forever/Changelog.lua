@@ -4,7 +4,7 @@
 local _, ns = ...
 
 ns.MapChangelog = {
-	{ version = "v0.8.14.1 (unreleased)", date = "", heads = { [1] = "Fixed", }, items = {
+	{ version = "v0.8.15 (unreleased)", date = "", heads = { [1] = "Fixed", }, items = {
 		"|cff6e2c0aNo \"action blocked\" from opening the map or the quest log in a fight|r: since v0.8.14, opening the world map or the quest log in combat gave \"Interface action failed because of an AddOn\" (SetPassThroughButtons, or SetPropagateMouseClicks), blaming OpenMap (#516, #528, #536). The map's icons wait for the fight to end again to set which mouse buttons pass through them, as up to v0.8.13. This isn't set up in a battleground or arena, so Report AFK from a group member's dot stays the game's (#472). If you came in from the world and Report AFK is blocked there, OpenMap says so once in chat: a /reload in the battleground fixes it.",
 		"|cff6e2c0aThe search box on the map's title bar can be seen|r: \"Find a place\" was drawn under the window's title bar, with the quest log open or closed. It's over the title bar now, left of the window's buttons.",
 	} },
