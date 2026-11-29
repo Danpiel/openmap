@@ -830,6 +830,7 @@ end
 --------------------------------------------------------------------------------
 
 local sets = {}                 -- key -> { frame, on, minZoom, pins = {}, lines = {}, anchors = {}, pinPool, linePool }
+local ShowSets                  -- (below: every set, or the one given)
 local anchorPool = {}
 local dynamic = {}              -- region -> record: anchors and paint marks (added and dropped often)
 
@@ -865,7 +866,9 @@ function S.PinSet(key, minZoom, level)
 			pins = {}, lines = {}, anchors = {}, pinPool = {}, linePool = {} }
 		set.frame:SetAllPoints(pinRoot)
 		sets[key] = set
-		if S.WorldPinsHidden(key) then set.shownNow = false set.frame:Hide() end
+		-- (judged by the zoom now, not shown till the next zoom: a townsfolk kind turned on further out
+		-- than it shows from had its icons up while they were made, then gone)
+		ShowSets(key, set)
 	end
 	if level then set.frame:SetFrameLevel(pinRoot:GetFrameLevel() + level) end
 	return set
@@ -1075,8 +1078,8 @@ function S.WorldPinsHidden(key)
 	return places.hidden and places.world[key] or false
 end
 
-local function ShowSets()
-	for key, set in pairs(sets) do
+do  -- (ShowSet in a block of its own: Stitch's main chunk is at Lua's 200 locals)
+	local function ShowSet(key, set)
 		local from = set.minZoom
 		local folk = key:sub(1, 3) == "tf_"
 		if places.from and (places.sets[key] or folk) then from = folk and math.max(from, places.from) or places.from end
@@ -1089,6 +1092,10 @@ local function ShowSets()
 			build(set)
 		end
 		if set.shownNow ~= shown then set.shownNow = shown set.frame:SetShown(shown) end
+	end
+	ShowSets = function(onlyKey, onlySet)
+		if onlyKey then return ShowSet(onlyKey, onlySet) end
+		for key, set in pairs(sets) do ShowSet(key, set) end
 	end
 end
 
