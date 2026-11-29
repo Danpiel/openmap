@@ -1,5 +1,12 @@
 # OpenMap changelog
 
+## Unreleased
+
+### Fixed
+
+- **Opening a flight master's taxi map corrects false unlocks** for the flight points the
+  game lists as unlearned.
+
 ## v0.8.15 (2026-11-29)
 
 ### Fixed
