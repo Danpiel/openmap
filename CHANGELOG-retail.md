@@ -1,5 +1,11 @@
 # OpenMap changelog
 
+## Unreleased
+
+### Fixed
+
+- **Reopening the map at a wider zoom clears old minimap detail.**
+
 ## v0.8.15 (2026-11-29)
 
 ### Fixed

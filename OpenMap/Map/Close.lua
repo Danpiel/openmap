@@ -250,7 +250,18 @@ local function LookAgain()
 	end)
 end
 
-local function UpdateMinimap(layer, conts, u, v, hu, hv, mix)
+local function MinimapWaiting(now, shownOnly)
+	for i = #fresh, 1, -1 do
+		local f = fresh[i]
+		-- A file that never arrives stops holding other tiles after HOLD_MOST.
+		if (shownOnly and not f[1]:IsShown()) or Loaded(f[1]) or now - f[2] >= HOLD_MOST then
+			table.remove(fresh, i)
+		end
+	end
+	return #fresh > 0
+end
+
+local function UpdateMinimap(layer, conts, u, v, hu, hv, mix, discardOutgoing)
 	local wanted = wantedTiles
 	wipe(wanted)
 	wipe(wantedLOD)
@@ -312,21 +323,16 @@ local function UpdateMinimap(layer, conts, u, v, hu, hv, mix)
 	end
 	-- (what's gone from the view: held while what came in loads, then let go)
 	local now = GetTime()
-	local waiting = false
-	for i = #fresh, 1, -1 do
-		local f = fresh[i]
-		-- (loaded, or not after HOLD_MOST: a file that never comes isn't waited for, nor looked again for)
-		if Loaded(f[1]) or now - f[2] >= HOLD_MOST then table.remove(fresh, i) else waiting = true end
-	end
+	local waiting = not discardOutgoing and MinimapWaiting(now)
 	local held = false
 	for key, t in pairs(tiles) do
 		if not wanted[key] then
-			if Held(t, now, waiting) then held = true else DropTile(key) end
+			if not discardOutgoing and Held(t, now, waiting) then held = true else DropTile(key) end
 		end
 	end
 	for key, t in pairs(lodPieces) do
 		if not wantedLOD[key] then
-			if Held(t, now, waiting) then
+			if not discardOutgoing and Held(t, now, waiting) then
 				held = true
 			else
 				t.omGone = nil
@@ -336,6 +342,8 @@ local function UpdateMinimap(layer, conts, u, v, hu, hv, mix)
 			end
 		end
 	end
+	-- A wider reopen can drop textures while their files are still loading.
+	if discardOutgoing then waiting = MinimapWaiting(now, true) end
 	if held or waiting then LookAgain() end
 	if #fresh > 64 then wipe(fresh) end     -- (never a long list: the hold has its cap anyway)
 end
@@ -852,12 +860,14 @@ BlurRest.frame:SetScript("OnUpdate", function(self)
 end)
 
 S.closeView = {}
-function S.SetView(u, v, hu, hv, zoom, steps)
+function S.SetView(u, v, hu, hv, zoom, steps, reopening)
 	steps = steps or zoom
 	local L = S.closeLayers
 	if not L then return end
 	if not ns.Safe.Finite(u, v, hu, hv, zoom) then return end   -- (not a view: #261's NaN)
 	local cv = S.closeView
+	-- A wider opening shouldn't briefly show the close-up tiles from the last view.
+	local discardOutgoing = reopening and cv.args and steps < cv.args[6] - 1e-3
 	local start = debugprofilestop and debugprofilestop()
 	cv.zoom, cv.time, cv.updates = zoom, GetTime(), (cv.updates or 0) + 1
 	cv.args = cv.args or {}
@@ -902,7 +912,7 @@ function S.SetView(u, v, hu, hv, zoom, steps)
 	cv.mix = mix
 	if S.MinimapShown then S.MinimapShown(mix > 0.004) end   -- (unexplored land hidden over it: Stitch.lua)
 	local conts = Try("continents", ContinentsInView, u, v, hu, hv) or {}
-	Try("minimap", UpdateMinimap, L.minimap, conts, u, v, hu, hv, mix)
+	Try("minimap", UpdateMinimap, L.minimap, conts, u, v, hu, hv, mix, discardOutgoing)
 	Try("underground cities' minimap", UpdateCityMinimap, u, v, hu, hv, inside)
 	cv.gapTiles = Try("minimap in the gaps", UpdateGapMinimap, conts, u, v, hu, hv,
 		mod.db.minimap and mod.db.gapMinimap and GAP_MIX * Smooth(steps, GAP_FADE) or 0)
@@ -925,6 +935,7 @@ function S.SetView(u, v, hu, hv, zoom, steps)
 		cv.ms = (cv.ms or ms) * 0.9 + ms * 0.1
 		cv.worst = math.max(cv.worst or 0, ms)
 	end
+	return true
 end
 
 function mod:CloseOptions(opts, get, set, off)

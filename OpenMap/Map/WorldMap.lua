@@ -872,13 +872,15 @@ viewFrame:SetScript("OnUpdate", Ours("view update", function(self)
 	-- runs it again: ApplyZoom)
 	if not active or not S.SetView or not map:IsShown() then return end
 	local u, v, zoom = View()
-	live = live or {}                             -- (kept: the view updates every frame of a pan)
-	live[1], live[2], live[3], live[4], live[5] = u, v, zoom, sc:GetWidth(), sc:GetHeight()
+	local w, h = sc:GetWidth(), sc:GetHeight()
 	local pu, pv = PerPx(zoom)
 	local g, t0 = Before(), Clock()
-	S.SetView(u, v, sc:GetWidth() / 2 * pu, sc:GetHeight() / 2 * pv, zoom * DetailK(), zoom / (ns.ClientMaps and ns.ClientMaps.zoom or 1))
+	local applied = S.SetView(u, v, w / 2 * pu, h / 2 * pv, zoom * DetailK(), zoom / (ns.ClientMaps and ns.ClientMaps.zoom or 1), not live)
 	After("close-up", g)
 	Clocked("OpenMap's view update", t0)
+	if not applied then return end
+	live = live or {}                             -- (kept: the view updates every frame of a pan)
+	live[1], live[2], live[3], live[4], live[5] = u, v, zoom, w, h
 	if mod.OnViewMoved then mod.OnViewMoved() end   -- (API.lua: other addons told, a few times a second at most)
 end))
 local function ApplyView()

@@ -59,7 +59,7 @@ local u, v, zoom                -- the view: world centre (normalized) and zoom 
 local glide                     -- A or X's zoom under way
 local lastX, lastY              -- the pad's cursor on the last frame (screen px): Blizzard re-centres it
                                 --  as A or X changes its map, before the hooks below run
-local dirty = false
+local dirty, reopening = false, false
 local drag                      -- the mouse's drag under way: { x, y (screen px at its start), u, v, moved }
 local playerWait, hoverWait, groupWait = 0, 0, 0
 local hovered                   -- the icon under the pad's cursor, entered as the mouse would
@@ -159,7 +159,9 @@ local function Apply()
 	local dk = DetailK()
 	S.SetZoom(zoom * dk, px)
 	local hu, hv = view:GetWidth() / 2 / (W * px), view:GetHeight() / 2 / (H * px)
-	S.SetView(u, v, hu, hv, zoom * dk, zoom / (ns.ClientMaps and ns.ClientMaps.zoom or 1))
+	if S.SetView(u, v, hu, hv, zoom * dk, zoom / (ns.ClientMaps and ns.ClientMaps.zoom or 1), reopening) then
+		reopening = false
+	end
 	S.PlacePlayer()
 	PlaceQuestie()
 	-- (the quest's area drawn again for the new scale, as Blizzard redraws its own: WorldMap.lua's SetView)
@@ -939,6 +941,7 @@ local function Show()
 	glide = nil
 	sc.Child:SetAlpha(0)      -- (Blizzard's map underneath: there, unseen; nothing of it written)
 	pcall(place.Blizzard, 0)
+	reopening = reopening or not view:IsShown()
 	view:Show()
 	dirty = true
 end
