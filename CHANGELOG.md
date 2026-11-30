@@ -1,5 +1,14 @@
 # OpenMap changelog
 
+## Unreleased
+
+### Changed
+
+- **A smaller download**: the German, Brazilian Portuguese and Russian zone tiles no longer carry copies of
+  the English ones. A tile with no place name or banner on it is the same file in every language, and those
+  (192 of the 669) are now drawn from the English set. The map looks the same; the download is about 64 MB
+  smaller.
+
 ## v0.8.15 (2026-11-29)
 
 ### Fixed

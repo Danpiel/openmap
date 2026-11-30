@@ -163,7 +163,8 @@ end
 -- english: the tiles are baked from the English client's files, names lettered on the art and all
 -- lettered: tiles in the client's own language: English's, or another language's own set where one is
 -- baked (MapZones\<locale>\, from that client's art: ns.MapZoneArt.locales); any other language draws
--- the zones live, from the client's own art in its language
+-- the zones live, from the client's own art in its language. A language's set leaves out the tiles that are
+-- byte for byte the English one (no lettering on them): those come from MapZones\ (ns.MapZoneArt.shared)
 -- (FADE ends at 1.2, not 1.6: the tiles are 16 px a world unit, under half most zones' own art, so past a
 -- screen px a tile px they were magnified, soft, over sharper live art, and the middle zooms went blurry.
 -- Any sooner went over perf.py's budget for a zoom out: the live layers coming in that much earlier)
@@ -172,6 +173,7 @@ local Baked = { FADE = { 0.95, 1.2 }, WARM = 0.85, tiles = {}, use = false, live
 Baked.lettered = Baked.english
 if not Baked.english and ns.MapZoneArt and ns.MapZoneArt.locales and ns.MapZoneArt.locales[GetLocale()] then
 	Baked.path, Baked.lettered = TEX .. "MapZones\\" .. GetLocale() .. "\\", true
+	Baked.shared = ns.MapZoneArt.shared and ns.MapZoneArt.shared[GetLocale()]
 end
 
 -- The live zone layers' regions (tilesRoot, overlayRoot, coreRoot: thousands of textures and their
@@ -3265,11 +3267,11 @@ function S.WarmFiles(mapID, most)
 		for _, tile in ipairs(Baked.tiles) do
 			if not tile.missing and tile.u1 > u0 and tile.u0 < u1 and tile.v1 > v0 and tile.v0 < v1 then
 				local du, dv = (tile.u0 + tile.u1) / 2 - cu, (tile.v0 + tile.v1) / 2 - cv
-				near[#near + 1] = { du * du + dv * dv, tile.name }
+				near[#near + 1] = { du * du + dv * dv, (tile.dir or Baked.path) .. tile.name }
 			end
 		end
 		table.sort(near, function(a, c) return a[1] < c[1] end)
-		for _, n in ipairs(near) do Add(Baked.path .. n[2]) end
+		for _, n in ipairs(near) do Add(n[2]) end
 	end
 	return files
 end
@@ -3437,10 +3439,13 @@ function Baked.Build()
 	Baked.frame = f
 	local size = art.step / art.px            -- world units a tile covers
 	Baked.inset = (art.size - art.step) / 2 / art.size
+	local shared = {}   -- (the language's tiles that are the English one: from MapZones\ itself)
+	for _, key in ipairs(Baked.shared or NONE) do shared[key] = true end
 	for _, key in ipairs(art.tiles) do
 		local i, j = math.floor(key / 256), key % 256
 		local x, y = i * size, j * size
 		Baked.tiles[#Baked.tiles + 1] = { name = i .. "_" .. j, x = x, y = y, size = size,
+			dir = shared[key] and TEX .. "MapZones\\" or Baked.path,
 			u0 = x / W, v0 = y / H, u1 = (x + size) / W, v1 = (y + size) / H }
 	end
 end
@@ -3455,7 +3460,7 @@ function Baked.Cull()
 		local near = not box or (t.u1 > box[1] and t.u0 < box[3] and t.v1 > box[2] and t.v0 < box[4])
 		if near and not t.tex then
 			t.tex = f:CreateTexture(nil, "ARTWORK")
-			local ok = t.tex:SetTexture(Baked.path .. t.name, nil, nil, "TRILINEAR")
+			local ok = t.tex:SetTexture(t.dir .. t.name, nil, nil, "TRILINEAR")
 			t.tex:SetTexCoord(Baked.inset, 1 - Baked.inset, Baked.inset, 1 - Baked.inset)
 			t.tex:SetDesaturation(Baked.desat)
 			Record(t.tex, t.x, t.y, t.size, t.size)
