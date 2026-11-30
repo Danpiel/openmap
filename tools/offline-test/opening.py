@@ -117,5 +117,46 @@ class ReopenViewTests(unittest.TestCase):
         """)
 
 
+class ResetViewTests(unittest.TestCase):
+    def setUp(self):
+        start = WORLDMAP.index("local function ResetView(self)")
+        end = WORLDMAP.index("\n-- the window's corner dragged", start)
+        self.lua = LuaRuntime()
+        self.lua.execute("""
+            live = { .4, .6, 12, 800, 600, mapID = 1429 }
+            map = { IsShown = function() return true end }
+            sc = {
+                GetWidth = function() return 800 end,
+                GetHeight = function() return 600 end,
+            }
+            mod, S = {}, { ArtSize = function() return 1000, 800 end }
+            function GetTime() return 1 end
+            function View() return .5, .5, 1 end
+            function LeastZoom() return 1 end
+            function MaxZoomAt() return 48 end
+            function Clamp(value, minimum, maximum)
+                return math.max(minimum, math.min(maximum, value))
+            end
+            function ShowWorld(...) restored = { ... } end
+            function SetView(...) fitted = { ... } end
+        """ + WORLDMAP[start:end] + "\nreset = ResetView")
+
+    def test_same_map_refresh_keeps_the_drawn_view(self):
+        self.lua.execute("""
+            sc.mapID = 1429
+            reset(sc)
+            assert(restored[1] == .4 and restored[2] == .6 and restored[3] == 12)
+            assert(fitted == nil)
+        """)
+
+    def test_different_map_opens_at_its_fit(self):
+        self.lua.execute("""
+            sc.mapID = 1436
+            reset(sc)
+            assert(restored == nil)
+            assert(fitted[1] == .75 and fitted[2] == .5 and fitted[3] == .5)
+        """)
+
+
 if __name__ == "__main__":
     unittest.main()

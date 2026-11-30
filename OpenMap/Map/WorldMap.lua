@@ -861,7 +861,7 @@ end
 
 -- the view for Close.lua (minimap, grain, caves): centre, half extents (normalized), zoom
 -- (Blizzard reports a pan several times a frame: the work is done once, on the next frame)
-local live                      -- { u, v, zoom, width, height }: the view on screen, and the view's size then
+local live                      -- { u, v, zoom, width, height, mapID = id }: the drawn view and its host
 local reopenTimer
 local viewFrame = CreateFrame("Frame")
 viewFrame:Hide()
@@ -875,6 +875,7 @@ viewFrame:SetScript("OnUpdate", Ours("view update", function(self)
 	local u, v, zoom = View()
 	live = live or {}                             -- (kept: the view updates every frame of a pan)
 	live[1], live[2], live[3], live[4], live[5] = u, v, zoom, sc:GetWidth(), sc:GetHeight()
+	live.mapID = map:GetMapID()
 	local pu, pv = PerPx(zoom)
 	local g, t0 = Before(), Clock()
 	S.SetView(u, v, sc:GetWidth() / 2 * pu, sc:GetHeight() / 2 * pv, zoom * DetailK(), zoom / (ns.ClientMaps and ns.ClientMaps.zoom or 1))
@@ -1134,7 +1135,9 @@ local function ResetView(self)
 		-- (a fight just over: the view it ended on, whatever the game resets as it lays its map out again then:
 		-- its quest log's update held over the fight, the window laid out again ... the map went out as it ended)
 		u, v, zoom = afterFight[1], afterFight[2], afterFight[3]
-	elseif live and map:IsShown() and (math.abs(sc:GetWidth() - live[4]) > 0.5 or math.abs(sc:GetHeight() - live[5]) > 0.5) then
+	elseif live and map:IsShown() and (live.mapID == self.mapID
+		or math.abs(sc:GetWidth() - live[4]) > 0.5 or math.abs(sc:GetHeight() - live[5]) > 0.5) then
+		-- Reloading phased art can reset the canvas on the same map without resizing it.
 		u, v, zoom = live[1], live[2], live[3]
 	elseif not live and mod.SavedView then          -- (no view drawn yet: the map is opening)
 		u, v, zoom = mod.SavedView(self.mapID)

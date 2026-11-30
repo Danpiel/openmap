@@ -5,7 +5,8 @@
 ### Fixed
 
 - **Keep the chosen zoom on a quick reopen.** The map remembers the last view it drew before closing.
-  Closing it again before the next frame preserves that view for the next opening.
+  Closing it again before the next frame preserves that view for the next opening. Refreshing the art
+  on the same map also keeps its view.
 
 ## v0.8.15 (2026-11-29)
 
