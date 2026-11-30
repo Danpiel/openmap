@@ -89,8 +89,7 @@ function mod.GetReopenView()
 	return mod.db.reopenView
 end
 
-function mod:OnMapHidden()
-	local u, v, zoom = mod.ViewNow()
+function mod.RememberView(u, v, zoom)
 	-- (never a view that isn't one, NaN: reopened on, it left the map blank, #260)
 	if u and Safe.Finite(u, v, zoom) and zoom > 0 then saved = { u, v, zoom, Safe.Call(C_Map.GetBestMapForUnit, "player"), mod.HostMap() } end
 end
@@ -132,23 +131,6 @@ function mod.SavedView(mapID, onlySaved)
 		if l then return (l + r) / 2, (t + b) / 2, math.min(mod.FitZoom(best), mod.db.maxZoom or math.huge) end
 	end
 	if u then return u, v, math.min(mod.FitZoom(best), mod.db.maxZoom or math.huge) end
-end
-
-function mod:OnMapShown()
-	-- (Blizzard's zoom reset on opening goes straight there, WorldMap.lua; this is for when
-	-- Blizzard puts up another map after it, on the next frame: only if it's not there yet. Only a
-	-- view saved as the map closed: centred on the player, the reset has done it, and moving the view
-	-- again would have the map underneath follow it, away from a quest's zone the quest log put up)
-	if not mod.SavedView(nil, true) then return end
-	C_Timer.After(0, function()
-		local d = QuestMapFrame and QuestMapFrame.DetailsFrame   -- (a quest's details up: they stay on its map, #224)
-		if d and d:IsShown() then return end
-		local u, v, zoom = mod.SavedView(mod.HostMap(), true)
-		if not u or not mod.IsStitched() then return end
-		local nu, nv, nz = mod.ViewNow()
-		if nu and math.abs(nu - u) < 1e-4 and math.abs(nv - v) < 1e-4 and math.abs(nz - zoom) < 1e-3 then return end
-		mod.ShowNow(u, v, zoom)
-	end)
 end
 
 --------------------------------------------------------------------------------

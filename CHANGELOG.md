@@ -1,5 +1,12 @@
 # OpenMap changelog
 
+## Unreleased
+
+### Fixed
+
+- **Keep the chosen zoom on a quick reopen.** The map remembers the last view it drew before closing.
+  Closing it again before the next frame preserves that view for the next opening.
+
 ## v0.8.15 (2026-11-29)
 
 ### Fixed

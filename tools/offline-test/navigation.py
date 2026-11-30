@@ -99,7 +99,7 @@ class NavigationTests(unittest.TestCase):
     def test_visible_mode_checks_both_axes_across_zones(self):
         self.lua.execute("""
             mod.db.reopenView = 'visible'
-            mod:OnMapHidden()
+            mod.RememberView(mod.ViewNow())
             zone = 2
             assert(mod.SavedView() == .5)
             playerU = .61
@@ -119,7 +119,7 @@ class NavigationTests(unittest.TestCase):
             for _, mode in ipairs({ 'visible', 'player', 'zoom', 'inzone' }) do
                 mod.db.reopenView = mode
                 playerU = .5
-                mod:OnMapHidden()
+                mod.RememberView(mod.ViewNow())
                 playerU = nil
                 local u, v, zoom = mod.SavedView()
                 assert(u == .5 and v == .5 and zoom == 4, mode)
@@ -134,7 +134,7 @@ class NavigationTests(unittest.TestCase):
     def test_always_mode_restores_across_zones_outside_previous_view(self):
         self.lua.execute("""
             mod.db.reopenView = 'always'
-            mod:OnMapHidden()
+            mod.RememberView(mod.ViewNow())
             playerU = .8
             assert(mod.SavedView() == .5)
             zone = 2
@@ -149,13 +149,11 @@ class NavigationTests(unittest.TestCase):
             local F = ns.Safe.Finite
             assert(F(1, 0, -2.5) and not F(0 / 0) and not F(1 / 0) and not F(-1 / 0) and not F(nil) and not F(1, 0 / 0))
             mod.db.reopenView = 'always'
-            mod:OnMapHidden()
-            function mod.ViewNow() return 0 / 0, 0 / 0, 46.58 end
-            mod:OnMapHidden()
+            mod.RememberView(mod.ViewNow())
+            mod.RememberView(0 / 0, 0 / 0, 46.58)
             local u, v, zoom = mod.SavedView()
             assert(u == .5 and v == .5 and zoom == 4)
-            function mod.ViewNow() return .5, .5, 1 / 0 end
-            mod:OnMapHidden()
+            mod.RememberView(.5, .5, 1 / 0)
             u, v, zoom = mod.SavedView()
             assert(zoom == 4)
         """)
@@ -164,7 +162,7 @@ class NavigationTests(unittest.TestCase):
         # (#143: the zone you're in, in the middle at its fitting zoom, wherever you are in it)
         self.lua.execute("""
             mod.db.reopenView = 'inzone'
-            mod:OnMapHidden()
+            mod.RememberView(mod.ViewNow())
             playerU, playerV = .8, .7
             local u, v, zoom = mod.SavedView()
             assert(u == .5 and v == .5 and zoom == 8)
@@ -175,7 +173,7 @@ class NavigationTests(unittest.TestCase):
     def test_player_mode_never_restores(self):
         self.lua.execute("""
             mod.db.reopenView = 'player'
-            mod:OnMapHidden()
+            mod.RememberView(mod.ViewNow())
             playerU, playerV = .8, .7
             local u, v, zoom = mod.SavedView()
             assert(u == playerU and v == playerV and zoom == 8)

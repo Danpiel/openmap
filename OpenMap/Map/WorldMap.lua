@@ -862,6 +862,7 @@ end
 -- the view for Close.lua (minimap, grain, caves): centre, half extents (normalized), zoom
 -- (Blizzard reports a pan several times a frame: the work is done once, on the next frame)
 local live                      -- { u, v, zoom, width, height }: the view on screen, and the view's size then
+local reopenTimer
 local viewFrame = CreateFrame("Frame")
 viewFrame:Hide()
 viewFrame:SetScript("OnUpdate", Ours("view update", function(self)
@@ -892,6 +893,42 @@ ApplyZoom = function()
 	After("zoom", g)
 	Clocked("OpenMap's zoom update", t0)
 	ApplyView()
+end
+
+function mod:OnMapHidden()
+	anim = nil
+	if reopenTimer then
+		-- Closing before restoration leaves the last saved view available for the next opening.
+		reopenTimer:Cancel()
+		reopenTimer = nil
+		return
+	end
+	if not active or not mod.RememberView then return end
+	-- The scroll container can already have cleared its current scale and scroll on hide.
+	if own.on then
+		mod.RememberView(View())
+	elseif live then
+		mod.RememberView(live[1], live[2], live[3])
+	end
+end
+
+function mod:OnMapShown()
+	-- ResetView handles the first map. Reapply the saved view if the client switches maps while opening.
+	if not mod.SavedView or not mod.SavedView(nil, true) then return end
+	if reopenTimer then reopenTimer:Cancel() end
+	reopenTimer = C_Timer.NewTimer(0, function()
+		reopenTimer = nil
+		if not active or not map:IsShown() or anim then return end
+		local details = QuestMapFrame and QuestMapFrame.DetailsFrame
+		if details and details:IsShown() then return end
+		local u, v, zoom = mod.SavedView(map:GetMapID(), true)
+		if not u then return end
+		local nu, nv, nz = View()
+		if nu and math.abs(nu - u) < 1e-4 and math.abs(nv - v) < 1e-4 and math.abs(nz - zoom) < 1e-3 then return end
+		-- The early opening frame may have drawn a temporary view. Save the next view drawn after restoration.
+		live = nil
+		mod.ShowNow(u, v, zoom)
+	end)
 end
 
 -- a map is about to show: decide whether it's stitched, then lay the art out for it
