@@ -80,7 +80,7 @@ def territory(en_dir, loc_dir, locale):
     meta = json.load(open(os.path.join(loc_dir, "meta.json")))
     done = []
     for k in sorted(int(k) for k in meta):
-        names = foreign(k, en_dir, loc_dir)
+        names = foreign(k, en_dir, loc_dir, locale)
         if names is None: continue
         # (each word's whole box-like blob, grown: the masks are a quarter of the art's size, a stroke's hole
         # would blur away in them)
@@ -99,7 +99,7 @@ def territory(en_dir, loc_dir, locale):
     write_data(locale, None, done)
 
 
-def foreign(k, en_dir, loc_dir):
+def foreign(k, en_dir, loc_dir, locale):
     """the names a zone's base art letters off its own land (its neighbours', the sea's) in that language, as
     blobs over its art (the words' strokes joined, WORD), where its territory would show them; None without"""
     tp = os.path.join(clients.TEX, "MapTerritory", "%d.tga" % k)
@@ -107,6 +107,8 @@ def foreign(k, en_dir, loc_dir):
     if not (os.path.exists(tp) and os.path.exists(pa) and os.path.exists(pe)): return None
     a, e = np.load(pa).astype(np.float32) / 255, np.load(pe).astype(np.float32) / 255
     ink = np.abs(a - e).max(-1) > DIFF
+    plate = banner(k, locale)                         # (a city's banner isn't a neighbour's name: "Ventobravo" on
+    if plate is not None: ink &= ~plate               #  Elwynn's is as wide as one, WIDE_NAME)
     own = own_land(np.load(os.path.join(loc_dir, "%d.npy" % k))[..., 3])
     t = np.asarray(Image.open(tp).convert("RGBA").getchannel("A").resize((1002, 668), Image.BILINEAR)).astype(np.float32) / 255
     # (its own places' names are on its land, under its overlays)
@@ -118,6 +120,16 @@ def foreign(k, en_dir, loc_dir):
     hit = [w for w in set(np.unique(words[ink])) - {0}
            if (shown & (words == w)).sum() >= COVER_MIN or wide(w)]
     return np.isin(words, hit) if hit else None
+
+
+def banner(k, locale):
+    """where a zone's map has its banner for a city (banners.py's MapBannerHole, that language's own where it has
+    one): the city's name on it is the zone's own, however large it's lettered. None without"""
+    for p in (os.path.join(locale, "%d.tga" % k), "%d.tga" % k):
+        p = os.path.join(clients.TEX, "MapBannerHole", p)
+        if os.path.exists(p):
+            return np.asarray(Image.open(p).convert("RGBA").getchannel("A").resize((1002, 668), Image.BILINEAR)) < 128
+    return None
 
 
 def own_land(a):
@@ -173,7 +185,7 @@ def bake(en_dir, loc_dir, locale):
         # one goes under the neighbour, and its territory leaves it out, territory() below)
         # nor a zone's name, lettered large across its neighbour's map ("Estepes Ardentes" on Redridge's): a
         # map never letters its own, and its places' names are short lines (WIDE_NAME)
-        names = foreign(k, en_dir, loc_dir)
+        names = foreign(k, en_dir, loc_dir, locale)
         def wide(w):
             xs = np.nonzero((words == w).any(0))[0]
             return xs.max() - xs.min() >= WIDE_NAME
