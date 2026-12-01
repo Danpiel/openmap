@@ -106,6 +106,7 @@ class BakedBuildTests(unittest.TestCase):
             root, coreRoot = {}, { GetFrameLevel = function() return 3 end }
             function CreateFrame() return { SetAllPoints = function() end, SetFrameLevel = function() end,
                 Hide = function() end } end
+            S = { NewFrame = function() return CreateFrame() end }   -- (Stitch's frames come through S.NewFrame)
             Baked = { tiles = {}, path = "Tex/MapZones/deDE/", shared = { 3 * 256 + 4 } }
         """)
         source = chunk(STITCH, r"\nfunction Baked\.Build\(\)\n.*?\nend\n", "Baked.Build")
