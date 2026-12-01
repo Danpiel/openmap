@@ -96,8 +96,7 @@ function mod.GetReopenView()
 	return mod.db.reopenView
 end
 
-function mod:OnMapHidden()
-	local u, v, zoom = mod.ViewNow()
+function mod.RememberView(u, v, zoom)
 	-- (never a view that isn't one, NaN: reopened on, it left the map blank, #260)
 	if u and Safe.Finite(u, v, zoom) and zoom > 0 then saved = { u, v, zoom, Safe.Call(C_Map.GetBestMapForUnit, "player"), mod.HostMap(), caveKept } end
 	caveKept = nil
@@ -143,7 +142,7 @@ local function PlainSavedView(mapID, onlySaved)
 	-- (in a cave, mine or crypt the map draws underground: further in, if that's where its map is up, Close.lua.
 	-- The game's own map tables have no cave maps on WoW Forever, so you're in the zone, whose fit left the cave
 	-- a speck. Only indoors: the ground over a cave is in its box too. With "zoom", the zoom it'd have opened at
-	-- stays the one kept, OnMapHidden: the cave's would stay on after it)
+	-- stays the one kept, RememberView: the cave's would stay on after it)
 	local cave = Safe.Call(IsIndoors) and S.CaveZoomAt and S.CaveZoomAt(u, v, mod.ViewHalfExtents(1))
 	caveKept = cave and Safe.Finite(cave) and cave > zoom and zoom or nil
 	return u, v, caveKept and cave or zoom
@@ -158,23 +157,6 @@ function mod.SavedView(mapID, onlySaved)
 		return fu, fv, fz
 	end
 	return u, v, zoom
-end
-
-function mod:OnMapShown()
-	-- (Blizzard's zoom reset on opening goes straight there, WorldMap.lua; this is for when
-	-- Blizzard puts up another map after it, on the next frame: only if it's not there yet. Only a
-	-- view saved as the map closed: centred on the player, the reset has done it, and moving the view
-	-- again would have the map underneath follow it, away from a quest's zone the quest log put up)
-	if not mod.SavedView(nil, true) then return end
-	C_Timer.After(0, function()
-		local d = QuestMapFrame and QuestMapFrame.DetailsFrame   -- (a quest's details up: they stay on its map, #224)
-		if d and d:IsShown() then return end
-		local u, v, zoom = mod.SavedView(mod.HostMap(), true)
-		if not u or not mod.IsStitched() then return end
-		local nu, nv, nz = mod.ViewNow()
-		if nu and math.abs(nu - u) < 1e-4 and math.abs(nv - v) < 1e-4 and math.abs(nz - zoom) < 1e-3 then return end
-		mod.ShowNow(u, v, zoom)
-	end)
 end
 
 --------------------------------------------------------------------------------

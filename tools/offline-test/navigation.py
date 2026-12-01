@@ -99,7 +99,7 @@ class NavigationTests(unittest.TestCase):
     def test_visible_mode_checks_both_axes_across_zones(self):
         self.lua.execute("""
             mod.db.reopenView = 'visible'
-            mod:OnMapHidden()
+            mod.RememberView(mod.ViewNow())
             zone = 2
             assert(mod.SavedView() == .5)
             playerU = .61
@@ -119,7 +119,7 @@ class NavigationTests(unittest.TestCase):
             for _, mode in ipairs({ 'visible', 'player', 'zoom', 'inzone' }) do
                 mod.db.reopenView = mode
                 playerU = .5
-                mod:OnMapHidden()
+                mod.RememberView(mod.ViewNow())
                 playerU = nil
                 local u, v, zoom = mod.SavedView()
                 assert(u == .5 and v == .5 and zoom == 4, mode)
@@ -134,7 +134,7 @@ class NavigationTests(unittest.TestCase):
     def test_always_mode_restores_across_zones_outside_previous_view(self):
         self.lua.execute("""
             mod.db.reopenView = 'always'
-            mod:OnMapHidden()
+            mod.RememberView(mod.ViewNow())
             playerU = .8
             assert(mod.SavedView() == .5)
             zone = 2
@@ -149,13 +149,11 @@ class NavigationTests(unittest.TestCase):
             local F = ns.Safe.Finite
             assert(F(1, 0, -2.5) and not F(0 / 0) and not F(1 / 0) and not F(-1 / 0) and not F(nil) and not F(1, 0 / 0))
             mod.db.reopenView = 'always'
-            mod:OnMapHidden()
-            function mod.ViewNow() return 0 / 0, 0 / 0, 46.58 end
-            mod:OnMapHidden()
+            mod.RememberView(mod.ViewNow())
+            mod.RememberView(0 / 0, 0 / 0, 46.58)
             local u, v, zoom = mod.SavedView()
             assert(u == .5 and v == .5 and zoom == 4)
-            function mod.ViewNow() return .5, .5, 1 / 0 end
-            mod:OnMapHidden()
+            mod.RememberView(.5, .5, 1 / 0)
             u, v, zoom = mod.SavedView()
             assert(zoom == 4)
         """)
@@ -164,7 +162,7 @@ class NavigationTests(unittest.TestCase):
         # (#143: the zone you're in, in the middle at its fitting zoom, wherever you are in it)
         self.lua.execute("""
             mod.db.reopenView = 'inzone'
-            mod:OnMapHidden()
+            mod.RememberView(mod.ViewNow())
             playerU, playerV = .8, .7
             local u, v, zoom = mod.SavedView()
             assert(u == .5 and v == .5 and zoom == 8)
@@ -175,7 +173,7 @@ class NavigationTests(unittest.TestCase):
     def test_player_mode_never_restores(self):
         self.lua.execute("""
             mod.db.reopenView = 'player'
-            mod:OnMapHidden()
+            mod.RememberView(mod.ViewNow())
             playerU, playerV = .8, .7
             local u, v, zoom = mod.SavedView()
             assert(u == playerU and v == playerV and zoom == 8)
@@ -218,7 +216,7 @@ class NavigationTests(unittest.TestCase):
             assert(select(3, mod.SavedView(1)) == 8)
             caveZoom = 60
             assert(mod.SavedView(999) == nil)       -- a map put up for a quest: as Blizzard shows it
-            mod:OnMapHidden()
+            mod.RememberView(mod.ViewNow())
             assert(mod.SavedView(nil, true) == nil) -- (not put up again a frame later: OnMapShown's, saved views only)
         """)
 
@@ -227,7 +225,7 @@ class NavigationTests(unittest.TestCase):
         # is up, only once you're out of the view it kept)
         self.lua.execute(self.CAVE + """
             playerU, playerV = .5, .5
-            mod:OnMapHidden()                       -- (the view kept: .5, .5 at 4)
+            mod.RememberView(mod.ViewNow())                       -- (the view kept: .5, .5 at 4)
             mod.db.reopenView = 'inzone'
             local u, v, zoom = mod.SavedView(1)
             assert(u == .5 and v == .5 and zoom == 8, 'your zone: ' .. zoom)
@@ -252,32 +250,32 @@ class NavigationTests(unittest.TestCase):
             view = { .5, .5, 4 }
             function mod.ViewNow() return view[1], view[2], view[3] end
             assert(select(3, mod.SavedView(1)) == 60, 'none kept yet: the cave')
-            view[3] = 60 mod:OnMapHidden()
+            view[3] = 60 mod.RememberView(mod.ViewNow())
             indoors = false
             assert(select(3, mod.SavedView(1)) == 8, 'out of it: the fit it would have opened at')
-            view[3] = 10 mod:OnMapHidden()          -- (a zoom of yours kept: 10)
+            view[3] = 10 mod.RememberView(mod.ViewNow())          -- (a zoom of yours kept: 10)
             indoors = true
             assert(select(3, mod.SavedView(1)) == 60, 'in the cave')
             assert(select(3, mod.SavedView(nil, true)) == 60, 'put back a frame later as it opened (OnMapShown)')
-            view[3] = 60 mod:OnMapHidden()
+            view[3] = 60 mod.RememberView(mod.ViewNow())
             assert(select(3, mod.SavedView(1)) == 60, 'in the cave again')
-            view[3] = 60 mod:OnMapHidden()
+            view[3] = 60 mod.RememberView(mod.ViewNow())
             mod.db.reopenView = 'always'
             assert(select(3, mod.SavedView(1)) == 60, 'always remember: the view it closed at')
             mod.db.reopenView = 'zoom'
             indoors = false
             assert(select(3, mod.SavedView(1)) == 10, 'out of it: yours again')
-            view[3] = 100 mod:OnMapHidden()         -- (yours further in than the cave's: yours, and kept as it closes)
+            view[3] = 100 mod.RememberView(mod.ViewNow())         -- (yours further in than the cave's: yours, and kept as it closes)
             indoors = true
             assert(select(3, mod.SavedView(1)) == 100, 'yours, further in')
-            view[3] = 120 mod:OnMapHidden()
+            view[3] = 120 mod.RememberView(mod.ViewNow())
             indoors = false
             assert(select(3, mod.SavedView(1)) == 120, 'the zoom it closed at')
             indoors, caveZoom = true, 200           -- (a cave further in than yours: the cave's)
             assert(select(3, mod.SavedView(1)) == 200, 'a cave further in')
-            view[3] = 200 mod:OnMapHidden()
+            view[3] = 200 mod.RememberView(mod.ViewNow())
             assert(mod.SavedView(999) == nil)       -- then a map opened for a quest, zoomed there: that zoom kept
-            view[3] = 30 mod:OnMapHidden()
+            view[3] = 30 mod.RememberView(mod.ViewNow())
             indoors = false
             assert(select(3, mod.SavedView(1)) == 30, "after a quest's map: the zoom it closed at")
         """)
