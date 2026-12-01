@@ -471,6 +471,91 @@ class CaveTests(unittest.TestCase):
             Look(u, v, 1.0, 1)
             assert(math.abs(S.closeView.mix - 0.45) < 1e-9, 'no terrain view without smaller copies: ' .. S.closeView.mix)
         """)
+    def test_wider_reopen_drops_outgoing_minimap_tiles_once(self):
+        self._check_minimap_reopen(False)
+
+    def test_wider_reopen_stops_waiting_for_outgoing_minimap_tiles(self):
+        self._check_minimap_reopen(True)
+
+    def _check_minimap_reopen(self, pending):
+        self.lua.execute("""
+            local pending = ...
+            local now, retry = 10
+            GetTime = function() return now end
+            C_Timer = { After = function(_, f) retry = f end }
+            local function RunRetry()
+                local queued = assert(retry, 'expected a minimap retry')
+                retry = nil
+                queued()
+            end
+            mod.db.minimap, mod.db.minimapMix, mod.db.minimapDeep = true, 0.45, 0.85
+            mod.db.underground = false
+            ns.MapMinimap = { [0] = { [20 * 64 + 20] = 123 } }
+            ns.MapMinimapLOD = { [0] = { { 8, { 2 * 64 + 2, 3 * 64 + 2 } } } }
+            local size = 1600 / 3
+            function S.Rect(mapID) if mapID == 1415 then return 0, 1, 0, 1 end end
+            function S.ToYards(_, u, v) return (32 - v * 100) * size, (32 - u * 100) * size end
+            function S.FromYards(_, x, y) return (32 - y / size) / 100, (32 - x / size) / 100 end
+            function S.UnplaceWorld(t) t.place = nil end
+            local layer = S.closeLayers.minimap
+            local CreateTexture = layer.CreateTexture
+            function layer:CreateTexture(...)
+                local t = CreateTexture(self, ...)
+                t.loaded = not pending
+                function t:IsObjectLoaded() return self.loaded end
+                function t:IsShown() return self.shown end
+                t.Show, t.Hide = layer.Show, layer.Hide
+                local methods = getmetatable(t).__index
+                getmetatable(t).__index = function(region, key)
+                    if key == 'omGone' or key == 'place' then return nil end
+                    return methods(region, key)
+                end
+                return t
+            end
+
+            local function LookAt(u, halfExtent, zoom, reopening)
+                S.SetView(u, 0.205, halfExtent, halfExtent, zoom, zoom, reopening)
+            end
+
+            LookAt(0.225, 0.03, 48)
+            local native, kept, outgoing
+            for _, t in ipairs(layer.children) do
+                local file = t.calls.SetTexture[1]
+                if file == 123 then native = t
+                elseif file:match('_2_2$') then kept = t
+                elseif file:match('_3_2$') then outgoing = t end
+            end
+            assert(native and native.place and kept and kept.place and outgoing and outgoing.place, 'native and two LOD tiles drawn')
+            LookAt(0.225, 0.03, 48, true)
+            assert(native.place and kept.place and outgoing.place, 'same zoom reuses the tiles')
+            LookAt(0.14, 0.03, 48)
+            assert(not S.closeFailed.minimap, S.closeFailed.minimap)
+            assert(native.place and outgoing.place and retry, 'panning still holds native and LOD tiles')
+            LookAt(0.225, 0.03, 48)
+            RunRetry()
+
+            local anchor = kept.place
+            LookAt(0.17, 0.041, 32, true)
+            assert(not native.place and not native:IsShown(), 'native tile dropped immediately')
+            assert(not outgoing.place and not outgoing:IsShown(), 'outgoing LOD tile dropped immediately')
+            assert(kept.place == anchor and kept:IsShown(), 'wanted LOD tile reused')
+            if pending then
+                RunRetry()
+                assert(retry, 'the pending wanted tile still needs a retry')
+                kept.loaded = true
+                RunRetry()
+            end
+            assert(not retry, 'no follow-up needed solely to drop old tiles')
+
+            LookAt(0.17, 0.12, 10)
+            assert(kept.place == anchor and retry, 'ordinary zoom out still holds the outgoing tile')
+            now = 10.1
+            RunRetry()
+            assert(kept.place == anchor, 'retry still holds the tile before 0.3 seconds')
+            now = 10.31
+            RunRetry()
+            assert(not kept.place and not kept:IsShown() and not retry, 'ordinary hold expires')
+        """, pending)
 
     def tearDown(self):
         errs = list(self.lua.globals().errors.values())
