@@ -141,7 +141,9 @@ layers would and those zones hand over against `ns.MapZoneArt.handPx` (32), twic
 is finer (`ns.MapZoneArt.finer`) hand over at the tiles' own px, as do the tiles over them and the zones those
 tiles share (`Baked.Early`); English only.
 The tiles carry the art's lettering: they're drawn on an English client, or on one whose language has
-its own set baked from its own art (`MapZones/<locale>/`, `ns.MapZoneArt.locales`: `Baked.lettered`);
+its own set baked from its own art (`MapZones/<locale>/`, `ns.MapZoneArt.locales`: `Baked.lettered`;
+the set's tiles that are byte for byte the English one are left out and drawn from `MapZones/`:
+`ns.MapZoneArt.shared`, each tile's `dir`);
 any other client draws the live layers at every zoom.
 Drawn at `1 - (1 - d)^2` for the zone detail's fade `d`, as strong as the live layers stacked.
 The live layers come on at full under the tiles a little before the hand-over (`Baked.WARM`),

@@ -43,7 +43,11 @@ over at their px). The art's colour is sampled with a cubic spline, its alpha an
 `OPENMAP_LOCALE=ptBR` (or another client language), `OPENMAP_WOW` on an install of that language and a
 texture cache of its own, `--bake-zones` reads that client's art (`tools/casc`; wago.tools's files are
 enUS, and it says when one comes from there) and writes `MapZones/<locale>/` (with the city banner holes,
-as the English tiles: that client's banners are cut from its own art, `Stitch.lua`'s `c.banner`), and `Data/ZoneArt.lua` lists the languages baked. Re-run it after anything that changes the zones (the grade, the art edits, the
+as the English tiles: that client's banners are cut from its own art, `Stitch.lua`'s `c.banner`), and `Data/ZoneArt.lua` lists the languages baked. A language's
+tile that's byte for byte the English one (no lettering on it) is left out of its set and drawn from the
+English set (`zoneart.py`, run by every bake; `Data/ZoneArt.lua`'s `shared`), so after a bake of English
+that changes the zones, bake the other languages again too. `python -P tools/map-preview/zoneart.py` does
+the same for the sets there are, without a bake. Re-run it after anything that changes the zones (the grade, the art edits, the
 territories and edges, the banners, the gaps). `OPENMAP_BAKED=1` renders the zones from those
 tiles, as the game draws them, to compare with a render of the live layers.
 
