@@ -1,4 +1,4 @@
-"""Windowed resize and quest-log spacer anchoring in Lua 5.1; run with python -P tools/offline-test/window.py."""
+"""Map window, resize grips and quest-log layout in Lua 5.1; run with python -P tools/offline-test/window.py."""
 from pathlib import Path
 import unittest
 
@@ -11,9 +11,10 @@ ROOT = Path(__file__).resolve().parents[2] / "OpenMap"
 # the stubbed client and window: Window.lua loaded on it, mod:SetupWindow not run yet
 PRELUDE = '''
         local function noop() end
+        events = {}
         ns = {
             L = setmetatable({}, { __index = function(_, k) return k end }),
-            RegisterEvent = noop,
+            RegisterEvent = function(_, event, fn) events[event] = fn end,
             GetModule = function() return mod end,
             Safe = { Value = function(v) return v end, Finite = function(v) return v end },
         }
@@ -53,16 +54,20 @@ PRELUDE = '''
             function f:GetFrameLevel() return self.level or 1 end
             function f:SetFrameStrata(v) self.strata = v end
             function f:GetFrameStrata() return self.strata or "MEDIUM" end
-            function f:SetPoint(...) local c = rawget(self, "calls"); if c then table.insert(c, "SetPoint") end end
-            function f:ClearAllPoints() end
-            function f:GetPoint() return "TOPLEFT", UIParent, "TOPLEFT", 100, -100 end
-            function f:GetNumPoints() return 1 end
+            function f:SetPoint(...)
+                self.point = { ... }
+                local c = rawget(self, "calls")
+                if c then table.insert(c, "SetPoint") end
+            end
+            function f:ClearAllPoints() self.point = {} end
+            function f:GetPoint() return unpack(self.point or { "TOPLEFT", UIParent, "TOPLEFT", 100, -100 }) end
+            function f:GetNumPoints() return self:GetPoint() and 1 or 0 end
             function f:GetLeft() return 100 end
-            function f:GetRight() return 800 end
+            function f:GetRight() return self.right or 800 end
             function f:GetTop() return 800 end
             function f:GetBottom() return 300 end
             function f:SetClampedToScreen() end
-            function f:SetHitRectInsets() end
+            function f:SetHitRectInsets(...) self.hit = { ... } end
             function f:SetAlpha() end
             function f:SetNormalTexture() end
             function f:SetHighlightTexture() end
@@ -98,6 +103,11 @@ PRELUDE = '''
             table.insert(created, f)
             return f
         end
+        function RightGrip()
+            for _, f in ipairs(created) do
+                if f.scripts.OnMouseDown and f.scripts.OnMouseUp then return f end
+            end
+        end
 
         testLog = makeFrame()
         testMap = makeFrame()
@@ -108,6 +118,17 @@ PRELUDE = '''
             OnCanvasSizeChanged = function() table.insert(testMap.calls, "Refit") end,
             GetFrameLevel = function() return 1 end,
         }
+        function SetUpQuestToggle()
+            testCanvas = makeFrame()
+            testToggle = makeFrame()
+            testToggle.OpenButton, testToggle.CloseButton = makeFrame(), makeFrame()
+            testToggle.OpenButton:SetFrameLevel(9200)
+            testToggle.CloseButton:SetFrameLevel(9201)
+            testMap.SidePanelToggle = testToggle
+            testMap.overlayFrames = { testToggle }
+            function testMap:GetCanvasContainer() return testCanvas end
+            function testMap:RefreshOverlayFrames() end
+        end
         function testMap:IsMaximized() return false end
         function testMap:UpdateSpacerFrameAnchoring() table.insert(self.calls, "Spacer") end
 
@@ -150,13 +171,7 @@ class WindowTests(unittest.TestCase):
         local combatCalls = table.concat(testMap.calls, ",")
         inCombat = false
 
-        local grip
-        for _, f in ipairs(created) do
-            if f.scripts.OnMouseDown and f.scripts.OnMouseUp then
-                grip = f
-                break
-            end
-        end
+        local grip = RightGrip()
         testMap.calls = {}
         cursorX, cursorY = 500, 300
         grip.scripts.OnMouseDown(grip)
@@ -179,10 +194,7 @@ class WindowTests(unittest.TestCase):
             calls = lua.execute('''
             %s
             mod.db.window, mod.db.windowSize, mod.db.windowScale = false, false, 1
-            local grip
-            for _, f in ipairs(created) do
-                if f.scripts.OnMouseDown and f.scripts.OnMouseUp then grip = f break end
-            end
+            local grip = RightGrip()
             testMap.calls = {}
             cursorX, cursorY = 500, 300
             grip.scripts.OnMouseDown(grip)
@@ -220,6 +232,68 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(bg[1], ":700")
         self.assertIn("Spacer,Refit", bg[2])
         self.assertEqual(bg[3], 900)
+
+    def test_right_grip_and_quest_toggle_share_the_corner(self):
+        for move_any in (False, True):
+            with self.subTest(move_any=move_any):
+                lua = load_window()
+                layout = lua.execute('''
+                local moveAny = ...
+                function IsAddOnLoaded(name) return name == "MoveAny" and moveAny end
+                SetUpQuestToggle()
+                testLog.shown = false
+                mod:SetupWindow(testMap)
+                local point, relative, relativePoint, x, y = testToggle:GetPoint(1)
+                local grip = RightGrip()
+                return point, relative == testCanvas, relativePoint, x, y,
+                    grip:GetWidth(), grip:GetHeight(), table.concat(grip.hit, ","),
+                    grip:GetFrameLevel() > testToggle.CloseButton:GetFrameLevel()
+                ''', move_any)
+                self.assertEqual(layout, ("BOTTOMRIGHT", True, "BOTTOMRIGHT", -2, 1, 20, 20, "4,-10,4,-10", True))
+
+                # When the log widens the window past the canvas, the grip can cover more of its corner.
+                far = lua.execute('''
+                testCanvas.right = 700
+                testLog.shown = true
+                testMap:UpdateSpacerFrameAnchoring()
+                local grip = RightGrip()
+                return grip:GetWidth(), grip:GetHeight(), table.concat(grip.hit, ","), grip:GetFrameStrata()
+                ''')
+                self.assertEqual(far, (30, 30, "-10,-10,-10,-10", "HIGH"))
+
+    def test_corner_layout_skips_pvp_and_waits_for_combat_to_end(self):
+        lua = load_window()
+        lua.execute('''
+        SetUpQuestToggle()
+        testCanvas.right = 700
+        mod:SetupWindow(testMap)
+        testCanvas.right = 800
+        ''')
+        for instance in ("pvp", "arena"):
+            with self.subTest(instance=instance):
+                layout = lua.execute('''
+                local instance = ...
+                function IsInInstance() return true, instance end
+                testToggle:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0)
+                testMap:RefreshOverlayFrames()
+                local grip = RightGrip()
+                return (testToggle:GetPoint(1)), grip:GetWidth(), table.concat(grip.hit, ",")
+                ''', instance)
+                self.assertEqual(layout, ("TOPLEFT", 30, "-10,-10,-10,-10"))
+
+        layout = lua.execute('''
+        IsInInstance = nil
+        inCombat = true
+        testMap:RefreshOverlayFrames()
+        local grip = RightGrip()
+        local combatPoint, combatWidth = testToggle:GetPoint(1), grip:GetWidth()
+        inCombat = false
+        events.PLAYER_REGEN_ENABLED()
+        local point, relative, relativePoint, x, y = testToggle:GetPoint(1)
+        return combatPoint, combatWidth, point, relative == testCanvas, relativePoint, x, y,
+            grip:GetWidth(), table.concat(grip.hit, ",")
+        ''')
+        self.assertEqual(layout, ("TOPLEFT", 30, "BOTTOMRIGHT", True, "BOTTOMRIGHT", -2, 1, 20, "4,-10,4,-10"))
 
 
 
