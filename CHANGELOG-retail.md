@@ -32,6 +32,14 @@
 
 ### Fixed
 
+- **The quest log button and favourites along the map's bottom edge**: on the windowed map the quest log
+  button sits beside the coordinates, leaving the bottom-right corner clear to drag the window's size, and
+  favourites in the button row and on a bottom tab rail stop short of the button and the coordinates. By
+  puschie286.
+- **Reopening the map further out**: opened at a wider zoom than it closed at, the map no longer shows the last
+  view's close-up minimap for a moment. By puschie286.
+- **The zoom on a quick reopen**: closing and opening the map again straight away keeps the zoom you had, and
+  the art loading again on the same map keeps its view too. By tfewfew.
 - **Map pins work both ways again**: "Ctrl-click drops a pin" and Blizzard's map pin button drop an OpenMap pin
   where you click. With it off, Ctrl-click sets the game's own pin, which now lands where you clicked instead of
   on the edge of the zone the map had loaded. Removing works the same for both: Ctrl-click or Alt-click, and a

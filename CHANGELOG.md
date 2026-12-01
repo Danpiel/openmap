@@ -14,8 +14,8 @@
 - **Trainers by profession, and ammo vendors**: profession trainers have a switch and an icon for each of the
   twelve professions, under "Profession trainers". Pet trainers are their own kind, class trainers show your
   class's icon, and riding and weapon trainers are under "Other trainers". If you had "Profession trainers" on,
-  every profession is turned on for you once. New: ammo vendors, everyone who sells arrows or bullets. By
-  mMobiusStrip.
+  every profession is turned on for you once. They show from a zone's zoom in. New: ammo vendors, everyone who
+  sells arrows or bullets. By mMobiusStrip.
 - **Townsfolk make room**: when the map stops moving, a townsfolk icon that would cover a more important one (a
   quest, a dungeon, a flight master, your pins, Questie's icons) is hidden, or moved beside it with "Move them
   beside it instead of hiding them". It can be turned off in the menu under "Overlapping icons". By mMobiusStrip.
@@ -39,6 +39,10 @@
 
 ### Improved
 
+- **A smaller download**: the German, Brazilian Portuguese and Russian zone tiles no longer carry copies of the
+  English ones. A tile with no place name or banner on it is the same file in every language, and those (191 of
+  the 669) are now drawn from the English set. The map looks the same; the download is about 64 MB smaller.
+  By byi77.
 - **No "script ran too long" opening the map with Questie**: when placing other addons' icons runs long, the ones
   OpenMap adds beyond the map's edge and off the view are placed over the next frames instead of all in the
   one that opens the map (#433, #162). By viceaperez.
@@ -70,6 +74,18 @@
 
 ### Fixed
 
+- **The quest log button and favourites along the map's bottom edge**: on the windowed map the quest log
+  button sits beside the coordinates, leaving the bottom-right corner clear to drag the window's size, and
+  favourites in the button row and on a bottom tab rail stop short of the button and the coordinates. By
+  puschie286.
+- **Reopening the map further out**: opened at a wider zoom than it closed at, the map no longer shows the last
+  view's close-up minimap for a moment. By puschie286.
+- **The zoom on a quick reopen**: closing and opening the map again straight away keeps the zoom you had, and
+  the art loading again on the same map keeps its view too. By tfewfew.
+- **Flight points the game says you haven't learned**: opening a flight master's map now clears the ones
+  OpenMap had wrongly kept as learned, so they're drawn as unlearned again (#534). By puschie286.
+- **Sunnyglade's cave**: zoom over Chogg'Zac's cave in Riverglades with "Caves underground" on and its
+  underground minimap comes up, as other caves' do (#568). By KerkhofMe.
 - **The focused quest's area on the usual map**: with "Quests from every zone" on, the blue area of the quest you
   follow no longer vanishes a moment after the map opens when it's in another zone or you're zoomed out to a
   continent, and hovering one of OpenMap's quest icons shows its area, as Blizzard's own do. By BelegCufea.

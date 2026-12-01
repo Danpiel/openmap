@@ -53,6 +53,8 @@ ns.Credits = {
 		{ "JanitorHead" },
 		{ "byi77" },
 		{ "BelegCufea" },
+		{ "tfewfew" },
+		{ "KerkhofMe" },
 	} },
 	{ L["Map art"], {
 		{ "Blizzard Entertainment", L["the map art is the game's own"] },
