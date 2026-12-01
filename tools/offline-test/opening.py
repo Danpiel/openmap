@@ -95,7 +95,8 @@ class BakedCullTests(unittest.TestCase):
                 frame = { IsShown = function() return true end, CreateTexture = function() return Tex() end } }
             for i = 0, 9 do
                 for j = 0, 9 do
-                    Baked.tiles[#Baked.tiles + 1] = { name = i .. "_" .. j, x = i, y = j, size = 1,
+                    -- (dir: the folder Baked.Build gives each tile, its language's or the English set's)
+                    Baked.tiles[#Baked.tiles + 1] = { name = i .. "_" .. j, x = i, y = j, size = 1, dir = Baked.path,
                         u0 = i / 10, v0 = j / 10, u1 = (i + 1) / 10, v1 = (j + 1) / 10 }
                 end
             end
