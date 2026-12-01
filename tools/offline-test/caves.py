@@ -172,6 +172,15 @@ class CaveTests(unittest.TestCase):
             assert(Up(c[11][1]))
         """)
 
+    def test_sunnyglade_cave_surfaces(self):
+        self.lua.execute("""
+            local u, v = S.FromYards(0, -8103, -4154.6)
+            local u0, _, u1 = S.CaveRectAt(u, v)
+            assert(u0, 'Sunnyglade has a cave zoom target')
+            Look(u, v, (u1 - u0) * 1.2, 120)
+            assert(Up(8113461), 'Sunnyglade shows its in-game minimap')
+        """)
+
     def test_nothing_round_open_ground_and_the_option_off(self):
         self.lua.execute("""
             assert(S.CaveRectAt(0.02, 0.98) == nil, 'a cave out at sea')

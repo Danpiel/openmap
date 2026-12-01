@@ -1,5 +1,12 @@
 # OpenMap changelog
 
+## Unreleased
+
+### Fixed
+
+- **Sunnyglade's cave appears when you zoom in**: zoom into Chogg'Zac's cave in Riverglades with
+  "Caves underground" on to see the game's underground minimap (#568).
+
 ## v0.8.15 (2026-11-29)
 
 ### Fixed
