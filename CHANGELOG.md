@@ -1,5 +1,13 @@
 # OpenMap changelog
 
+## Unreleased
+
+### New
+
+- **Boss portraits on dungeon maps**: boss markers use the game's portrait when available,
+  including display IDs from Dungeon Journal if installed. Markers keep their numbers and use
+  the skull where no portrait is available. ([#213](https://github.com/openmap-world/openmap/issues/213))
+
 ## v0.8.15 (2026-11-29)
 
 ### Fixed
