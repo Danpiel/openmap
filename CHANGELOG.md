@@ -1,5 +1,12 @@
 # OpenMap changelog
 
+## Unreleased
+
+### Fixed
+
+- **The quest log opens beside the windowed map again**: with a saved window size, opening the quest log
+  covered the map; the window now widens by the log's width, the map keeping its size (#327).
+
 ## v0.8.15 (2026-11-29)
 
 ### Fixed
