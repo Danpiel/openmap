@@ -55,6 +55,7 @@ ns.Credits = {
 		{ "BelegCufea" },
 		{ "tfewfew" },
 		{ "KerkhofMe" },
+		{ "Vettiun", L["the quest log beside a resized map"] },
 	} },
 	{ L["Map art"], {
 		{ "Blizzard Entertainment", L["the map art is the game's own"] },

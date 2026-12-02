@@ -110,9 +110,11 @@ PRELUDE = '''
         end
 
         testLog = makeFrame()
+        testLog.width = 300
         testMap = makeFrame()
         testMap.calls = {}
         testMap.width, testMap.height = 700, 500
+        testMap.questLogWidth = 300
         testMap.QuestLog = testLog
         testMap.ScrollContainer = {
             OnCanvasSizeChanged = function() table.insert(testMap.calls, "Refit") end,
@@ -155,11 +157,21 @@ def load_window():
 class WindowTests(unittest.TestCase):
     def test_spacer_anchoring_and_clamp_order(self):
         lua = load_window()
-        apply_calls, log_calls, combat_calls, drag_calls = lua.execute('''
+        apply_calls, log_calls, combat_calls, drag_calls, closed_width, open_width, saved_width = lua.execute('''
         mod:SetupWindow(testMap)
         testMap.calls = {}
         testMap.scripts.OnShow(testMap)
         local applyCalls = table.concat(testMap.calls, ",")
+
+        -- Blizzard widens the window for the quest log before it shows it; Apply puts the map's own
+        -- width back, then the log's width is added beside the map once the log is shown
+        testLog:Hide()
+        testMap.width, testMap.height = 900, 620
+        testMap:SetWidth(702 + 300)                 -- (Blizzard's SetQuestLogPanelShown)
+        local closedWidth = testMap.width
+        testLog:Show()
+        testLog.scripts.OnShow(testLog)             -- (the next frame's refit)
+        local openWidth = testMap.width
 
         testMap.calls = {}
         testLog.scripts.OnShow(testLog)
@@ -180,13 +192,17 @@ class WindowTests(unittest.TestCase):
         grip.scripts.OnMouseUp(grip)
         local dragCalls = table.concat(testMap.calls, ",")
 
-        return applyCalls, logCalls, combatCalls, dragCalls
+        -- (a drag with the log open saves the map's own width, the log's taken off)
+        return applyCalls, logCalls, combatCalls, dragCalls, closedWidth, openWidth, mod.db.windowSize[1]
         ''')
         self.assertIn("Spacer,Refit", apply_calls)
         self.assertEqual("Spacer,Refit", log_calls)
         self.assertEqual("", combat_calls)
         self.assertIn("Clamp,SetPoint", drag_calls)
         self.assertTrue(drag_calls.endswith("Spacer,Refit"))
+        self.assertEqual(900, closed_width)               # (the saved size, the log closed)
+        self.assertEqual(1200, open_width)                # (the saved map's width, the log's 300 beside it)
+        self.assertEqual(1020, saved_width)               # (the drag's total 1320 less the log's 300)
 
         # after /openmap reset (no place, size or scale saved), and in a battleground too: the corner still sizes
         # the window (test14's guard there made it inert; Report AFK's source was the Escape list, #472)
@@ -231,7 +247,7 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(bg[0], "")
         self.assertEqual(bg[1], ":700")
         self.assertIn("Spacer,Refit", bg[2])
-        self.assertEqual(bg[3], 900)
+        self.assertEqual(bg[3], 1200)                         # (the saved map's 900, the log's 300 beside it)
 
     def test_right_grip_and_quest_toggle_share_the_corner(self):
         for move_any in (False, True):
