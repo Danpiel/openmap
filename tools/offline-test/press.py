@@ -54,6 +54,9 @@ class CtrlClickTests(unittest.TestCase):
             function IsShiftKeyDown() return shift end
             active, dropped, glided = true, 0, 0
             own = { on = false }     -- (OwnView.lua's view in a fight: off)
+            follow = { held = false }          -- (follow mode's state, WorldMap.lua: not following here)
+            function StopFollowing() end
+            function IsMouseButtonDown() return false end
             mod = { db = {}, DropWaypoint = function() dropped = dropped + 1 end,
                 CursorWorld = function() return 0.5, 0.5 end }
             sc = { mouseButtonInfo = { LeftButton = { down = false } } }
