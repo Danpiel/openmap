@@ -1,6 +1,7 @@
 --------------------------------------------------------------------------------
 -- Getting around the map:
 --   find me      a button that glides to where you are
+--   hearthstone  on Forever, glide to where you last bound
 --   reopen       choose player-centred, zone-centred, always remember, or remember
 --                only while the player is still inside the previous view; centred on
 --                the player in a cave, where its map is up (Close.lua)
@@ -781,6 +782,50 @@ local function GoTo(pts)
 	end
 	Ping(pts)
 	return true
+end
+
+local function HearthstoneName()
+	local name = Safe.Call(GetBindLocation)
+	if type(name) == "string" and name ~= "" then return name end
+end
+
+local function IsHearthstonePosition(id, x, y)
+	return Safe.Finite(id, x, y) and id > 0 and x >= 0 and x <= 1 and y >= 0 and y <= 1
+		and (x ~= 0 or y ~= 0)
+end
+
+function mod:RememberHearthstone()
+	-- HEARTHSTONE_BOUND: sample where the player bound, even if the map hasn't been opened.
+	-- A name alone can't identify an inn. A new bind replaces the old point even if the names match.
+	local name = HearthstoneName()
+	local id, x, y = Safe.PlayerPos()
+	self.char.hearthstone = nil
+	if name and IsHearthstonePosition(id, x, y) then
+		self.char.hearthstone = { name = name, map = id, x = x, y = y }
+	end
+end
+
+function mod.HearthstoneTip()
+	local name = HearthstoneName()
+	return name and L["Hearthstone bound to %s."]:format(name) or L["Your hearthstone's bind location is unavailable."]
+end
+
+function mod:FindHearthstone()
+	local name = HearthstoneName()
+	local point = self.char.hearthstone
+	if not name then
+		ns:Print(L["Your hearthstone's bind location is unavailable."])
+	elseif type(point) ~= "table" or point.name ~= name or not IsHearthstonePosition(point.map, point.x, point.y) then
+		self.char.hearthstone = nil
+		ns:Print(L["Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it."]:format(name))
+	elseif not S.Rect(point.map) then
+		ns:Print(L["Not on the map: %s"]:format(name))
+	elseif not mod.IsStitched() and not (mod.PadViewOn and mod.PadViewOn()) then
+		ns:Print(L["Open the world map first."])
+	else
+		local u, v = mod.ToWorld(point.map, point.x, point.y)
+		GoTo({ { u, v } })
+	end
 end
 
 local function Go(p)

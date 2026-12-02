@@ -200,6 +200,10 @@ local function Actions()
 			tip = L["Draw on the map in ink: lines, arrows, rings and raid marks, kept for you. A map pin's card can draw on that pin."],
 			run = function() if mod.ToggleSketch then mod:ToggleSketch() end end, lit = function() return mod.IsSketching and mod:IsSketching() end },
 	}
+	if ns.Client == "Forever" then
+		table.insert(list, 2, { L["Hearthstone"], id = "hearthstone", icon = Icon("INV_Misc_Rune_01"),
+			tip = mod.HearthstoneTip, run = function() mod:FindHearthstone() end })
+	end
 	if map and map.HandleUserActionToggleSidePanel then
 		list[#list + 1] = { L["Quest log"], id = "questlog", icon = Icon("INV_Misc_Book_08"),
 			tip = L["Show or hide the quest log beside the map, for more room for the map."],
@@ -653,12 +657,17 @@ local function FavClick(self, button)
 	if menu and menu:IsShown() then Fill() end
 end
 
+local function ActionTip(entry)
+	if type(entry.tip) == "function" then return { entry.tip() } end
+	return { entry.tip }
+end
+
 local function FavEnter(self)
 	local e2 = self.entry
 	local state = State(e2)
 	local off = GoldKeys(L["Shift-right-click: take it off the map"])
 	Tip(self, self.tipAnchor or "ANCHOR_TOP", e2[1],
-		e2.run and { e2.tip } or { state == "on" and L["On: click to turn it off"] or L["Off: click to turn it on"] },
+		e2.run and ActionTip(e2) or { state == "on" and L["On: click to turn it off"] or L["Off: click to turn it on"] },
 		e2.rightTip and e2.rightTip() and { e2.rightTip(), 0.6, 0.6, 0.6 },
 		{ off .. " " .. L["(the stars in the OpenMap menu put buttons here)"], 0.6, 0.6, 0.6 })
 end
@@ -1499,7 +1508,8 @@ function mod:SetupPanel(worldMap)
 		end)
 		t:SetScript("OnEnter", function(self)
 			local e = self.entry
-			Tip(self, "ANCHOR_TOP", e[1], { e.tip }, e.rightTip and e.rightTip() and { e.rightTip(), 0.6, 0.6, 0.6 })
+			Tip(self, "ANCHOR_TOP", e[1], ActionTip(e),
+				e.rightTip and e.rightTip() and { e.rightTip(), 0.6, 0.6, 0.6 })
 		end)
 		t:SetScript("OnLeave", GameTooltip_Hide)
 		t.star = MakeStar(t, function() RefreshTiles() RefreshFavorites() end)

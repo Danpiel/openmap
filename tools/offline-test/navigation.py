@@ -16,11 +16,6 @@ class NavigationTests(unittest.TestCase):
             mod = { defaults = {}, db = {}, char = {} }
             ns = {
                 MapStitch = { Rect = function() return 0, 1, 0, 1 end },
-                Safe = {
-                    Call = function(fn, ...) if fn then return fn(...) end end,
-                    XY = function(p) return p.x, p.y end,
-                    IsSecret = function() return false end,
-                },
                 L = setmetatable({}, { __index = function(_, key) return key end }),
             }
             function ns:GetModule() return mod end
@@ -37,12 +32,11 @@ class NavigationTests(unittest.TestCase):
             function mod.IsStitched() return true end
             function mod.FitZoom() return 8 end
             function mod.Glide(u, v, zoom) target = { u, v, zoom } end
-            function ns:Print() end
+            function ns:Print(text) message = text end
         """)
-        # Core.lua's own Safe.Finite (the views' guard against NaN: #260 #261)
+        # Use the same secret-safe position reads and finite checks as in game.
         core = (ROOT / "Core.lua").read_text(encoding="utf-8")
-        start = core.index("function Safe.Finite(")
-        self.lua.execute("local Safe = ns.Safe\n" + core[start:core.index("\nend\n", start) + 5])
+        self.lua.execute(core[core.index("local Safe = {}"):core.index("-- Events:")])
         self.lua.execute((ROOT / "Map/Nav.lua").read_text(encoding="utf-8"),
                          "OpenMap", self.lua.globals().ns)
         self.lua.execute("""
@@ -286,6 +280,85 @@ class NavigationTests(unittest.TestCase):
             assert(target[1] == playerU and target[2] == playerV and target[3] == 4)
             mod:FindMe()
             assert(target[3] == 8)
+        """)
+
+    def test_existing_hearthstone_name_does_not_pick_a_map_position(self):
+        self.lua.execute("""
+            GetBindLocation = function() return 'Thunderbrew Distillery' end
+            local function unexpected() error('looked up a point from its name alone') end
+            ns.MapStitch.Rect, C_Map.GetBestMapForUnit = unexpected, unexpected
+            assert(mod.HearthstoneTip() == 'Hearthstone bound to Thunderbrew Distillery.')
+            mod:FindHearthstone()
+            assert(not target and not mod.char.hearthstone)
+            assert(message:find('Thunderbrew Distillery', 1, true) and message:find('Position unknown', 1, true))
+            GetBindLocation = function() return '' end
+            mod:FindHearthstone()
+            assert(not target and message == mod.HearthstoneTip() and message:find('unavailable'))
+        """)
+
+    def test_hearthstone_rebind_and_character_switch(self):
+        self.lua.execute("""
+            local name, first = 'An Inn', mod.char
+            GetBindLocation = function() return name end
+            local S = ns.MapStitch
+            function S.PinSet(kind) return kind end
+            function S.ClearPinSet() end
+            function S.AddPin(set, u, v)
+                assert(set == 'ping')
+                ping = { u, v }
+                return { EnableMouse = function(_, on) assert(not on) end }
+            end
+            C_Timer = { NewTimer = function(_, _) return { Cancel = function() end } end }
+            function mod.ToWorld(id, x, y) return id / 10 + x / 10, y end
+
+            mod:RememberHearthstone() -- before the map has been built
+            mod:BuildNav()
+            local function check(id, x, y)
+                mod:FindHearthstone()
+                local u, v = mod.ToWorld(id, x, y)
+                assert(target[1] == u and target[2] == v)
+                assert(ping[1] == u and ping[2] == v)
+                assert(not mod.db.hearthstone)
+            end
+            zone, playerU, playerV = 2, .2, .4
+            check(1, .5, .5)
+
+            mod.char = {}
+            target, ping = nil, nil
+            mod:FindHearthstone() -- same name, different character
+            assert(not target and not ping)
+            mod:RememberHearthstone()
+            check(2, .2, .4)
+            mod.char = first
+            check(1, .5, .5)
+
+            mod:RememberHearthstone() -- same name, different place
+            check(2, .2, .4)
+            name, zone, playerU = 'Another Inn', 3, .7
+            mod:RememberHearthstone()
+            check(3, .7, .4)
+            assert(mod.HearthstoneTip() == 'Hearthstone bound to Another Inn.')
+
+            name, target, ping = 'A bind changed while OpenMap was off', nil, nil
+            mod:FindHearthstone()
+            assert(not target and not ping and not mod.char.hearthstone)
+        """)
+
+    def test_unavailable_hearthstone_coordinates_clear_the_old_point(self):
+        self.lua.execute("""
+            GetBindLocation = function() return 'An Inn' end
+            local secret = {}
+            function issecretvalue(value) return value == secret end
+            for _, x in ipairs({ 0 / 0, math.huge, -0.5, 1.5, secret, false, 0 }) do
+                playerU, playerV = .5, .5
+                mod:RememberHearthstone()
+                assert(mod.char.hearthstone)
+                playerU, playerV = x, 0
+                mod:RememberHearthstone()
+                assert(not mod.char.hearthstone)
+                mod:FindHearthstone()
+                assert(not target and message:find('Position unknown', 1, true))
+            end
         """)
 
     def test_map_menu_choices_are_exclusive(self):

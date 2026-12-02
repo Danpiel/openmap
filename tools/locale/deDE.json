@@ -633,5 +633,9 @@
  "Ctrl-click or Alt-click: delete it": "STRG-Klick oder Alt-Klick: löschen",
  "At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, however far you zoom.": "Mischt auf der stärksten Zoomstufe die Minikarte des Spiels für Details ein (Bäume, Felsen, Gebäude). Aus: Ihr seht nur die gemalte Karte, egal wie weit Ihr hineinzoomt.",
  "a right-click for other addons' buttons, and keys in gold in the tooltips": "ein Rechtsklick für die Schaltflächen anderer Addons und Tasten in Gold in den Tooltips",
- "%s was blocked. Type /reload here and it works in this battleground.": "%s wurde blockiert. Gebt hier /reload ein, dann funktioniert es auf diesem Schlachtfeld."
+ "%s was blocked. Type /reload here and it works in this battleground.": "%s wurde blockiert. Gebt hier /reload ein, dann funktioniert es auf diesem Schlachtfeld.",
+ "Hearthstone": "Ruhestein",
+ "Hearthstone bound to %s.": "Ruhestein gebunden an: %s.",
+ "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "Ruhestein gebunden an: %s. Die Position ist unbekannt. Legt dort mit aktiviertem OpenMap erneut Euren Heimatort fest, um sie zu speichern.",
+ "Your hearthstone's bind location is unavailable.": "Der Bindungsort Eures Ruhesteins ist nicht verfügbar."
 }
