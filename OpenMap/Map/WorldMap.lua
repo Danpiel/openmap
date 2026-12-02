@@ -903,6 +903,7 @@ local function BlizzardArt()
 		for layer in map.detailLayerPool:EnumerateActive() do layer:SetShown(show) end
 	end
 	for pin in map:EnumeratePinsByTemplate("MapExplorationPinTemplate") do pin:SetShown(show) end
+	mod.RefreshZoneHighlight()
 end
 
 -- A viewport-sized shade above all stitched art (including close-up terrain and caves),
@@ -1230,20 +1231,40 @@ local function HighlightZone(pin)
 	tex:SetPoint("TOPLEFT", (l + left * (r - l)) * pw, -(t + top * (b - t)) * ph)
 	tex:Show()
 end
-local function HookHighlight()
+-- A highlight pin's artwork holds both the hover glow and the pulse. Disable the layer so the
+-- native update can still manage its textures, even when it restarts the pulse on mouse leave.
+local highlightPins = setmetatable({}, { __mode = "k" })
+function mod.RefreshZoneHighlight()
+	if not map then return end
+	local suppress = mod.instanceWorldHidden or (active and not mod.db.hoverHighlight)
 	for pin in map:EnumeratePinsByTemplate("MapHighlightPinTemplate") do
-		-- (after Blizzard's own Refresh, not in its place: a hook taints nothing of Blizzard's, #345)
-		if not pin.omHooked and pin.Refresh and pin.HighlightTexture then
-			pin.omHooked = true
+		if highlightPins[pin] == nil and pin.Refresh and pin.HighlightTexture then
+			highlightPins[pin] = false
 			hooksecurefunc(pin, "Refresh", function(self)
-				if mod.instanceWorldHidden then return self.HighlightTexture:Hide() end
-				if active and not mod.db.hoverHighlight then return self.HighlightTexture:Hide() end
-				if active and map:GetMapID() == WORLD and select(3, View()) >= ZONE_HIGHLIGHT then
+				if active and not mod.instanceWorldHidden and mod.db.hoverHighlight
+					and map:GetMapID() == WORLD and select(3, View()) >= ZONE_HIGHLIGHT then
 					return HighlightZone(self)
 				end
 			end)
 		end
+		if suppress then
+			if ns.Safe.Call(pin.IsDrawLayerEnabled, pin, "ARTWORK") then
+				pin:DisableDrawLayer("ARTWORK")
+				highlightPins[pin] = true
+			end
+		elseif highlightPins[pin] then
+			pin:EnableDrawLayer("ARTWORK")
+			highlightPins[pin] = false
+			lastHU = nil
+		end
 	end
+end
+
+local function SetupHighlight()
+	mod.RefreshZoneHighlight()
+	hooksecurefunc(map, "AcquirePin", function(_, template)
+		if template == "MapHighlightPinTemplate" then mod.RefreshZoneHighlight() end
+	end)
 end
 
 -- wheel: a step, about the point under the cursor
@@ -1669,7 +1690,7 @@ local function Setup()
 	ns.RegisterEvent({}, "PLAYER_REGEN_ENABLED", function()
 		if pinBtn.pending then pinBtn.Disarm() end
 	end)
-	HookHighlight()
+	SetupHighlight()
 	-- a quest's details, Back: the map stays where you're looking (most likely at the quest's place,
 	-- to pick another nearby). Blizzard puts back the map it was on when they opened, and a map Blizzard
 	-- puts up shows whole: the view from just before that comes back
@@ -1710,7 +1731,7 @@ local function Setup()
 	dp.OnCanvasPanChanged = ApplyView
 	dp.OnMapChanged = function()
 		mod.OwnMapChanged()
-		HookHighlight()                             -- (a highlight pin made since: the toggle reaches it too, #262)
+		mod.RefreshZoneHighlight()
 		ApplyZoom()
 		if mod.OnHostMapChanged then mod.OnHostMapChanged() end
 		if mod.RefreshPortrait then pcall(mod.RefreshPortrait) end   -- (OpenMap's icon only while stitching)
@@ -1737,7 +1758,7 @@ local function Setup()
 		ticker:Hide()
 	end
 	local shown = Ours("map shown", function()
-		HookHighlight()
+		mod.RefreshZoneHighlight()
 		mod.instanceWorldBrowsing = nil
 		mod.instanceMapGeneration = (mod.instanceMapGeneration or 0) + 1
 		if not (S.IsBuilt() and ExtrasBuilt()) and map:GetMapID() and not (mod.InsideBattleground and mod.InsideBattleground(map:GetMapID())) then
@@ -2102,6 +2123,7 @@ end
 
 function mod:Refresh()
 	self:RefreshInstancePins()
+	mod.RefreshZoneHighlight()
 	ApplyChart()
 	self:UpdateBrightness()
 	for key, opt in pairs(SET_OPTION) do

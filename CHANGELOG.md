@@ -1,5 +1,12 @@
 # OpenMap changelog
 
+## Unreleased
+
+### Fixed
+
+- **Zone highlight on hover** now hides the zone glow on the stitched map while the option
+  is off, including on highlight pins created after setup. ([#560](https://github.com/openmap-world/openmap/issues/560), [#475](https://github.com/openmap-world/openmap/issues/475))
+
 ## v0.8.15 (2026-11-29)
 
 ### Fixed
