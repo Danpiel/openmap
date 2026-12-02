@@ -36,9 +36,16 @@
   world map in a frame of its own, and OpenMap stops putting the window back on its saved place, scale and
   size until it lets go. By grimmel95. `OpenMapAPI.Showing()` says which of OpenMap's maps is on screen (the
   usual map, the controller view, or neither), and `OpenMap_Showing` fires when that changes (#57). By NuCl34R.
+- **Hearthstone in the menu**: beside Find me, a Hearthstone button names where your hearthstone is bound and,
+  once you've bound it with OpenMap on, takes the map there. By DocCr0c.
+- **Boss portraits on dungeon maps**: a dungeon map's bosses show the boss's own portrait instead of a skull
+  where the game's Dungeon Journal (or the Dungeon Journal addon, if you have it) knows them; the skull stays
+  for the rest (#213). By DocCr0c.
 
 ### Improved
 
+- **"Only places you've found" covers townsfolk**: with it on, vendors, trainers, innkeepers and the other
+  townsfolk icons show only where this character has explored, and appear as you explore (#155). By DocCr0c.
 - **A smaller download**: the German, Brazilian Portuguese and Russian zone tiles no longer carry copies of the
   English ones. A tile with no place name or banner on it is the same file in every language, and those (191 of
   the 669) are now drawn from the English set. The map looks the same; the download is about 64 MB smaller.
@@ -63,7 +70,8 @@
   longer cut by the neighbouring zone (Acampamento Taurajo, Charco de Lodo), and neighbours' names no longer
   leave stray ends ("Eira dos Montes" by Dalaran). The capitals' banners are drawn over the city in Portuguese,
   and Thunder Bluff's wider banner gets its own cut. In English too: Orgrimmar's map up close fades out inside
-  its torn frame instead of ending in a straight line across its gate. By cscoder69. (New textures: restart
+  its torn frame instead of ending in a straight line across its gate. In Portuguese, Elwynn's "Ventobravo"
+  banner is no longer cut away as if it were a neighbour's name. By cscoder69. (New textures: restart
   the game.)
 - **German**: the last two texts are translated again since their English changed. By byi77.
 - **Controller view**: picking a quest in the quest log beside the map (A or X) takes the view to it, your
@@ -74,6 +82,13 @@
 
 ### Fixed
 
+- **Ctrl-click drops your pin again**: Ctrl-click and Blizzard's map pin button put an OpenMap pin down on the
+  stitched map again, instead of the game's own pin taking the click (#524). By DocCr0c, with thanks to jnxldr.
+- **Zone highlight on hover, off**: with it off, the glow no longer comes back as the cursor leaves a zone, and
+  a highlight made after the map opened is off too (#560, #475). By DocCr0c.
+- **The quest log beside a resized map**: on a window you've resized, opening the quest log widens the window
+  by the log's width instead of covering part of the map, and dragging the size keeps the map's own width
+  (#327). By Vettiun.
 - **The quest log button and favourites along the map's bottom edge**: on the windowed map the quest log
   button sits beside the coordinates, leaving the bottom-right corner clear to drag the window's size, and
   favourites in the button row and on a bottom tab rail stop short of the button and the coordinates. By

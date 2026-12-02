@@ -32,6 +32,9 @@
 
 ### Fixed
 
+- **The quest log beside a resized map**: on a window you've resized, opening the quest log widens the window
+  by the log's width instead of covering part of the map, and dragging the size keeps the map's own width
+  (#327). By Vettiun.
 - **The quest log button and favourites along the map's bottom edge**: on the windowed map the quest log
   button sits beside the coordinates, leaving the bottom-right corner clear to drag the window's size, and
   favourites in the button row and on a bottom tab rail stop short of the button and the coordinates. By
