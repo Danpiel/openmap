@@ -2005,6 +2005,7 @@ function mod:OnEnable()
 		end)
 	end
 	if ns.Client == "Forever" then
+		ns.RegisterEvent(self, "HEARTHSTONE_BOUND", self.RememberHearthstone)
 		ns.RegisterEvent(self.instancePinsEvents, "LOADING_SCREEN_ENABLED", mod.SampleDungeonPortal)
 		ns.RegisterEvent(self.instancePinsEvents, "LOADING_SCREEN_DISABLED", function(_, event) mod.NoteDungeonWing(event) end)
 	end

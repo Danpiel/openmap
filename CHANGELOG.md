@@ -1,5 +1,13 @@
 # OpenMap changelog
 
+## Unreleased
+
+### New
+
+- **Hearthstone** next to Find me in the OpenMap menu shows where your hearthstone is bound.
+  Bind at an innkeeper with OpenMap enabled to record the location for that character.
+  Click the button to glide there and mark the spot on the map. ([#394](https://github.com/openmap-world/openmap/issues/394))
+
 ## v0.8.15 (2026-11-29)
 
 ### Fixed
