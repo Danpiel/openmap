@@ -1,5 +1,12 @@
 # OpenMap changelog
 
+## Unreleased
+
+### Fixed
+
+- **Ctrl-click drops an OpenMap pin again** when the option is on. A click with the map's pin
+  button armed also drops an OpenMap pin. ([#524](https://github.com/openmap-world/openmap/issues/524))
+
 ## v0.8.15 (2026-11-29)
 
 ### Fixed
