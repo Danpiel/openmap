@@ -1214,6 +1214,8 @@ local function OpenView(inst, pin)
 	if not view then BuildView() end
 	portalCard = nil
 	view.inst, view.floors, view.source = inst, floors, source
+	view.bossPortraits = nil
+	for _, bossPin in ipairs(view.bossPins or {}) do bossPin.displayID = nil end
 	local first = 1
 	for i, f in ipairs(floors) do
 		if f.wing == inst[2] or (f.name and f.name == WING_FLOORS[inst[2]]) then first = i break end
@@ -2152,13 +2154,53 @@ local function PinTip(pin)
 	GameTooltip:Show()
 end
 
+local function BossPortraits(inst)
+	if ns.Client ~= "Forever" or type(SetPortraitTextureFromCreatureDisplayID) ~= "function" then return {} end
+	local portraits = mod.DungeonJournalBossDisplayIDs(inst) or {}
+	local journal = C_EncounterJournal
+	if inst[1] == 0 or not journal or type(EJ_GetEncounterInfoByIndex) ~= "function"
+		or type(EJ_GetCreatureInfo) ~= "function" then return portraits end
+	local journalID = Safe.Call(journal.GetInstanceForGameMap, inst[1])
+	if not Safe.Finite(journalID) or journalID <= 0 then return portraits end
+	local ids, seen = {}, {}
+	-- Pass the instance explicitly so a map visit doesn't change the Journal's selection.
+	for i = 1, 100 do
+		local ok, name, _, encounter = pcall(EJ_GetEncounterInfoByIndex, i, journalID)
+		name = Safe.Value(name)
+		if not ok or type(name) ~= "string" or name == "" then break end
+		if seen[name] then
+			ids[name] = nil
+		elseif Safe.Finite(encounter) and encounter > 0 then
+			-- Blizzard's own map pin uses the encounter's first creature.
+			local got, _, _, _, display = pcall(EJ_GetCreatureInfo, 1, encounter)
+			if got and Safe.Finite(display) and display > 0 then ids[name] = display end
+		end
+		seen[name] = true
+	end
+	for name, id in pairs(ids) do portraits[name] = id end
+	return portraits
+end
+
+local function BossPinIcon(pin, displayID)
+	if pin.displayID == displayID then return end
+	pin.displayID = displayID
+	local icon = pin.icon
+	icon:SetTexCoord(0, 1, 0, 1)
+	if displayID then
+		icon:SetTexture(nil)
+		local ok = pcall(SetPortraitTextureFromCreatureDisplayID, icon, displayID)
+		local texture = ok and Safe.Call(icon.GetTexture, icon)
+		if texture and texture ~= 0 and texture ~= "" then return end
+	end
+	if not Atlas(icon, "DungeonSkull") then icon:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull") end
+end
+
 local function MakePin(i)
 	local pin = CreateFrame("Button", nil, view.page)
 	pin:SetSize(PIN_SIZE, PIN_SIZE)
 	pin:SetFrameLevel(view.page:GetFrameLevel() + 5)
 	pin.icon = pin:CreateTexture(nil, "ARTWORK")
 	pin.icon:SetAllPoints()
-	if not Atlas(pin.icon, "DungeonSkull") then pin.icon:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull") end
 	pin.ring = pin:CreateTexture(nil, "BACKGROUND")
 	pin.ring:SetPoint("CENTER")
 	pin.ring:SetSize(PIN_SIZE + 6, PIN_SIZE + 6)
@@ -2188,6 +2230,8 @@ PlacePins = function(pw, ph)
 				n = n + 1
 				local pin = view.bossPins[n] or MakePin(n)
 				pin.index, pin.name, pin.mine = i, name, mine
+				view.bossPortraits = view.bossPortraits or BossPortraits(inst)
+				BossPinIcon(pin, view.bossPortraits[name] or false)
 				pin.num:SetText(i)
 				pin:ClearAllPoints()
 				pin:SetPoint("CENTER", view.page, "TOPLEFT", p[2] * pw, -p[3] * ph)
