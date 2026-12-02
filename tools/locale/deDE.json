@@ -86,6 +86,7 @@
  "Draw on this dungeon's map (right-drag pans)": "Auf die Karte dieses Dungeons zeichnen (Rechts ziehen verschiebt)",
  "Only places you've found": "Nur entdeckte Orte",
  "Dungeons, boats and zeppelins only once you've explored where they are, and flight masters only once you've learned them.": "Dungeons, Schiffe und Zeppeline erst, wenn Ihr die Gegend erkundet habt, in der sie liegen, und Flugmeister erst, wenn Ihr sie kennt.",
+ "Service icons show only in areas this character has explored.": "Symbole für Dienste erscheinen nur in Gebieten, die dieser Charakter erkundet hat.",
  "Somewhere in %s": "Irgendwo in: %s",
  "The map's menu": "Menü der Karte",
  "Improves performance": "Verbessert die Leistung",

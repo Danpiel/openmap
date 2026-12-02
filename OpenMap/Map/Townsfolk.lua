@@ -8,6 +8,7 @@
 local _, ns = ...
 local S = ns.MapStitch
 local mod = ns:GetModule("worldmap")
+local Safe = ns.Safe
 
 -- kind -> look, the zoom it shows from, and what picks its NPCs
 local KINDS = {
@@ -118,6 +119,55 @@ local function PinEnter(pin)
 	GameTooltip:Show()
 end
 
+local function FoundOnly()
+	return ns.Client == "Forever" and mod.db.foundOnly and true or false
+end
+
+local function ShowService(pin, onlyFound)
+	-- Ask at the spawn itself: a neighbouring explored area doesn't reveal this service.
+	-- Confirmed discoveries last for the character's session, even if the API is briefly unavailable.
+	if onlyFound and not pin.serviceFound then
+		local at = C_MapExplorationInfo and C_MapExplorationInfo.GetExploredAreaIDsAtPosition
+		local x, y = pin.serviceX, pin.serviceY
+		if at and CreateVector2D and Safe.Finite(x, y) and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
+			local areas = Safe.Call(at, pin.serviceMap, CreateVector2D(x, y))
+			pin.serviceFound = type(areas) == "table" and #areas > 0
+		end
+	end
+	pin:SetShown(not onlyFound or pin.serviceFound == true)
+end
+
+local function RefreshServices(set, onlyFound)
+	for _, pin in ipairs(set.pins) do
+		if not onlyFound or not pin.serviceFound then ShowService(pin, onlyFound) end
+	end
+end
+
+local explorationMap
+function mod:SetupTownsfolk(worldMap)
+	if ns.Client ~= "Forever" or explorationMap then return end
+	explorationMap = worldMap
+	local owner, dirty, queued = {}, true, false
+	local function Refresh()
+		if not dirty or queued or not worldMap:IsShown() or not S.IsBuilt() or not FoundOnly() then return end
+		queued = true
+		C_Timer.After(0, function()
+			queued = false
+			if not worldMap:IsShown() or not FoundOnly() then return end
+			dirty = false
+			for _, k in ipairs(KINDS) do
+				local set = not k.rare and mod.db.townsfolk[k.key] and S.GetPinSet("tf_" .. k.key)
+				if set then RefreshServices(set, true) end
+			end
+		end)
+	end
+	-- Reveals can arrive with a zone change and no MAP_EXPLORATION_UPDATED (#422).
+	for _, event in ipairs({ "MAP_EXPLORATION_UPDATED", "ZONE_CHANGED", "ZONE_CHANGED_NEW_AREA" }) do
+		ns.RegisterEvent(owner, event, function() dirty = true Refresh() end)
+	end
+	worldMap:HookScript("OnShow", Refresh)
+end
+
 -- every wanted NPC, sorted into kinds; then pins for the kinds that are on
 local function Build(kinds, done)
 	local QDB, ZoneDB = Questie()
@@ -145,6 +195,8 @@ local function Build(kinds, done)
 		-- (the lowest of OpenMap's icons, with the route lines: under quests' icons, OpenMap's and Questie's, a pin
 		-- of yours, a dungeon, a flight master, your group's dots and your arrow)
 		local set = S.PinSet("tf_" .. k.key, k.zoom, 1)
+		local service = ns.Client == "Forever" and not k.rare
+		local onlyFound = service and FoundOnly()
 		for areaID, coords in pairs(spawns) do
 			if walker and #coords > WANDER then coords = Middle(coords) end
 			local uiMapID = ZoneDB:GetUiMapIdByAreaId(areaID)
@@ -153,7 +205,12 @@ local function Build(kinds, done)
 			if l then
 				for _, c in ipairs(coords) do
 					if c[1] and c[1] >= 0 then
-						local pin = S.AddPin(set, l + c[1] / 100 * (r - l), t + c[2] / 100 * (b - t), k.look, info)
+						local x, y = c[1] / 100, c[2] / 100
+						local pin = S.AddPin(set, l + x * (r - l), t + y * (b - t), k.look, info)
+						if service then
+							pin.serviceMap, pin.serviceX, pin.serviceY, pin.serviceFound = uiMapID, x, y, nil
+							if onlyFound then ShowService(pin, true) end
+						end
 						pin:SetScript("OnEnter", PinEnter)
 						pin:SetScript("OnLeave", GameTooltip_Hide)
 					end
@@ -256,15 +313,23 @@ local function Build(kinds, done)
 end
 
 -- shows / hides each kind; builds the ones turned on for the first time
+local filtered = false
 function mod:RefreshTownsfolk()
 	if not S.IsBuilt() then return end
 	local todo = {}
+	local onlyFound = FoundOnly()
 	for _, k in ipairs(KINDS) do
 		local on = self.db.townsfolk[k.key]
 		if on and not built[k.key] then todo[#todo + 1] = k end
 		local set = S.GetPinSet("tf_" .. k.key)
-		if set then S.SetPinSetOn(set, on) end
+		if set then
+			if not k.rare and (onlyFound ~= filtered or onlyFound and on and not set.on) then
+				RefreshServices(set, onlyFound)
+			end
+			S.SetPinSetOn(set, on)
+		end
 	end
+	filtered = onlyFound
 	if #todo == 0 or building then return end
 	-- no Questie at all (not just its database still loading): nothing to wait for
 	if not mod.HasTownsfolk() then

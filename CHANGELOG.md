@@ -1,5 +1,13 @@
 # OpenMap changelog
 
+## Unreleased
+
+### New
+
+- **Discover services as you explore**: with "Only places you've found" on, vendors, innkeepers,
+  trainers and other services appear where your character has explored the map.
+  ([#155](https://github.com/openmap-world/openmap/issues/155))
+
 ## v0.8.15 (2026-11-29)
 
 ### Fixed

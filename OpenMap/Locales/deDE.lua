@@ -417,6 +417,7 @@ L["Scales the whole windowed map. Drag either of its bottom corners to change it
 L["Search, find me, map pins, the quest log, report a problem, options, and what the map shows."] = "Suche, „Wo bin ich?“, Kartenmarkierungen, Questlog, Problem melden, Optionen und was die Karte anzeigt."
 L["See the Loot tab for loot"] = "Beute siehe Reiter „Beute“"
 L["Send new pins to group"] = "Neue an Gruppe senden"
+L["Service icons show only in areas this character has explored."] = "Symbole für Dienste erscheinen nur in Gebieten, die dieser Charakter erkundet hat."
 L["Share all"] = "Alle teilen"
 L["Share where I am"] = "Standort teilen"
 L["Share where you are"] = "Standort teilen"

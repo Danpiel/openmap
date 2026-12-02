@@ -231,6 +231,118 @@ class FoundTests(unittest.TestCase):
         self.assertTrue(self.found(0.6, 0.6))
 
 
+class ServiceDiscoveryTests(unittest.TestCase):
+    def session(self, client="Forever"):
+        lua = LuaRuntime(unpack_returned_tuples=True)
+        stub = ADDON.parent / "tools" / "offline-test" / "stub.lua"
+        lua.execute(stub.read_text(encoding="utf-8"))
+        ns = lua.table(Client=client)
+        lua.execute((ADDON / "Core.lua").read_text(encoding="utf-8"), "OpenMap", ns)
+        lua.execute("""
+            local ns = ...
+            local mod = ns:NewModule("worldmap")
+            ns.MapStitch = {}
+            local S = ns.MapStitch
+            sets, discovered, queries = {}, {}, 0
+            function S.IsBuilt() return true end
+            function S.Rect(id) if id == 1429 then return .1, .2, .3, .4 end end
+            function S.PinSet(key)
+                sets[key] = sets[key] or { pins = {}, on = true }
+                return sets[key]
+            end
+            function S.GetPinSet(key) return sets[key] end
+            function S.SetPinSetOn(set, on) set.on = not not on end
+            function S.AddPin(set, u, v, look, data)
+                local pin = CreateFrame("Frame")
+                pin.data = data
+                set.pins[#set.pins + 1] = pin
+                return pin
+            end
+
+            function CreateVector2D(x, y) return { x = x, y = y } end
+            C_MapExplorationInfo = { GetExploredAreaIDsAtPosition = function(id, p)
+                assert(id == 1429, "must query the spawn's own map")
+                queries = queries + 1
+                if p.x == .8 then return nil end
+                -- A revealed point .015 away doesn't prove the spawn is explored.
+                if p.x == .415 or discovered[p.x] then return { 87 } end
+                return {}
+            end }
+            function UnitFactionGroup() return "Alliance" end
+            local npc = {
+                { name = "Vendor", npcFlags = 1, friendlyToFaction = "A", spawns = { [12] = { { 40, 50 } } } },
+                { name = "Unknown inn", npcFlags = 2, friendlyToFaction = "A", spawns = { [12] = { { 80, 50 } } } },
+                { name = "Rare", rank = 4, spawns = { [12] = { { 60, 50 } } } },
+            }
+            provider = {
+                db = { NPCPointers = npc, npcFlags = { VENDOR = 1, INNKEEPER = 2 },
+                    QueryNPCSingle = function(id, field) return npc[id][field] end,
+                    QueryObjectSingle = function() return { [12] = { { 30, 50 } } } end },
+                zones = { GetUiMapIdByAreaId = function(_, id) if id == 12 then return 1429 end end },
+                mailboxes = function() return { 1 } end,
+            }
+            map = CreateFrame("Frame")
+            map:Hide()
+            function Start()
+                ns:InitDB()
+                mod.db.foundOnly = true
+                mod.db.townsfolk.vendor, mod.db.townsfolk.innkeeper = true, true
+                mod.db.townsfolk.mailbox, mod.db.townsfolk.rare = true, true
+                mod:SetupTownsfolk(map)
+                mod.SetTownsfolkProvider(provider)
+                map:Show()
+                RunTimers(0)
+            end
+            function Filtering(on)
+                mod.db.foundOnly = on
+                mod:RefreshTownsfolk()
+            end
+            function Shown(kind) return sets["tf_" .. kind].pins[1]:IsShown() end
+        """, ns)
+        lua.execute((ADDON / "Map" / "Townsfolk.lua").read_text(encoding="utf-8"), "OpenMap", ns)
+        return lua
+
+    def test_exact_spawn_and_filter_toggle(self):
+        self.session().execute("""
+            discovered[.3] = true
+            Start()
+            assert(Shown("mailbox") and Shown("rare"))
+            assert(not Shown("vendor") and not Shown("innkeeper"))
+            Filtering(false)
+            assert(Shown("vendor") and Shown("innkeeper"))
+            Filtering(true)
+            assert(not Shown("vendor") and not Shown("innkeeper"))
+            assert(#ERRORS == 0, ERRORS[1])
+        """)
+
+    def test_exploration_updates_existing_pins_and_defers_while_closed(self):
+        self.session().execute("""
+            Start()
+            local pin = sets.tf_vendor.pins[1]
+            discovered[.4] = true
+            FireEvent("MAP_EXPLORATION_UPDATED")
+            FireEvent("ZONE_CHANGED")
+            RunTimers(0)
+            assert(Shown("vendor") and sets.tf_vendor.pins[1] == pin)
+
+            map:Hide()
+            local before = queries
+            discovered[.3] = true
+            FireEvent("ZONE_CHANGED_NEW_AREA")
+            RunTimers(0)
+            assert(queries == before and not Shown("mailbox"))
+            map:Show()
+            RunTimers(0)
+            assert(Shown("mailbox") and Shown("vendor"))
+            assert(#ERRORS == 0, ERRORS[1])
+        """)
+
+    def test_discovery_comes_from_the_current_character_and_is_forever_only(self):
+        self.session().execute('discovered[.4] = true Start() assert(Shown("vendor"))')
+        self.session().execute('Start() assert(not Shown("vendor"))')
+        self.session("Retail").execute('Start() assert(Shown("vendor") and queries == 0)')
+
+
 class DimTilesTests(unittest.TestCase):
     """Darkened up close (Stitch.lua's Shade.Hide.Tiles): the shade drawn through each unexplored piece's
     own art (its alpha the shade's shape, soft-edged as at normal zoom: in rectangles it was hard-edged,
