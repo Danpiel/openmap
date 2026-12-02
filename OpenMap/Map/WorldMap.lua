@@ -1732,6 +1732,13 @@ local function OnCanvasClick(from, button)
 	return true
 end
 
+function pinBtn.OnCanvasDrop(_, button)
+	if mod.instanceWorldHidden or not Dropping(button) then return false end
+	-- A drag back to its start can reach the click handlers. Consume it before either pin handler places one.
+	if not WasDrag() then DropAtCursor() end
+	return true
+end
+
 -- our icons: a press still drags the map, a click is the icon's
 -- the map was grabbed (on it or on one of our icons)
 local function OnGrab(_, button)
@@ -2057,11 +2064,12 @@ local function Setup()
 			return up(self, ...)
 		end
 	end
-	-- (after Blizzard's own, priority 0: its group dots' Report AFK handler runs before any of OpenMap's code. Blizzard's
-	-- map calls its handlers one after another in one call, so OpenMap's run first left the menu Blizzard's then makes
-	-- running as OpenMap's: Report AFK blocked, #472. Tried in test9 while OpenMap's Escape-list entries tainted the map
-	-- anyway (taken off since); a Ctrl-click is OpenMap's pin still unless a handler of Blizzard's takes it first)
-	if not mod.Skipped("Click") then map:AddCanvasClickHandler(OnCanvasClick, -1) end
+	if not mod.Skipped("Click") then
+		-- Forever's waypoint provider takes Ctrl-clicks and armed pin clicks at priority 90 (#524).
+		if ns.Client == "Forever" then map:AddCanvasClickHandler(pinBtn.OnCanvasDrop, 100) end
+		-- Navigation follows Blizzard's handlers, including the group dots' Report AFK menu (#472).
+		map:AddCanvasClickHandler(OnCanvasClick, -1)
+	end
 	if map.AddGlobalPinMouseActionHandler and MapCanvasMixin and MapCanvasMixin.MouseAction and not mod.Skipped("Handlers") then
 		map:AddGlobalPinMouseActionHandler(OnBlizzardPinAction, 1000)
 	end
