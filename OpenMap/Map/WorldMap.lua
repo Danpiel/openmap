@@ -2228,6 +2228,7 @@ local function Setup()
 
 	Timed("Extras", mod.SetupExtras, mod, map)
 	Timed("Flights", mod.SetupFlights, mod)
+	if mod.SetupTownsfolk then mod:SetupTownsfolk(map) end
 	-- map closed: the world-wide re-grade waits for the next opening
 	-- (dirty from the start: the map is built at login, maybe before the game has sent what you explored)
 	local exploredDirty, citiesDirty = true, false
@@ -2793,7 +2794,8 @@ function mod:Options()
 		flight = { type = "toggle", name = ns.L["Flight masters"], order = 32, get = get, set = set,
 			disabled = off },
 		foundOnly = { type = "toggle", name = ns.L["Only places you've found"], order = 32.5, get = get, set = set, disabled = off,
-			desc = ns.L["Dungeons, boats and zeppelins only once you've explored where they are, and flight masters only once you've learned them."] },
+			desc = ns.L["Dungeons, boats and zeppelins only once you've explored where they are, and flight masters only once you've learned them."]
+				.. (ns.Client == "Forever" and " " .. ns.L["Service icons show only in areas this character has explored."] or "") },
 		iconsFrom = { type = "range", name = ns.L["Icons from zoom"], order = 33.5, min = ICONS_FROM[1], max = ICONS_FROM[2], step = ICONS_FROM[3],
 			get = get, set = set, disabled = off,
 			desc = ns.L["The zoom (in times the whole-world view) the map's icons for places show from: dungeons, boats, zeppelins and flight masters (1: from the whole world; higher: only further in). 0 is Auto: each from its own zoom, as it comes. Townsfolk never show further out than their own; your pins, drawings and party always show."] },

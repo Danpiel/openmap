@@ -1312,6 +1312,7 @@ local function Setup()
 	end)
 	map:HookScript("OnShow", Show)
 	map:HookScript("OnHide", Hide)
+	if mod.SetupTownsfolk then mod:SetupTownsfolk(map) end
 	-- A and X: after Blizzard's own (GamepadMapClick, GamepadMapUp) on its map underneath
 	if map.NavigateToGamepadCursor then
 		hooksecurefunc(map, "NavigateToGamepadCursor", function() if view:IsShown() then Step(true) end end)
