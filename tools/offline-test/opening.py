@@ -10,6 +10,8 @@ Run here: WorldMap.lua's handler and SetView's lines round it, in Lua 5.1.
 The first opening of a session has no view culled yet: S.SetZoom brought the baked tiles in before the view
 update culled the view, and Stitch.lua's Baked.Cull took every tile as near, all of the world's made and their
 files set at once (#433: a first opening of 800 ms). Run here: Baked.Cull, and ApplyZoom's cull of the view.
+
+Also checks the zone highlight layer as the host and the game's highlight pins change (#560, #475).
 """
 from pathlib import Path
 import re
@@ -304,6 +306,119 @@ class ResetViewTests(unittest.TestCase):
             reset(sc)
             assert(restored == nil)
             assert(fitted[1] == .75 and fitted[2] == .5 and fitted[3] == .5)
+        """)
+
+
+class HighlightTests(unittest.TestCase):
+    def setUp(self):
+        self.lua = LuaRuntime(unpack_returned_tuples=True)
+        self.lua.execute("""
+            active = true
+            mod = { enabled = true, db = { hoverHighlight = false, autoSwitch = true } }
+            ns = { Safe = { Call = function(fn, ...) return fn(...) end } }
+            WORLD = 947
+            local template = "MapHighlightPinTemplate"
+            local pins = {}
+            local function Region()
+                return {
+                    shown = false,
+                    Show = function(self) self.shown = true end,
+                    Hide = function(self) self.shown = false end,
+                }
+            end
+            map = { GetMapID = function() return 1415 end }
+            function map:AcquirePin(kind)
+                local pin = { artwork = true, HighlightTexture = Region(), PulseTexture = Region() }
+                function pin:IsDrawLayerEnabled(layer) assert(layer == "ARTWORK") return self.artwork end
+                function pin:DisableDrawLayer(layer) assert(layer == "ARTWORK") self.artwork = false end
+                function pin:EnableDrawLayer(layer) assert(layer == "ARTWORK") self.artwork = true end
+                function pin:Refresh() self.HighlightTexture:Show() end
+                function pin:MouseLeave()
+                    self.HighlightTexture:Hide()
+                    self.PulseTexture:Show()
+                end
+                function pin:GlowVisible()
+                    return self.artwork and (self.HighlightTexture.shown or self.PulseTexture.shown)
+                end
+                if kind == template then pins[#pins + 1] = pin end
+                return pin
+            end
+            function map:EnumeratePinsByTemplate(kind)
+                local i = 0
+                return function()
+                    i = i + 1
+                    if kind == template then return pins[i] end
+                end
+            end
+            function hooksecurefunc(owner, key, hook)
+                local original = owner[key]
+                owner[key] = function(...)
+                    local result = original(...)
+                    hook(...)
+                    return result
+                end
+            end
+            function Acquire() return map:AcquirePin(template) end
+        """)
+        code = WORLDMAP[WORLDMAP.index("local ZONE_HIGHLIGHT"):WORLDMAP.index("-- wheel: a step")]
+        self.lua.execute(code + '\n_G.SetupHighlight = SetupHighlight')
+
+    def test_option_applies_to_hover_glow_and_pulse(self):
+        self.lua.execute("""
+            local pin = Acquire()
+            mod.db.hoverHighlight = true
+            SetupHighlight()
+            pin:Refresh()
+            assert(pin:GlowVisible())
+
+            mod.db.hoverHighlight = false
+            mod.RefreshZoneHighlight()
+            assert(not pin:GlowVisible(), "glow remained visible after turning off the option")
+            pin:Refresh()
+            assert(not pin:GlowVisible(), "native refresh brought back the glow")
+            pin:MouseLeave()
+            assert(not pin:GlowVisible(), "native mouse leave brought back the pulse")
+
+            mod.db.hoverHighlight = true
+            mod.RefreshZoneHighlight()
+            pin:Refresh()
+            assert(pin:GlowVisible(), "turning the option back on did not restore the layer")
+        """)
+
+    def test_late_acquisition_and_leaving_the_stitched_map(self):
+        self.lua.execute("""
+            SetupHighlight()
+            local pin = Acquire()
+            pin:Refresh()
+            assert(not pin:GlowVisible(), "a highlight pin acquired after setup was visible")
+            local other = map:AcquirePin("OtherPinTemplate")
+            other:Refresh()
+            assert(other:GlowVisible())
+
+            -- (a zone's own map under OpenMap's keeps it off too, #475 #501: only OpenMap's map off gives it back)
+            active = false
+            mod.RefreshZoneHighlight()
+            assert(not pin:GlowVisible(), "a zone's own map showed the highlight with the option off")
+            mod.enabled = false
+            mod.RefreshZoneHighlight()
+            pin:Refresh()
+            assert(pin:GlowVisible(), "the native map did not get its highlight back")
+            mod.instanceWorldHidden = true
+            mod.RefreshZoneHighlight()
+            assert(not pin:GlowVisible(), "the highlight showed over an instance overlay")
+            mod.instanceWorldHidden = false
+            mod.RefreshZoneHighlight()
+            assert(pin:GlowVisible())
+        """)
+
+    def test_an_existing_disabled_layer_is_preserved(self):
+        self.lua.execute("""
+            local pin = Acquire()
+            pin:DisableDrawLayer("ARTWORK")
+            SetupHighlight()
+            mod.db.hoverHighlight = true
+            mod.RefreshZoneHighlight()
+            assert(not pin:IsDrawLayerEnabled("ARTWORK"))
         """)
 
 

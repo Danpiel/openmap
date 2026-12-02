@@ -1,4 +1,4 @@
-"""The hover highlight on the stitched map (WorldMap.lua's HighlightZone and HookHighlight): the zone's glow kept
+"""The hover highlight on the stitched map (WorldMap.lua's HighlightZone and RefreshZoneHighlight): the zone's glow kept
 with the cursor still, not Blizzard's continent glow put up again each frame (#507); none with the option off,
 whatever map is underneath (#475, #501); the zone's glow on the map underneath when it's kept (#412):
 python -P tools/offline-test/highlight.py.
@@ -16,7 +16,7 @@ WORLDMAP = (Path(__file__).resolve().parents[2] / "OpenMap" / "Map" / "WorldMap.
 
 class HighlightTests(unittest.TestCase):
     def setUp(self):
-        m = re.search(r"\nlocal ZONE_HIGHLIGHT = .*?\nlocal function HookHighlight\(\)\n.*?\nend\n", WORLDMAP, re.S)
+        m = re.search(r"\nlocal ZONE_HIGHLIGHT = .*?\nfunction mod\.RefreshZoneHighlight\(\)\n.*?\nend\n", WORLDMAP, re.S)
         self.assertIsNotNone(m, "the highlight's code")
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute(r"""
@@ -62,8 +62,9 @@ class HighlightTests(unittest.TestCase):
             map = { GetMapID = function() return hostID end,
                 EnumeratePinsByTemplate = function() local done return function() if not done then done = true return pin end end end }
             function hooksecurefunc(t, k, f) local o = t[k] t[k] = function(...) o(...) f(...) end end
-        """ + m.group(0).replace("local function HookHighlight", "function HookHighlight", 1)
-            .replace("local function HighlightZone", "function HighlightZone", 1) + "\nHookHighlight()")
+            ns = { Safe = { Call = function(f, ...) if f then return f(...) end end } }
+        """ + m.group(0)
+            .replace("local function HighlightZone", "function HighlightZone", 1) + "\nHookHighlight = mod.RefreshZoneHighlight\nHookHighlight()")
 
     def frame(self):
         self.lua.execute("pin:Refresh()")
