@@ -1,5 +1,18 @@
 # OpenMap changelog
 
+## Unreleased
+
+### Fixed
+
+- **A quest's details stay open**: since v0.8.16, clicking a quest in the objective tracker or the quest log
+  could open its details for a moment, then the map went back to where it was and the quest list (#600). The
+  window widening for the quest log a frame later put the view from before back, and the map underneath
+  followed it off the quest's map, which closes the details. The quest's map now stays up whole.
+- **Report from a player's dot in battlegrounds works again**: since v0.8.16, right-clicking a player on a
+  battleground's map (Alterac Valley) and choosing Report gave "action blocked because of OpenMap" (#595).
+  The Ctrl-click pin drop added in v0.8.16 ran ahead of the game's own handlers there; it's off in
+  battlegrounds and arenas now.
+
 ## v0.8.16 (2026-12-03)
 
 ### New

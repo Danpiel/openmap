@@ -4,6 +4,9 @@
 local _, ns = ...
 
 ns.MapChangelog = {
+	{ version = "Unreleased", date = "", heads = { [1] = "Fixed", }, items = {
+		"|cff6e2c0aA quest's details stay open|r: since v0.8.16, clicking a quest in the objective tracker or the quest log could open its details for a moment, then the map went back to where it was and the quest list (#600). The window widening for the quest log a frame later put the view from before back, and the map underneath followed it off the quest's map, which closes the details. The quest's map now stays up whole.",
+	} },
 	{ version = "v0.8.16", date = "2026-12-03", heads = { [1] = "New", [5] = "Improved", [9] = "Fixed", }, items = {
 		"|cff6e2c0aFollow mode|r: right-click Find me (or type /openmap follow) and the map keeps you in the middle as you move, and opens on you at the zoom you last followed at. A drag, a click that zooms or a glide somewhere else stops it; Find me starts it again. It's off until you turn it on, stays out of the way inside instances, and in a fight only moves OpenMap's own view. By Lvcidx0.",
 		"|cff6e2c0aThe map opens on the cave you're in|r: open the map inside a cave and it opens with that cave's map up, centred on you, instead of the whole zone with the cave a speck. By JanitorHead.",
@@ -72,13 +75,5 @@ ns.MapChangelog = {
 		"|cff6e2c0aThe windowed quest log sits beside the map|r: it covered part of the map until the window was laid out again; and a window resized by its corner stays on the screen (#327). By gOOvER.",
 		"|cff6e2c0aCtrl-click left to the game is followed|r: with \"Ctrl-click drops a pin\" off, the game's own waypoint was set on the map underneath (often the continent's), where the game has no route to it, so it was never followed; it's put on the zone under the cursor now, at the cursor, and followed (#19).",
 		"|cff6e2c0aCoordinates clear of the border full screen|r: the labels sat under Blizzard's border at the map's bottom edge when the map was maximized (#399).",
-	} },
-	{ version = "v0.8.11", date = "2026-11-20", heads = { [1] = "Improved", [3] = "Fixed", }, items = {
-		"|cff6e2c0aTold when a newer OpenMap is out|r: when a friend, guild member or group member has a newer release, a line in chat says so, once a session (\"OpenMap X is out (you have Y). Update through CurseForge.\"). Your version rides only on messages OpenMap already sends them (the hello to friends who use it, your first shared place to your guild, a pin share to your group); older copies pass over it. Options' \"Say when OpenMap has an update\" turns it off, and then your version isn't sent either.",
-		"|cff6e2c0a\"The game's map\" on a dungeon's map|r: inside a dungeon, a button at the top of OpenMap's dungeon map switches to the game's own map there, and says how to turn OpenMap's back on (menu > Dungeons) (#371).",
-		"|cff6e2c0aThe quest tracker keeps working in combat with OpenMap|r: clicking a tracked quest, or opening the map, in a fight gave \"Interface action failed because of an AddOn\", and the objective tracker then stopped updating until you collapsed and opened it again. OpenMap no longer puts its own code in place of the game's map functions (it runs after them), and changes nothing of the game's map in a fight: the map opened in combat is the game's view of it, and OpenMap's comes back as the fight ends (#345, #347, #368).",
-		"|cff6e2c0aThe controller map opens where you set it|r: with the Gamepad UI, \"When reopening the map\" (center on you, keep the zoom, your zone, remember) was only used the first time the map opened; after that it opened wherever it was last left. It's used every time now.",
-		"|cff6e2c0aPlace names under the controller's cursor|r: the zone (with its levels) or the area under the cursor is named at the top of the map, as it is under the mouse. Blizzard's own label, which named places on its map hidden under OpenMap's, is hidden while OpenMap's map is up.",
-		"|cff6e2c0aQuest areas on the controller map|r: pointing at a quest's icon shades its area, as Blizzard's map does for its own icons, and the area stays in place while zooming. The focused quest's icon is Blizzard's gold one, and its area stays shown when the cursor isn't on another quest. By kr0ozin.",
 	} },
 }
