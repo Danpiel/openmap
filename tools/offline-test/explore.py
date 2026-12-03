@@ -286,6 +286,42 @@ class ModuleTests(unittest.TestCase):
         self.view(8)
         self.assertEqual(len(items(self.made["explore%d" % ELWYNN].pins)), self.pieces - 1)
 
+    def earned(self, mine):
+        # (Elwynn's Explore achievement, 776, done: by this character, or by another of the account's)
+        self.lua.execute("""
+            local mine = ...
+            function GetAchievementInfo(id)
+                if id == 776 then return id, "Explore", 10, true, 1, 12, 26, "", 0, 0, "", false, mine end
+                return id, "Explore"
+            end
+        """, mine)
+
+    def test_the_achievement_earned_explores_the_whole_zone(self):
+        # (a piece neither the game's list nor its ground names, Alterac's Lordamere Internment Camp, stayed out
+        # with the achievement done: #572 #575 #577)
+        self.earned(True)
+        self.mod.db.explore = True
+        self.view(8)
+        self.assertEqual(len(items(self.made["explore%d" % ELWYNN].pins)), 0)
+        counts = self.made["exploreCount"]
+        self.assertNotIn(ELWYNN, [pin.mapID for _, pin in items(counts.pins)])
+
+    def test_another_characters_achievement_explores_nothing(self):
+        self.earned(False)
+        self.mod.db.explore = True
+        self.view(8)
+        self.assertEqual(len(items(self.made["explore%d" % ELWYNN].pins)), self.pieces)
+
+    def test_made_again_when_the_achievement_is_earned(self):
+        self.mod.db.explore = True
+        self.lua.execute("mapShown = true")
+        self.view(8)
+        self.assertEqual(len(items(self.made["explore%d" % ELWYNN].pins)), self.pieces)
+        self.earned(True)
+        self.lua.eval("events.ACHIEVEMENT_EARNED")()
+        self.view(8)
+        self.assertEqual(len(items(self.made["explore%d" % ELWYNN].pins)), 0)
+
     def load(self, keep):
         """Explore.lua again, with KEEP_LINES set to `keep`"""
         src = (ADDON / "Map" / "Explore.lua").read_text(encoding="utf-8")

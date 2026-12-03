@@ -63,17 +63,26 @@ local function GroundExplored(mapID, p)
 	end
 	return false
 end
+-- the zone's Explore achievement earned by this character: all of it explored, whatever the pieces say (a piece
+-- neither the game's list nor its ground ever names, Alterac's Lordamere Internment Camp, stayed out with the
+-- achievement done: #572 #575 #577). By this character: achievements are the account's, and another character's
+-- says nothing of this one's map (no wasEarnedByMe on a client: completed is taken)
+local function Earned(ach)
+	local ok, _, _, _, completed, _, _, _, _, _, _, _, _, mine = pcall(GetAchievementInfo, ach)
+	return ok and completed == true and mine ~= false
+end
 local function Unexplored(mapID, key)
 	local now = exploredNow[mapID]
 	if not now then
-		now = { at = {}, loose = {} }
+		local z = zones[mapID]
+		now = { at = {}, loose = {}, earned = z and Earned(z.ach) or false }
 		for _, info in ipairs(C_MapExplorationInfo.GetExploredMapTextures(mapID) or {}) do
 			now[info.textureWidth .. ":" .. info.textureHeight .. ":" .. info.offsetX .. ":" .. info.offsetY] = true
 			now.at[#now.at + 1] = { info.offsetX, info.offsetY }
 		end
 		exploredNow[mapID] = now
 	end
-	if now[key] then return false end
+	if now.earned or now[key] then return false end
 	local found = now.loose[key]
 	if found == nil then
 		found = false
@@ -285,6 +294,7 @@ end
 ns.RegisterEvent(owner, "MAP_EXPLORATION_UPDATED", Explored)
 ns.RegisterEvent(owner, "ZONE_CHANGED", Explored)
 ns.RegisterEvent(owner, "ZONE_CHANGED_NEW_AREA", Explored)
+ns.RegisterEvent(owner, "ACHIEVEMENT_EARNED", Explored)
 function mod:SetupExplore(worldMap)
 	if theMap or not worldMap then return end
 	theMap = worldMap

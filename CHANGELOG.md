@@ -1,5 +1,13 @@
 # OpenMap changelog
 
+## Unreleased
+
+### Fixed
+
+- **Places to explore once you have the achievement**: a zone whose "Explore" achievement this character has
+  earned shows no places left to explore. Alterac's Lordamere Internment Camp stayed marked with the
+  achievement done (#572, #575, #577). By DocCr0c.
+
 ## v0.8.16 (2026-12-03)
 
 ### New
