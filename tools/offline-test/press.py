@@ -84,6 +84,19 @@ class CtrlClickTests(unittest.TestCase):
             function map:AddCanvasClickHandler(handler, priority)
                 handlers[#handlers + 1] = { run = handler, priority = priority or 0 }
             end
+            function map:RemoveCanvasClickHandler(handler)
+                for i = #handlers, 1, -1 do if handlers[i].run == handler then table.remove(handlers, i) end end
+            end
+            -- (the order the handlers are called in: whose code runs first)
+            function Ran(button)
+                table.sort(handlers, function(a, b) return a.priority > b.priority end)
+                local list = {}
+                for _, h in ipairs(handlers) do list[#list + 1] = h.priority end
+                return list
+            end
+            instance, events = nil, {}
+            function IsInInstance() if instance then return true, instance end return false, "none" end
+            ns.RegisterEvent = function(owner, event, fn) events[event] = fn return true end
             nativeArmed, nativeWaypoints, reports = false, 0, 0
             map.overlayFrames = { {
                 ActiveTexture = { IsShown = function() return nativeArmed end },
@@ -162,6 +175,37 @@ class CtrlClickTests(unittest.TestCase):
             dotUnits = { 'raid7' }
             assert(CanvasClick('RightButton'))
             assert(reports == 1 and dropped == 0 and glided == 0)
+        """)
+
+    def test_battleground_right_click_runs_no_openmap_code_first(self):
+        # (#595: in Alterac Valley a right-click on a player's dot, then Report, was blocked: OpenMap's pin drop,
+        # priority 100, ran ahead of Blizzard's handlers, and the menu they opened ran as OpenMap's)
+        self.check("""
+            instance = "pvp"
+            RegisterClicks()
+            for _, p in ipairs(Ran()) do assert(p <= 90, "an OpenMap handler before Blizzard's in a battleground") end
+            dotUnits = { 'raid7' }
+            assert(CanvasClick('RightButton'))
+            assert(reports == 1 and dropped == 0 and glided == 0)
+            -- (out again: Ctrl-click drops OpenMap's pin, ahead of Forever's waypoint)
+            instance = nil
+            events.PLAYER_ENTERING_WORLD()
+            ctrl, dotUnits = true, {}
+            assert(CanvasClick('LeftButton'))
+            assert(dropped == 1 and nativeWaypoints == 0)
+            -- (and into an arena: off again, once)
+            instance = "arena"
+            events.ZONE_CHANGED_NEW_AREA()
+            events.ZONE_CHANGED_NEW_AREA()
+            local n = 0
+            for _, p in ipairs(Ran()) do if p == 100 then n = n + 1 end end
+            assert(n == 0)
+            instance = nil
+            events.PLAYER_ENTERING_WORLD()
+            events.PLAYER_ENTERING_WORLD()
+            n = 0
+            for _, p in ipairs(Ran()) do if p == 100 then n = n + 1 end end
+            assert(n == 1, "the pin drop registered " .. n .. " times")
         """)
 
     def test_forever_override_leaves_native_maps_to_blizzard(self):

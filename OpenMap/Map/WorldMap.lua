@@ -1767,6 +1767,23 @@ function pinBtn.OnCanvasDrop(_, button)
 	if not WasDrag() then DropAtCursor() end
 	return true
 end
+-- (it runs before Blizzard's handlers, so not in a battleground or arena: called ahead of the group dots' own,
+-- OpenMap's code left the Report menu they open running as OpenMap's, and Report was blocked, #595, as #472.
+-- Blizzard's map keeps its handlers by function, so taking it off and putting it back is one table entry)
+function pinBtn.HoldDrop()
+	local inside, kind = false, nil
+	if IsInInstance then inside, kind = IsInInstance() end
+	local want = not (inside and (kind == "pvp" or kind == "arena"))
+	if want == (pinBtn.dropOn or false) then return end
+	if want then
+		map:AddCanvasClickHandler(pinBtn.OnCanvasDrop, 100)
+	elseif map.RemoveCanvasClickHandler then
+		map:RemoveCanvasClickHandler(pinBtn.OnCanvasDrop)
+	else
+		return
+	end
+	pinBtn.dropOn = want
+end
 
 -- our icons: a press still drags the map, a click is the icon's
 -- the map was grabbed (on it or on one of our icons)
@@ -2095,7 +2112,11 @@ local function Setup()
 	end
 	if not mod.Skipped("Click") then
 		-- Forever's waypoint provider takes Ctrl-clicks and armed pin clicks at priority 90 (#524).
-		if ns.Client == "Forever" then map:AddCanvasClickHandler(pinBtn.OnCanvasDrop, 100) end
+		if ns.Client == "Forever" then
+			pinBtn.HoldDrop()
+			ns.RegisterEvent(pinBtn, "PLAYER_ENTERING_WORLD", pinBtn.HoldDrop)
+			ns.RegisterEvent(pinBtn, "ZONE_CHANGED_NEW_AREA", pinBtn.HoldDrop)
+		end
 		-- Navigation follows Blizzard's handlers, including the group dots' Report AFK menu (#472).
 		map:AddCanvasClickHandler(OnCanvasClick, -1)
 	end
