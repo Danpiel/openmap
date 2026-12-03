@@ -1,5 +1,14 @@
 # OpenMap changelog
 
+## Unreleased
+
+### Fixed
+
+- **A dungeon's map in a fight**: inside a dungeon, the map opened in combat showed the world, and a dungeon's map
+  already open turned into the world as a fight began; it came back once the fight was over. OpenMap's map in a
+  fight was drawn over its own dungeon map. It's put away while a dungeon's map is up now, and comes back when you
+  go from the dungeon to the world in the fight.
+
 ## v0.8.16 (2026-12-03)
 
 ### New
