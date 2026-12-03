@@ -14,7 +14,8 @@
 --   underground caves and pre-instance areas: Blizzard's own micro maps (ns.MapCaves,
 --              frameless: MapCave masks), and every other one as the game's minimap draws
 --              it inside (ns.MapCaveMinimap). Zoom right in on one and the surface dims as
---              its map surfaces in at its real place; zoom back out and it sinks.
+--              its map surfaces in at its real place; zoom back out and it sinks. Open the map
+--              standing in one and it opens where its map is up (S.CaveZoomAt, Nav.lua).
 -- Everything here follows the view: S.SetView from WorldMap.lua on every pan / zoom.
 --------------------------------------------------------------------------------
 
@@ -24,6 +25,8 @@ local mod = ns:GetModule("worldmap")
 
 local d = mod.defaults
 d.minimap = true                -- the minimap's detail up close at all (off: the painted map alone, everywhere)
+d.terrainView = false           -- the game's terrain imagery up close, instead of the painted map (menu, Options)
+d.terrainAll = false            -- ... from the whole-world view too, not only up close (with terrainView on)
 d.minimapMix = 0.45             -- how strong the minimap's detail is up close (0 = none)
 d.minimapDeep = 0.85            -- the most it shows at any zoom (reached at the deepest, where the painted map has nothing left)
 d.minimapFrom = 20              -- the zoom where it starts to mix in (MINI_FROM: what it can be set to)
@@ -39,8 +42,8 @@ local MINI_FROM = { 1, 60, 1 }  -- minimapFrom's least (the whole world), most, 
 mod.MINI_FROM = MINI_FROM
 local miniFade, deepFade = { 20, 34 }, { 30, 48 }   -- (the fades as set: kept, not made each view)
 local CITY_MINI = 0.5           -- the most the minimap shows over a city's own map
--- ... none over the six major cities' own maps with cityMinimap off
-local function CityMost() return mod.db.cityMinimap == false and 0 or CITY_MINI end
+-- ... none over the six major cities' own maps with cityMinimap off, all of it where the terrain imagery is on
+local function CityMost(terrainOn) return mod.db.cityMinimap == false and 0 or (terrainOn and 1 or CITY_MINI) end
 local GAP_FADE, GAP_MIX = { 4, 8 }, 0.6   -- ... and in the gaps between zones: where, and how strongly
 local GAP_MAX = 220             -- tiles at most (it starts further out, so more are in view)
 local SOFT_FADE = { 8, 18 }    -- ... the softening and grain
@@ -151,6 +154,7 @@ local function Tile(layer, fid, cont)
 		t.mask = mask
 	end
 	t[1]:SetTexture(fid, nil, nil, "LINEAR")
+	S.FadeIn(t[1], 0)                   -- (in toward its mix, not popping in: UpdateMinimap says where, S.SetAlphaSoft)
 	t.omA = nil                 -- (its alpha set again: UpdateMinimap skips an unchanged one)
 	return t
 end
@@ -213,6 +217,8 @@ local function ShowLOD(layer, cont, level, per, keys, tx0, tx1, ty0, ty1, alpha)
 					if u0 and u1 then           -- (none for a piece off the stitched world: Outland's, on 530)
 						t = LODPiece(layer, cont, -level)
 						t:SetTexture(LOD .. cont .. "_" .. per .. "_" .. col .. "_" .. row, nil, nil, "LINEAR")
+						S.FadeIn(t, 0)
+						t.omA = nil             -- (a pooled one's: set again below)
 						lodPieces[key] = t
 						fresh[#fresh + 1] = { t, GetTime() }
 						S.PlaceWorld(t, math.min(u0, u1), math.min(v0, v1), math.max(u0, u1), math.max(v0, v1))
@@ -220,7 +226,7 @@ local function ShowLOD(layer, cont, level, per, keys, tx0, tx1, ty0, ty1, alpha)
 					end
 				end
 				if t then t.omGone = nil end
-				if t and t.omA ~= alpha then t.omA = alpha t:SetAlpha(alpha) end
+				if t and t.omA ~= alpha then t.omA = alpha S.SetAlphaSoft(t, alpha) end
 			end
 		end
 	end
@@ -250,7 +256,18 @@ local function LookAgain()
 	end)
 end
 
-local function UpdateMinimap(layer, conts, u, v, hu, hv, mix)
+local function MinimapWaiting(now, shownOnly)
+	for i = #fresh, 1, -1 do
+		local f = fresh[i]
+		-- A file that never arrives stops holding other tiles after HOLD_MOST.
+		if (shownOnly and not f[1]:IsShown()) or Loaded(f[1]) or now - f[2] >= HOLD_MOST then
+			table.remove(fresh, i)
+		end
+	end
+	return #fresh > 0
+end
+
+local function UpdateMinimap(layer, conts, u, v, hu, hv, mix, discardOutgoing)
 	local wanted = wantedTiles
 	wipe(wanted)
 	wipe(wantedLOD)
@@ -303,7 +320,7 @@ local function UpdateMinimap(layer, conts, u, v, hu, hv, mix)
 								end
 							end
 							t.omGone = nil
-							if t.omA ~= a3 then t.omA = a3 t[1]:SetAlpha(a3) end
+							if t.omA ~= a3 then t.omA = a3 S.SetAlphaSoft(t[1], a3) end
 						end
 					end
 				end
@@ -312,21 +329,16 @@ local function UpdateMinimap(layer, conts, u, v, hu, hv, mix)
 	end
 	-- (what's gone from the view: held while what came in loads, then let go)
 	local now = GetTime()
-	local waiting = false
-	for i = #fresh, 1, -1 do
-		local f = fresh[i]
-		-- (loaded, or not after HOLD_MOST: a file that never comes isn't waited for, nor looked again for)
-		if Loaded(f[1]) or now - f[2] >= HOLD_MOST then table.remove(fresh, i) else waiting = true end
-	end
+	local waiting = not discardOutgoing and MinimapWaiting(now)
 	local held = false
 	for key, t in pairs(tiles) do
 		if not wanted[key] then
-			if Held(t, now, waiting) then held = true else DropTile(key) end
+			if not discardOutgoing and Held(t, now, waiting) then held = true else DropTile(key) end
 		end
 	end
 	for key, t in pairs(lodPieces) do
 		if not wantedLOD[key] then
-			if Held(t, now, waiting) then
+			if not discardOutgoing and Held(t, now, waiting) then
 				held = true
 			else
 				t.omGone = nil
@@ -336,6 +348,8 @@ local function UpdateMinimap(layer, conts, u, v, hu, hv, mix)
 			end
 		end
 	end
+	-- A wider reopen can drop textures while their files are still loading.
+	if discardOutgoing then waiting = MinimapWaiting(now, true) end
 	if held or waiting then LookAgain() end
 	if #fresh > 64 then wipe(fresh) end     -- (never a long list: the hold has its cap anyway)
 end
@@ -415,12 +429,13 @@ local function UpdateGapMinimap(conts, u, v, hu, hv, alpha)
 									tex.cont = cont
 								end
 								tex:SetTexture(fid, nil, nil, "LINEAR")
+								S.FadeIn(tex, 0)
 								tex:SetVertexColor(Tint(GapTone(cu, cv)))
 								S.PlaceWorld(tex, math.min(u0, u1), math.min(v0, v1), math.max(u0, u1), math.max(v0, v1))
 								tex:Show()
 								gapTiles[key] = tex
 							end
-							tex:SetAlpha(alpha)
+							S.SetAlphaSoft(tex, alpha)
 						end
 					end
 				end
@@ -546,6 +561,7 @@ local function Cave(layer, id, c)
 		local pw, ph = math.min(256, 1002 - col * 256), math.min(256, 668 - row * 256)
 		local tex = frame:CreateTexture(nil, "ARTWORK")
 		tex:SetTexture(fid, nil, nil, "TRILINEAR")
+		S.FadeIn(tex)
 		tex:SetTexCoord(0, pw / 256, 0, ph / 256)
 		local x0, y0 = u0 + col * tw, v0 + row * th
 		S.PlaceWorld(tex, x0, y0, x0 + tw * pw / 256, y0 + th * ph / 256)
@@ -620,15 +636,16 @@ end
 -- one floor per place: a cave or dungeon entrance with several floors in one spot (Tiragarde
 -- Keep ...) shows its first
 local primary
-local function Primary(id, c)
+local function PrimaryOf(c)
 	if not primary then
 		primary = {}
 		for k, cc in pairs(ns.MapCaves or EMPTY) do
 			if not UNDER_SKIP[k] and (not primary[cc[1]] or k < primary[cc[1]]) then primary[cc[1]] = k end
 		end
 	end
-	return primary[c[1]] == id
+	return primary[c[1]]
 end
+local function Primary(id, c) return PrimaryOf(c) == id end
 
 -- Every cave in view surfaces by how much of the view it fills (UNDER_START .. UNDER_FULL of its
 -- longer side) once the zoom is deep enough (UNDER_ZOOM), and stays while it's on screen. The surface
@@ -733,6 +750,34 @@ function S.CaveRectAt(u, v)
 		if r then best, area = Nearest(r, u, v, best, area) end
 	end
 	if best then return best[1], best[2], best[3], best[4] end
+end
+
+-- the zoom the map opens at on you in a cave (Nav.lua's SavedView): where the cave holding a world point
+-- (normalized) has come all the way up (UNDER_FULL of the view, past the zoom it waits for), for a view of
+-- half extents hu, hv (normalized) at zoom 1. Of the boxes holding the point the smallest; a floor that doesn't
+-- surface by itself stands for its place's first (Primary). nil: no cave there, or none that would come up
+local function Holding(r, u, v)
+	if r and u >= r[1] and u <= r[3] and v >= r[2] and v <= r[4] then return (r[3] - r[1]) * (r[4] - r[2]) end
+end
+function S.CaveZoomAt(u, v, hu, hv)
+	if not mod.db.underground then return end
+	local key, area
+	for id, c in pairs(ns.MapCaves or EMPTY) do
+		local a, k = Holding(RectOf(id), u, v), PrimaryOf(c)
+		if a and k and (not area or a < area) then key, area = k, a end
+	end
+	for i in ipairs(ns.MapCaveMinimap or EMPTY) do
+		local a = Holding(RectOf(-i), u, v)
+		if a and (not area or a < area) then key, area = -i, a end
+	end
+	local r = key and RectOf(key)
+	-- (not one under land still unexplored, while that's hidden: it stays down, Surface)
+	if not r or (S.HiddenAt and S.HiddenAt((r[1] + r[3]) / 2, (r[2] + r[4]) / 2)) then return end
+	local wait = UNDER_ZOOM_OF[key]
+	if wait == nil then wait = UNDER_ZOOM end
+	local fits = math.min(2 * hu / (r[3] - r[1]), 2 * hv / (r[4] - r[2]))   -- (the zoom it just fills the view at)
+	-- (the wait is in the layers' steps: the zoom over ns.ClientMaps.zoom, as WorldMap.lua feeds S.SetView)
+	return math.max(fits / UNDER_FULL, wait and wait[2] * (ns.ClientMaps and ns.ClientMaps.zoom or 1) or 0)
 end
 
 --------------------------------------------------------------------------------
@@ -852,12 +897,14 @@ BlurRest.frame:SetScript("OnUpdate", function(self)
 end)
 
 S.closeView = {}
-function S.SetView(u, v, hu, hv, zoom, steps)
+function S.SetView(u, v, hu, hv, zoom, steps, reopening)
 	steps = steps or zoom
 	local L = S.closeLayers
 	if not L then return end
 	if not ns.Safe.Finite(u, v, hu, hv, zoom) then return end   -- (not a view: #261's NaN)
 	local cv = S.closeView
+	-- A wider opening shouldn't briefly show the close-up tiles from the last view.
+	local discardOutgoing = reopening and cv.args and steps < cv.args[6] - 1e-3
 	local start = debugprofilestop and debugprofilestop()
 	cv.zoom, cv.time, cv.updates = zoom, GetTime(), (cv.updates or 0) + 1
 	cv.args = cv.args or {}
@@ -880,29 +927,36 @@ function S.SetView(u, v, hu, hv, zoom, steps)
 	else
 		BlurRest.frame:Hide()       -- (applied now: an older one waiting would undo it)
 	end
+	local terrain = ns.MapMinimapLOD and mod.db.terrainView   -- (no smaller copies: only offered where they exist)
+	local all = terrain and mod.db.terrainAll                  -- (the whole-world view too, not only up close)
 	Try("blur", S.SetBlur, blur, u - hu, v - hv, u + hu, v + hv)
-	local base = mod.db.minimap and mod.db.minimapMix or 0
-	local k = (mod.db.minimapFrom or MINI_FADE[1]) / MINI_FADE[1]          -- (sooner or later: the fades scale with it)
+	local base = (terrain or mod.db.minimap) and (terrain and 1 or mod.db.minimapMix) or 0
+	local from = all and MINI_FROM[1] or (terrain and MINI_FADE[1] or (mod.db.minimapFrom or MINI_FADE[1]))
+	local k = from / MINI_FADE[1]          -- (sooner or later: the fades scale with it)
 	-- (the take-over toward minimapDeep moves later with it, never sooner: it's where the painted
 	-- map runs out of detail)
 	miniFade[1], miniFade[2] = MINI_FADE[1] * k, MINI_FADE[2] * k
 	deepFade[1], deepFade[2] = DEEP_FADE[1] * math.max(1, k), DEEP_FADE[2] * math.max(1, k)
-	local most = mod.db.minimapDeep or 1                     -- (the most it ever shows)
-	local from = mod.db.minimapFrom or MINI_FADE[1]
+	local most = terrain and 1 or (mod.db.minimapDeep or 1)   -- (the most it ever shows)
 	local mix = math.min(base, most) * (from <= MINI_FROM[1] and 1 or Smooth(steps, miniFade))   -- (at the least: from the whole world)
 	if base > 0 then mix = mix + (most - mix) * Smooth(steps, deepFade) end
+	-- (the painted map goes only where the imagery is at full strength: up close, or from the whole
+	-- world with terrainAll. Further out the painted map leads, the imagery mixing in over it as the
+	-- minimap does: hiding the zones from the whole world up left the continent art alone at 20x)
+	local cover = terrain and mix >= 0.999
+	if S.SetTerrainView then S.SetTerrainView(cover) end
 	-- not over an underground city's own map (the minimap there is the surface, not the city: the
 	-- game's minimap of the city inside goes over it instead, UpdateCityMinimap)
 	local inside = mix
 	mix = mix * (1 - (Try("cities", S.CityCover, u, v) or 0))
 	-- and over the cities on the surface no more than CITY_MINI (none with cityMinimap off): their own plan leads
 	local city = Try("surface cities", S.SurfaceCityCover, u, v)
-	local most = CityMost()
+	local most = CityMost(terrain)
 	if mix > most then mix = mix + (most - mix) * (city or 0) end
 	cv.mix = mix
 	if S.MinimapShown then S.MinimapShown(mix > 0.004) end   -- (unexplored land hidden over it: Stitch.lua)
 	local conts = Try("continents", ContinentsInView, u, v, hu, hv) or {}
-	Try("minimap", UpdateMinimap, L.minimap, conts, u, v, hu, hv, mix)
+	Try("minimap", UpdateMinimap, L.minimap, conts, u, v, hu, hv, mix, discardOutgoing)
 	Try("underground cities' minimap", UpdateCityMinimap, u, v, hu, hv, inside)
 	cv.gapTiles = Try("minimap in the gaps", UpdateGapMinimap, conts, u, v, hu, hv,
 		mod.db.minimap and mod.db.gapMinimap and GAP_MIX * Smooth(steps, GAP_FADE) or 0)
@@ -925,23 +979,32 @@ function S.SetView(u, v, hu, hv, zoom, steps)
 		cv.ms = (cv.ms or ms) * 0.9 + ms * 0.1
 		cv.worst = math.max(cv.worst or 0, ms)
 	end
+	return true
 end
 
 function mod:CloseOptions(opts, get, set, off)
 	local function noMinimap() return off() or not mod.db.minimap end
 	opts.closeHeader = ns.Header(ns.L["Up close"], 50)
+	opts.terrainView = { type = "toggle", name = ns.L["Terrain view"], order = 50.4, width = "full", get = get,
+		set = function(info, v) mod.db.terrainView = v if not v then mod.db.terrainAll = false end mod:Refresh() end,
+		disabled = off, hidden = function() return not ns.MapMinimapLOD end,
+		desc = ns.L["Show the game's real terrain imagery up close, instead of the painted map. Off: the painted map leads, with the minimap detail mixing in as you zoom in."] }
+	opts.terrainAll = { type = "toggle", name = ns.L["Terrain view from the whole world"], order = 50.42, width = "full", get = get,
+		set = function(info, v) mod.db.terrainAll = v if v then mod.db.terrainView = true end mod:Refresh() end,
+		disabled = off, hidden = function() return not ns.MapMinimapLOD end,
+		desc = ns.L["Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on."] }
 	opts.minimap = { type = "toggle", name = ns.L["Minimap detail"], order = 50.5, width = "full", get = get, set = set, disabled = off,
-		desc = ns.L["At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, however far you zoom."] }
+		desc = ns.L["At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, unless Terrain view is on."] }
 	-- (up to 100%: never more than Minimap opacity, the most it shows at any zoom, which the painted map's look is kept
 	-- by: Close.lua's mix is min(strength, most), and its hand-overs hold at 100% too)
 	opts.minimapMix = { type = "range", name = ns.L["Minimap strength"], order = 51, min = 0, max = 1, step = 0.05, isPercent = true,
-		get = get, set = set, disabled = noMinimap,
+		get = get, set = set, disabled = function() return noMinimap() or (ns.MapMinimapLOD and mod.db.terrainView) end,
 		desc = ns.L["At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom)."] }
 	opts.minimapFrom = { type = "range", name = ns.L["Minimap detail from zoom"], order = 51.1, min = MINI_FROM[1], max = MINI_FROM[2], step = MINI_FROM[3],
-		get = get, set = set, disabled = function() return noMinimap() or (mod.db.minimapMix or 0) == 0 end,
+		get = get, set = set, disabled = function() return noMinimap() or (mod.db.minimapMix or 0) == 0 or (ns.MapMinimapLOD and mod.db.terrainView) end,
 		desc = ns.L["How far in (in times the whole-world view) the minimap's detail starts to mix in: lower comes in sooner, higher later; at 1x it's there from the whole world. Further out than its own tiles can be drawn, smaller copies of it show."] }
 	opts.minimapDeep = { type = "range", name = ns.L["Minimap detail, most opacity"], order = 51.2, min = 0, max = 1, step = 0.05, isPercent = true,
-		get = get, set = set, disabled = function() return noMinimap() or (mod.db.minimapMix or 0) == 0 end,
+		get = get, set = set, disabled = function() return noMinimap() or (mod.db.minimapMix or 0) == 0 or (ns.MapMinimapLOD and mod.db.terrainView) end,
 		desc = ns.L["The most the minimap's detail ever shows, at any zoom: zooming in past where the painted map has any detail left, it takes over toward this."] }
 	opts.cityMinimap = { type = "toggle", name = ns.L["Minimap detail in major cities"], order = 51.4, get = get, set = set, disabled = noMinimap,
 		desc = ns.L["The minimap's detail over the six major cities' own maps, at half strength at most so the city's plan leads. Off: their own maps alone."] }

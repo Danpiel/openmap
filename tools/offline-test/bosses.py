@@ -4,7 +4,8 @@ python -P tools/offline-test/bosses.py
 Each boss's place must be on one of its instance's floors (Data/DungeonMaps.lua's, else
 Data/DungeonDrawn.lua's, as Map/Dungeons.lua's FloorsOf picks them), inside the picture (0..1),
 and a boss the game lists for it (Places.lua) or one placed by hand (tools/map-dungeons/bosses.json).
-(The pins themselves, on the dungeon's map, and the placer need the game: the stub has no world map.)
+The stub exercises the boss icon selection and reuse. The game's portrait art and the placer
+need in-game checks.
 """
 from pathlib import Path
 import json
@@ -165,6 +166,92 @@ class InstanceHereTests(unittest.TestCase):
 
     def test_by_map_id(self):
         self.assertEqual(self.lua.eval("Find(36)"), "Deadmines")
+
+    def test_boss_portrait_replaces_skull_only_for_a_matching_encounter(self):
+        self.lua.execute("""
+            OpenMap.MapDungeonBosses = { [36] = {
+                ["Rhahk'Zor"] = { 1, .3, .5 }, Sneed = { 1, .5, .5 }, Gilnid = { 2, .4, .6 },
+            } }
+            local names = { "Rhahk'Zor", "Sneed", "Sneed", "Gilnid" }
+            local queries, renders = 0, 0
+            C_EncounterJournal = { GetInstanceForGameMap = function(mapID)
+                assert(mapID == 36)
+                queries = queries + 1
+                return 100
+            end }
+            function EJ_GetEncounterInfoByIndex(index, instanceID)
+                assert(instanceID == 100)
+                if names[index] then return names[index], nil, index end
+            end
+            function EJ_GetCreatureInfo(index, encounterID)
+                assert(index == 1)
+                return nil, nil, nil, 500 + encounterID
+            end
+            function SetPortraitTextureFromCreatureDisplayID(texture, id)
+                renders = renders + 1
+                if id == 504 then error("portrait unavailable") end
+                texture:SetTexture(id)
+            end
+            C_Texture = { GetAtlasInfo = function() return nil end }
+            local create = CreateFrame
+            function CreateFrame(...)
+                local frame = create(...)
+                local createTexture = frame.CreateTexture
+                function frame:CreateTexture(...)
+                    local tex = createTexture(self, ...)
+                    function tex:SetTexture(value) self.image = value end
+                    function tex:GetTexture() return self.image end
+                    return tex
+                end
+                return frame
+            end
+
+            assert(Find(36) == "Deadmines")
+            local view = OpenMapDungeonView
+            local first, second = view.bossPins[1], view.bossPins[2]
+            local skull = "Interface\\\\TargetingFrame\\\\UI-TargetingFrame-Skull"
+            assert(first.name == "Rhahk'Zor" and first.icon.image == 501 and first.index == 1)
+            assert(second.name == "Sneed" and second.icon.image == skull and second.index == 2)
+            worldmap.RedrawBossPins()
+            assert(queries == 1 and renders == 1, "redraw resolved the same portraits again")
+
+            view.next:GetScript("OnClick")(view.next)
+            assert(view.bossPins[1] == first, "the pin wasn't reused")
+            assert(first.name == "Gilnid" and first.icon.image == skull and first.index == 4)
+            assert(not second:IsShown())
+            view.prev:GetScript("OnClick")(view.prev)
+            assert(first.icon.image == 501 and first.index == 1)
+            assert(queries == 1 and renders == 3)
+        """)
+
+    def test_boss_portraits_can_read_the_optional_journal_without_opening_it(self):
+        self.lua.execute("""
+            OpenMap.MapDungeonBosses = { [36] = {
+                ["Rhahk'Zor"] = { 1, .3, .5 }, Sneed = { 1, .5, .5 }, ["Miner Johnson"] = { 1, .6, .5 },
+            } }
+            C_EncounterJournal = {}
+            NIL_GLOBALS.EJ_GetEncounterInfoByIndex = true
+            function SetPortraitTextureFromCreatureDisplayID(texture, id) texture:SetTexture(id) end
+            ForeverDungeonJournalDB = { worldMapOverlay = false }
+            ForeverDungeonJournal_NS = {
+                OpenBossPage = function() error("opened the optional Journal") end,
+                DB = { Deadmines = { bosses = {
+                    { name = "Rhahk'Zor", npcID = 644 },
+                    { name = "Sneed", displayID = 902 },
+                    { name = "Miner Johnson", displayID = 903 },
+                    { name = "Miner Johnson", displayID = 904 },
+                } } },
+                STATIC_DISPLAY_IDS = { [644] = 901 },
+            }
+            assert(Find(36) == "Deadmines")
+            local pins = OpenMapDungeonView.bossPins
+            assert(pins[1].displayID == 901 and pins[2].displayID == 902)
+            assert(pins[3].displayID == false, "used an ambiguous name")
+
+            OpenMap.Client = "Retail"
+            assert(Find(36) == "Deadmines")
+            assert(pins[1].displayID == false and pins[2].displayID == false)
+        """)
 
     def test_lfg_identifies_wing_before_indoor_text(self):
         find = self.lua.globals().Find
@@ -412,6 +499,28 @@ class InstanceHereTests(unittest.TestCase):
             local journal, _, shown = JournalWithMaps(function() end)
             Find(429)
             assert(shown() == nil and journal.CurrentDungeon() == nil, 'Journal received a guessed default wing')
+        """)
+
+    def test_quill_inks_and_widths_on_a_dungeons_map(self):
+        # (the quill's tray isn't up over a dungeon's map: its bar picks the ink and width, #333)
+        self.lua.execute("""
+            local inks, nibs = { { "Black", 0, 0, 0 }, { "Red", 1, 0, 0 }, { "Blue", 0, 0, 1 } }, { 2, 3.5, 6 }
+            worldmap.db.sketch = { ink = 1, size = 2, dungeons = {} }
+            worldmap.SketchInks, worldmap.SketchNibs = inks, nibs
+            function worldmap.SketchInk() local i = inks[worldmap.db.sketch.ink] return { i[2], i[3], i[4] } end
+            function worldmap.SketchNib() return nibs[worldmap.db.sketch.size] end
+            assert(Find(429, 35) == "Dire Maul - West")
+            worldmap.DungeonDraw(true)
+            local bar = OpenMapDungeonView.drawBar
+            assert(bar and bar:IsShown() and #bar.inks == 3 and #bar.nibs == 3, "no inks or widths on the dungeon's quill bar")
+            assert(bar.inks[1].ring:IsShown() and not bar.inks[3].ring:IsShown())
+            bar.inks[3]:GetScript("OnClick")(bar.inks[3])
+            bar.nibs[3]:GetScript("OnClick")(bar.nibs[3])
+            assert(worldmap.db.sketch.ink == 3 and worldmap.db.sketch.size == 3, "the choice not kept as the quill's")
+            assert(bar.inks[3].ring:IsShown() and not bar.inks[1].ring:IsShown() and bar.nibs[3].ring:IsShown())
+            local m = OpenMapDungeonView.markup
+            assert(m.ink[3] == 1 and m.nib == 6, "the pen not in the ink and width picked")
+            worldmap.DungeonDraw(false)
         """)
 
     def test_game_map_button_keeps_inside_maps_off(self):

@@ -50,6 +50,20 @@ local _, ns = ...
 local S = {}
 ns.MapStitch = S
 
+-- A frame of this file's, made under its parent. With the Gamepad UI on, the game hooks CreateFrame
+-- (SmartNavigation's SetupFrameHooks): a frame made with a parent under a window its cursor has open (the
+-- map) has it refresh that window's buttons, which it refuses an addon in a fight ("Interface action failed
+-- because of an AddOn"). In a fight it's made with no parent and put under its own after: the same frame.
+-- (On S, not a local: this file is at Lua's 200 locals)
+function S.NewFrame(kind, parent, template)
+	if parent and InCombatLockdown() then
+		local f = CreateFrame(kind, nil, nil, template)
+		f:SetParent(parent)
+		return f
+	end
+	return CreateFrame(kind, nil, parent, template)
+end
+
 local WORLD = 947
 S.WORLD = WORLD
 S.PLAYER_ATLAS = "UI-WorldMapArrow"   -- your arrow: Blizzard's map arrow's art (its GroupMembersPin's)
@@ -152,7 +166,8 @@ end
 -- The zones' art baked into world tiles (ns.MapZoneArt, render.py --bake-zones): at the settings it
 -- was baked at, drawn in place of the live zone layers (tilesRoot, overlayRoot, coreRoot: hundreds of
 -- masked textures in view) until the view is past the tiles' own pixels, then handing over to them
--- (FADE: screen px per tile px). `live`: the live layers' share now (0: the tiles alone, 1: live alone).
+-- (FADE: screen px per tile px, of the finest set baked: handPx, below). `live`: the live layers' share now
+-- (0: the tiles alone, 1: live alone).
 -- (One table: the file is near Lua's limit of 200 locals)
 -- The handover is the same art over the same art: the live layers come on (at full) under the tiles a
 -- little before it (WARM, of FADE's start: their files load meanwhile) and the tiles fade off them; and
@@ -163,7 +178,8 @@ end
 -- english: the tiles are baked from the English client's files, names lettered on the art and all
 -- lettered: tiles in the client's own language: English's, or another language's own set where one is
 -- baked (MapZones\<locale>\, from that client's art: ns.MapZoneArt.locales); any other language draws
--- the zones live, from the client's own art in its language
+-- the zones live, from the client's own art in its language. A language's set leaves out the tiles that are
+-- byte for byte the English one (no lettering on them): those come from MapZones\ (ns.MapZoneArt.shared)
 -- (FADE ends at 1.2, not 1.6: the tiles are 16 px a world unit, under half most zones' own art, so past a
 -- screen px a tile px they were magnified, soft, over sharper live art, and the middle zooms went blurry.
 -- Any sooner went over perf.py's budget for a zoom out: the live layers coming in that much earlier)
@@ -172,7 +188,17 @@ local Baked = { FADE = { 0.95, 1.2 }, WARM = 0.85, tiles = {}, use = false, live
 Baked.lettered = Baked.english
 if not Baked.english and ns.MapZoneArt and ns.MapZoneArt.locales and ns.MapZoneArt.locales[GetLocale()] then
 	Baked.path, Baked.lettered = TEX .. "MapZones\\" .. GetLocale() .. "\\", true
+	Baked.shared = ns.MapZoneArt.shared and ns.MapZoneArt.shared[GetLocale()]
 end
+-- Where the live layers take over (Baked.handPx: ns.MapZoneArt.handPx). render.py bakes the tiles' colour with a cubic
+-- spline, so they carry a zone about as sharp as its own art wherever that art is no finer than they are (most zones':
+-- 7 to 13 px a world unit, the tiles' 16): there the live layers take over against handPx (32), twice as far in, a
+-- few dozen tiles drawn till then instead of every zone's hundreds of masked textures. The zones whose art is finer
+-- (ns.MapZoneArt.finer: nine small ones, Redridge's 21) hand over as before, against the tiles' own px, and so do
+-- the tiles over them (Baked.Build: early) and the zones those tiles share (Baked.Early: their live layers under
+-- the tiles as they go). English only: another language's tiles hand over as before
+Baked.handPx = ns.MapZoneArt and (Baked.english and ns.MapZoneArt.handPx or ns.MapZoneArt.px)
+Baked.liveEarly, Baked.warmEarly, Baked.earlyA, Baked.early = 1, false, 1, {}
 
 -- The live zone layers' regions (tilesRoot, overlayRoot, coreRoot: thousands of textures and their
 -- masks) are anchored only while they can show. Every region is placed on root, and each frame of a
@@ -208,21 +234,29 @@ local function ApplyDetail()
 	end
 	if blurRoot and softNow ~= appliedSoft then
 		appliedSoft = softNow
-		Fade(blurRoot, d * softNow)
+		Fade(blurRoot, S.terrainView and 0 or d * softNow)
 	end
 	local live = Baked.use and Baked.live or 1
 	local warm = Baked.use and Baked.warm or false
+	-- (the zones whose art is finer than the tiles, and those sharing their tiles, hand over first: Baked.handPx)
+	local liveE = Baked.use and Baked.liveEarly or 1
+	local warmE = Baked.use and Baked.warmEarly or false
 	-- (the tiles held while zones' files are still coming in, however they came to be wanted: a quick
 	-- zoom brings more zones into view after the live layers came on, and they'd show as parchment)
-	Baked.holding = d > 0.001 and (live > 0 or warm) and Baked.use and Baked.busy or false
-	local key = live + (warm and 2 or 0) + (Baked.holding and 4 or 0)
+	Baked.holding = d > 0.001 and (liveE > 0 or warmE) and Baked.use and Baked.busy or false
+	local key = live + (warm and 2 or 0) + (Baked.holding and 4 or 0) + liveE * 8 + (warmE and 16 or 0) + (S.terrainView and 32 or 0)
 	if d == appliedDetail and key == Baked.applied then return end
 	appliedDetail, Baked.applied = d, key
-	-- (the live layers at full under the tiles, from just before the handover: Baked, above)
-	local on, seen = d > 0.001 and (live > 0 or warm), d > 0.001
+	-- (the live layers at full under the tiles, from just before the handover: Baked, above. detailLive: any
+	-- zone's, the early ones first; Live.late: every zone's. None of them under the terrain imagery, which
+	-- covers every zone while it's on)
+	local on, seen = d > 0.001 and (liveE > 0 or warmE), d > 0.001
+	local late = d > 0.001 and (live > 0 or warm)
+	if S.terrainView then on, seen, late = false, false, false end
 	local dl = on and d or 0
-	if on ~= detailLive or seen ~= Live.seen then   -- (zones' files load once their detail first shows; the live
-		detailLive, Live.seen = on, seen             --  layers' regions are anchored while they show, ShowZone)
+	if on ~= detailLive or late ~= Live.late or seen ~= Live.seen then   -- (zones' files load once their detail first
+		detailLive, Live.late, Live.seen = on, late, seen                 --  shows; the live layers' regions are anchored
+																		  --  while they show, ShowZone)
 		for mapID in pairs(zoneTex) do
 			if inView[mapID] == true then ShowZone(mapID) end
 		end
@@ -230,12 +264,12 @@ local function ApplyDetail()
 	tilesRoot:SetShown(on)
 	overlayRoot:SetShown(on)
 	tilesRoot:SetAlpha(Live.zones and (on and 1 or 0) or dl)   -- (each zone's own, above, where they come in by continent)
-	for _, tex in ipairs(gapFill) do tex:SetAlpha(d) end
+	for _, tex in ipairs(gapFill) do tex:SetAlpha(S.terrainView and 0 or d) end
 	overlayRoot:SetAlpha(Live.zones and (on and 1 or 0) or dl)
 	-- the interiors (a second copy of every zone's overlays) only with the zones proper:
 	-- under the faint hint from further out they'd hardly show, over both continents at once
 	Fade(coreRoot, on and math.max(0, (d - DETAIL_HINT[3]) / (1 - DETAIL_HINT[3])) or 0)
-	if blurRoot then Fade(blurRoot, d * softNow) end
+	if blurRoot then Fade(blurRoot, S.terrainView and 0 or d * softNow) end
 	if Baked.frame then
 		-- (the live layers stack: a zone's base art and its overlays, each at d, cover 1 - (1 - d)^2 of
 		-- what's under them; the tiles are all of them in one, so they're drawn that strong)
@@ -246,7 +280,10 @@ local function ApplyDetail()
 		if Baked.hold == nil then Baked.hold = Baked.want end
 		if Baked.hold ~= Baked.want and Baked.easer then Baked.easer:Show() end
 		local gone = live * (1 - Baked.hold)
-		Fade(Baked.frame, math.floor((1 - (1 - d) ^ 2) * (1 - gone) * 100 + 0.5) / 100)
+		Fade(Baked.frame, S.terrainView and 0 or math.floor((1 - (1 - d) ^ 2) * (1 - gone) * 100 + 0.5) / 100)
+		-- (the early tiles further: their share of what's left, Baked.Cull)
+		local goneE = liveE * (1 - Baked.hold)
+		Baked.earlyA = gone < 1 and math.floor((1 - goneE) / (1 - gone) * 50 + 0.5) / 50 or 0
 		Baked.Cull()
 	end
 end
@@ -261,6 +298,17 @@ Baked.easer:SetScript("OnUpdate", function(self, elapsed)
 	appliedDetail = nil                     -- (ApplyDetail again, for the tiles' alpha)
 	ApplyDetail()
 end)
+
+-- Close.lua: the game's terrain imagery covers the view (it is at full strength), so the painted zones
+-- under it aren't drawn (their art, baked tiles and colour-matched copies); only the open sea stays
+-- painted. Further out, where the imagery mixes in over the painted map, it is left on.
+function S.SetTerrainView(on)
+	on = on and true or false
+	if S.terrainView == on then return end
+	S.terrainView = on
+	if root then ApplyDetail() end
+	if S.ApplyCities then S.ApplyCities() end
+end
 S.stats = { zones = 0, tiles = 0, overlays = 0, pins = 0, cities = {} }
 S.viewHooks = {}                -- fn(u, v, hu, hv, zoom) on every pan / zoom (Close.lua's S.SetView calls them)
 S.exploredHooks = {}            -- fn() once pieces have been explored (S.RefreshExplored; Explore.lua)
@@ -421,14 +469,27 @@ end
 -- `band`: also draw a colour-matched copy through this mask.
 -- a zone's overlay art is drawn without its banner for a city (ns.MapBannerHoles): Stitch's
 -- copy of the banner shows instead, and goes once you're close (S.SetZoom). The copies are cut from the
--- English client's art, lettered in English: another language keeps the zone's own banner, in its
--- language (Thunder Bluff's on esMX, Darnassus' on zhCN: #47)
+-- English client's art, lettered in English: another language's copy is cut from its own zone art, in its
+-- language (Thunder Bluff's on esMX, Darnassus' on zhCN: #47), with the same hole under it
 local holeMasks = {}
+-- another language's banner where it's wider than the English (ns.MapBannerLocales, banners.py's BANNERS_LOCALE:
+-- Mulgore's "PENHASCO DO TROVÃO" ran past the English cut and hole): its entry of `kind` ("banners", "holes",
+-- "cuts") for `id`, or nil, and the folder it's in
+-- the languages whose banners over the city were checked in game (ptBR: #430); the others keep the zone's
+-- whole banner in their language under the city's map, as before (#47). render.py's BANNER_LOCALES matches
+S.BANNER_LOCALES = { ptBR = true }
+function S.BannerOverCity() return Baked.english or S.BANNER_LOCALES[GetLocale()] or false end
+function S.BannerLocale(kind, id)
+	local L = ns.MapBannerLocales and ns.MapBannerLocales[GetLocale()]
+	local e = L and L[kind] and L[kind][id]
+	return e, e and (GetLocale() .. "\\") or ""
+end
 local function BannerHole(parent, p)
-	if not Baked.english then return end
+	if parent.omBanner or not S.BannerOverCity() then return end
 	if not (p.mapID and ns.MapBannerHoles and ns.MapBannerHoles[p.mapID]) then return end
 	local key = tostring(parent) .. p.mapID
-	holeMasks[key] = holeMasks[key] or Feather(parent, p, TEX .. "MapBannerHole\\" .. p.mapID)
+	local _, sub = S.BannerLocale("holes", p.mapID)
+	holeMasks[key] = holeMasks[key] or Feather(parent, p, TEX .. "MapBannerHole\\" .. sub .. p.mapID)
 	return holeMasks[key]
 end
 
@@ -496,8 +557,31 @@ end
 -- the zone's generated masks (MapBand, MapTerritory, MapCore) on `parent`; only
 -- colour-matched zones have them (and a client's territories without the rest: ns.MapTerritories)
 local function ZoneMask(parent, p, folder)
-	if ns.MapGrade and ns.MapGrade[p.mapID] then return Feather(parent, p, folder .. p.mapID) end
-	if folder == TERRITORY and ns.MapTerritories and ns.MapTerritories[p.mapID] then return Feather(parent, p, folder .. p.mapID) end
+	-- (a territory or land less the names round the zone's land in the client's language, where it has one:
+	-- MapTerritory, MapZoneLand and MapEdge leave out the English ones, ns.MapLetterTerritories, letters.py)
+	local own = (folder == TERRITORY or folder == ZONELAND or folder == EDGE) and ns.MapLetterTerritories and ns.MapLetterTerritories[GetLocale()]
+	local path = (own and own[p.mapID] and folder .. GetLocale() .. "\\" or folder) .. p.mapID
+	if ns.MapGrade and ns.MapGrade[p.mapID] then return Feather(parent, p, path) end
+	if folder == TERRITORY and ns.MapTerritories and ns.MapTerritories[p.mapID] then return Feather(parent, p, path) end
+end
+
+-- a zone's names in another language that a neighbour's own land would cover (ns.MapLetters,
+-- tools/map-preview/letters.py: the masks were made round the English names, and longer ones went under
+-- the zone drawn next to it, "Acampamento Taurajo" under Mulgore): their boxes in its art px, and a mask of
+-- them on `parent`; nil where it has none
+function S.Letters(parent, p)
+	local words = ns.MapLetters and ns.MapLetters[GetLocale()]
+	words = words and words[p.mapID]
+	if not words then return end
+	return words, Feather(parent, p, TEX .. "MapLetters\\" .. GetLocale() .. "\\" .. p.mapID)
+end
+
+-- whether a piece (its art px) takes in any of those words
+function S.LettersIn(words, x, y, w, h)
+	for _, b in ipairs(words) do
+		if x < b[3] and x + w > b[1] and y < b[4] and y + h > b[2] then return true end
+	end
+	return false
 end
 
 -- A map's own base art (its whole layer), edges faded by `feather` when given;
@@ -674,7 +758,7 @@ local function PlaceOverlays(mapID)
 	-- its base art's, S.ZoneByContinent)
 	local parent = overlayRoot
 	if ns.ClientMaps and ns.ClientMaps.detailDensity then
-		parent = CreateFrame("Frame", nil, overlayRoot)
+		parent = S.NewFrame("Frame", overlayRoot)
 		parent:SetAllPoints(root)
 		parent:SetFrameLevel(overlayRoot:GetFrameLevel())
 		Live.overlayOf = Live.overlayOf or {}
@@ -688,11 +772,18 @@ local function PlaceOverlays(mapID)
 	local coreThin = core and (ZoneMask(coreRoot, p, EDGE) or Feather(coreRoot, p, FEATHER_THIN))
 	-- (without the interiors, on its territory where it has one: its halos never over a neighbour's land)
 	local territory = not core and ZoneMask(parent, p, TERRITORY) or nil
+	-- (another language's names a neighbour's own land would cover: drawn again over every interior, whole,
+	-- not faded at the zone's frame: a name beside it, "Charco de Lodo" at the Barrens' top, went with it)
+	local over = core and coreRoot or parent
+	local words, letters = S.Letters(over, p)
 	local n = 0
 	ForEachPiece(mapID, function(files, x, y, w, h, sub, piece)
 		n = n + PlaceTiles(parent, p, files, x, y, w, h, "ARTWORK", sub, true, mask, graded, piece, band, territory)
 		if core then
 			PlaceTiles(coreRoot, p, files, x, y, w, h, "ARTWORK", sub, true, coreThin, graded, piece, nil, core)
+		end
+		if letters and S.LettersIn(words, x, y, w, h) then
+			PlaceTiles(over, p, files, x, y, w, h, "OVERLAY", sub, true, nil, graded, piece, nil, letters)
 		end
 	end)
 	overlayZones[#overlayZones + 1] = mapID
@@ -741,6 +832,7 @@ end
 --------------------------------------------------------------------------------
 
 local sets = {}                 -- key -> { frame, on, minZoom, pins = {}, lines = {}, anchors = {}, pinPool, linePool }
+local ShowSets                  -- (below: every set, or the one given)
 local anchorPool = {}
 local dynamic = {}              -- region -> record: anchors and paint marks (added and dropped often)
 
@@ -772,11 +864,13 @@ end
 function S.PinSet(key, minZoom, level)
 	local set = sets[key]
 	if not set then
-		set = { frame = CreateFrame("Frame", nil, pinRoot), on = true, minZoom = minZoom or 1,
+		set = { frame = S.NewFrame("Frame", pinRoot), on = true, minZoom = minZoom or 1,
 			pins = {}, lines = {}, anchors = {}, pinPool = {}, linePool = {} }
 		set.frame:SetAllPoints(pinRoot)
 		sets[key] = set
-		if S.WorldPinsHidden(key) then set.shownNow = false set.frame:Hide() end
+		-- (judged by the zoom now, not shown till the next zoom: a townsfolk kind turned on further out
+		-- than it shows from had its icons up while they were made, then gone)
+		ShowSets(key, set)
 	end
 	if level then set.frame:SetFrameLevel(pinRoot:GetFrameLevel() + level) end
 	return set
@@ -812,7 +906,7 @@ local function PinCell(set, u, v)
 	local key = i * 4096 + j
 	local cell = set.cells[key]
 	if not cell then
-		cell = CreateFrame("Frame", nil, set.frame)
+		cell = S.NewFrame("Frame", set.frame)
 		cell:SetAllPoints(set.frame)
 		cell:SetFrameLevel(set.frame:GetFrameLevel())
 		cell.u0, cell.v0 = i * PIN_CELL, j * PIN_CELL
@@ -828,7 +922,7 @@ end
 function S.AddPin(set, u, v, look, data)
 	local pin = tremove(set.pinPool)
 	if not pin then
-		pin = CreateFrame("Button", nil, set.frame)
+		pin = S.NewFrame("Button", set.frame)
 		pin.Icon = pin:CreateTexture(nil, "ARTWORK")
 		pin.Icon:SetAllPoints()
 		pin.Highlight = pin:CreateTexture(nil, "HIGHLIGHT")
@@ -841,7 +935,7 @@ function S.AddPin(set, u, v, look, data)
 	local size = look.size or 16
 	pin:SetParent(PinCell(set, u, v))
 	pin:SetSize(size, size)
-	pin:SetScale(S.iconScale or 1)           -- (the menu's Icon size: S.SetIconScale)
+	pin:SetScale(set.iconScale or S.iconScale or 1)
 	pin:SetFrameLevel(set.frame:GetFrameLevel())
 	pin.anchor = Anchor(u * W, v * H)
 	pin:ClearAllPoints()
@@ -849,6 +943,19 @@ function S.AddPin(set, u, v, look, data)
 	pin.u, pin.v, pin.data, pin.look = u, v, data, look
 	Look(pin.Icon, look)
 	Look(pin.Highlight, look)
+	-- look.glow: the mouseover lift kept on (townsfolk), a copy of the icon added over it
+	if look.glow then
+		if not pin.Glow then
+			pin.Glow = pin:CreateTexture(nil, "OVERLAY")
+			pin.Glow:SetAllPoints()
+		end
+		Look(pin.Glow, look)
+		pin.Glow:SetBlendMode("ADD")
+		pin.Glow:SetAlpha(type(look.glow) == "number" and look.glow or 0.3)
+		pin.Glow:Show()
+	elseif pin.Glow then
+		pin.Glow:Hide()
+	end
 	pin.Icon:SetDesaturated(false)
 	pin.Icon:SetAlpha(1)
 	pin:SetScript("OnEnter", nil)
@@ -967,14 +1074,14 @@ end
 -- (Townsfolk are never shown further out than their own: there are thousands of them)
 local places = { from = nil, sets = { dungeons = true, boats = true, zeppelins = true, flight = true },
 	world = { friends = true, friendzones = true, boats = true, zeppelins = true,
-		routes = true, flight = true, route = true, quests = true } }
+		routes = true, flight = true, route = true, quests = true, questoffers = true } }
 
 function S.WorldPinsHidden(key)
 	return places.hidden and places.world[key] or false
 end
 
-local function ShowSets()
-	for key, set in pairs(sets) do
+do  -- (ShowSet in a block of its own: Stitch's main chunk is at Lua's 200 locals)
+	local function ShowSet(key, set)
 		local from = set.minZoom
 		local folk = key:sub(1, 3) == "tf_"
 		if places.from and (places.sets[key] or folk) then from = folk and math.max(from, places.from) or places.from end
@@ -988,9 +1095,14 @@ local function ShowSets()
 		end
 		if set.shownNow ~= shown then set.shownNow = shown set.frame:SetShown(shown) end
 	end
+	ShowSets = function(onlyKey, onlySet)
+		if onlyKey then return ShowSet(onlyKey, onlySet) end
+		for key, set in pairs(sets) do ShowSet(key, set) end
+	end
 end
 
 function S.GetPinSet(key) return sets[key] end
+function S.PinSets() return sets end   -- (every set by key: Declutter.lua)
 
 -- A temporary visibility filter, independent of each set's saved choice and refreshes.
 function S.SetWorldPinsHidden(hidden)
@@ -998,14 +1110,15 @@ function S.SetWorldPinsHidden(hidden)
 	ShowSets()
 end
 
--- the menu's Icon size: every icon of OpenMap's at this times its own size (each about its own
--- middle: it's anchored there)
+-- the menu's Icon size: pins scale around their own middle. Sets with a fixed size keep it.
 function S.SetIconScale(k)
 	k = tonumber(k) or 1
 	if k == (S.iconScale or 1) then return end
 	S.iconScale = k
 	for _, set in pairs(sets) do
-		for _, pin in ipairs(set.pins) do pin:SetScale(k) end
+		if not set.iconScale then
+			for _, pin in ipairs(set.pins) do pin:SetScale(k) end
+		end
 	end
 end
 
@@ -1325,15 +1438,27 @@ function S.BuildNow(parent, artLevel, range, iconLevel)
 	W, H = ArtSize(WORLD)
 	if not W then return end
 	local function Layer(level)
-		local fr = CreateFrame("Frame", nil, root)
+		local fr = S.NewFrame("Frame", root)
 		fr:SetAllPoints(root)
 		fr:SetFrameLevel(level)
 		return fr
 	end
-	root = CreateFrame("Frame", nil, parent)
+	root = S.NewFrame("Frame", parent)
 	root:SetPoint("TOPLEFT", parent, "TOPLEFT")
 	root:SetSize(1, 1)
 	root:SetFrameLevel(artLevel)
+	-- (the map opening: its art in all at once, S.Gate. Once an opening: the first time the art shows in it. Shown
+	-- again in the same opening, back from a dungeon's map, the game's own map or the controller view, it's in at
+	-- once: faded in again there, it read as a flicker. A rebuild of the art gates again, BuildNow)
+	root:SetScript("OnShow", function()
+		if S.gate.shown then return end
+		S.gate.shown = true
+		S.Gate()
+	end)
+	if _G.WorldMapFrame and not S.gate.hooked then
+		S.gate.hooked = true
+		_G.WorldMapFrame:HookScript("OnHide", function() S.gate.shown = false end)
+	end
 	S.chartHost = { parent, artLevel - 1 }   -- (the sea chart's frame, Chart.lua: under all of the art)
 	contRoot = Layer(artLevel + 1)
 	tilesRoot = Layer(artLevel + 2)
@@ -1352,12 +1477,12 @@ function S.BuildNow(parent, artLevel, range, iconLevel)
 	marksRoot:Hide()
 	-- (on the map's view, which clips them as the canvas does, not on the canvas: see Pin sets)
 	local view = parent:GetParent() or parent
-	pinRoot = CreateFrame("Frame", nil, view)
+	pinRoot = S.NewFrame("Frame", view)
 	pinRoot:SetAllPoints(view)
 	pinRoot:SetFrameLevel(iconLevel)
 	if pinRoot.SetClipsChildren then pinRoot:SetClipsChildren(true) end
 	-- (on a frame of its own, so it can be lifted over every icon: S.RaiseArrow)
-	arrow = CreateFrame("Frame", nil, pinRoot):CreateTexture(nil, "OVERLAY", nil, 7)
+	arrow = S.NewFrame("Frame", pinRoot):CreateTexture(nil, "OVERLAY", nil, 7)
 	-- (Blizzard's own arrow's art, at its size: one arrow in and out of a fight. The minimap's, on a client
 	-- without it, has a wide clear edge round a smaller arrow: at the same size it was a third as big)
 	if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(S.PLAYER_ATLAS) then
@@ -1463,7 +1588,7 @@ function S.BuildNow(parent, artLevel, range, iconLevel)
 	end
 
 	-- the continents' and seas' names (S.SetZoom letters each when it first shows)
-	namesFrame = CreateFrame("Frame", nil, labelsRoot)
+	namesFrame = S.NewFrame("Frame", labelsRoot)
 	namesFrame:SetSize(1, 1)
 	-- while the map moves, the seas' names' halos rest: every font string is drawn again at its new size on
 	-- each frame of a zoom, and laid out again on each of a pan, and the halo is eight of a letter's
@@ -1488,7 +1613,7 @@ function S.BuildNow(parent, artLevel, range, iconLevel)
 		if GetTime() - (names.movedAt or 0) > 0.15 then names.Hush(false) end
 	end)
 	for _, label in ipairs(ns.MapLabels or {}) do
-		local f = CreateFrame("Frame", nil, namesFrame)
+		local f = S.NewFrame("Frame", namesFrame)
 		f:SetPoint("TOPLEFT")
 		f:SetSize(1, 1)
 		f:Hide()
@@ -1527,7 +1652,7 @@ function S.BuildNow(parent, artLevel, range, iconLevel)
 			local n = kind ~= 2 and PlaceOverlays(info.mapID) or 0
 			if kind == 1 or (not kind and n > 0) then
 				level = math.min(level + 1, artLevel + range - 17)
-				local zf = CreateFrame("Frame", nil, tilesRoot)
+				local zf = S.NewFrame("Frame", tilesRoot)
 				zf:SetAllPoints(root)
 				zf:SetFrameLevel(level)
 				if ns.ClientMaps and ns.ClientMaps.detailDensity then S.ZoneByContinent(info.mapID, zf) end
@@ -1537,7 +1662,7 @@ function S.BuildNow(parent, artLevel, range, iconLevel)
 				S.stats.overlays = S.stats.overlays + n
 			else
 				tinsert(S.stats.cities, info.mapID)
-				local cf = CreateFrame("Frame", nil, citiesRoot)
+				local cf = S.NewFrame("Frame", citiesRoot)
 				cf:SetAllPoints(root)
 				-- (an underground city above the minimap layer, which shows the surface over it)
 				cf:SetFrameLevel(UNDERGROUND_CITIES[info.mapID] and artLevel + range - 5 or citiesRoot:GetFrameLevel())
@@ -1548,7 +1673,8 @@ function S.BuildNow(parent, artLevel, range, iconLevel)
 				cities[#cities + 1] = { cf, 1 / (r - l) / (ns.ClientMaps and ns.ClientMaps.zoom or 1), mapID = info.mapID, cull = cull }
 				culled[#culled + 1] = cull
 				-- (a city cut down to the city, its plan: ns.MapCityCuts, banners.py)
-				local cut = ns.MapCityCuts and ns.MapCityCuts[info.mapID] and TEX .. "MapCityMask\\" .. info.mapID
+				local _, sub = S.BannerLocale("cuts", info.mapID)    -- (one taking in another language's wider banner)
+				local cut = ns.MapCityCuts and ns.MapCityCuts[info.mapID] and TEX .. "MapCityMask\\" .. sub .. info.mapID
 				PlaceBase(cf, info.mapID, "ARTWORK", graded, cut or FEATHER_ROUND)
 			end
 			S.stats.zones = S.stats.zones + 1
@@ -1565,7 +1691,7 @@ function S.BuildNow(parent, artLevel, range, iconLevel)
 		for i, f in ipairs(list) do files[i] = f ~= 0 and f or nil end
 		local p = { left = r[1] * W, top = r[3] * H, sx = (r[2] - r[1]) * W / 1002, sy = (r[4] - r[3]) * H / 668,
 			layer = { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 } }
-		local f = CreateFrame("Frame", nil, tilesRoot)
+		local f = S.NewFrame("Frame", tilesRoot)
 		f:SetAllPoints(root)
 		f:SetFrameLevel(tilesRoot:GetFrameLevel())
 		PlaceTiles(f, p, files, 0, 0, 1002, 668, "ARTWORK", 0, false, Feather(f, p, TEX .. "MapCoastArt\\" .. name))
@@ -1576,14 +1702,14 @@ function S.BuildNow(parent, artLevel, range, iconLevel)
 	-- painted in the zone maps' style from Blizzard's art), over the gaps' paper and Blizzard's finer
 	-- maps, under every zone. Each shows near the view only (S.Cull), its files loading the first time
 	-- it does; S.SetGapFillsShown turns them all off (the baked tiles have them in: Baked.noFills)
-	S.fillRoot = CreateFrame("Frame", nil, tilesRoot)
+	S.fillRoot = S.NewFrame("Frame", tilesRoot)
 	S.fillRoot:SetAllPoints(root)
 	S.fillRoot:SetFrameLevel(tilesRoot:GetFrameLevel())
 	for _, x in ipairs(ns.MapGapFills or {}) do
 		S.Pace()
 		local num, r, fw, fh, cols, list = unpack(x)
 		local sx, sy = (r[3] - r[1]) * W / fw, (r[4] - r[2]) * H / fh
-		local f = CreateFrame("Frame", nil, S.fillRoot)
+		local f = S.NewFrame("Frame", S.fillRoot)
 		f:SetAllPoints(root)
 		f:SetFrameLevel(tilesRoot:GetFrameLevel())
 		f:Hide()
@@ -1608,18 +1734,39 @@ function S.BuildNow(parent, artLevel, range, iconLevel)
 	-- a zone's name banner for a city (ns.MapBanners, tools/map-preview/banners.py), cut from
 	-- the zone's art: the city's title at every zoom (its own map is cut down to its plan, without
 	-- its banner), over the city and the close-up layers (the minimap, the caves), with the labels
+	-- Another language: the banner is the zone's own art there (in the client's language), through the
+	-- English cut's shape (the same scroll, in the same place), so it isn't hidden under the city's map
+	-- as that comes in (Thunder Bluff's on ptBR showed only its last letter)
 	for _, c in ipairs(cities) do
-		local b = Baked.english and ns.MapBanners and ns.MapBanners[c.mapID]
+		local b = S.BannerOverCity() and ns.MapBanners and ns.MapBanners[c.mapID]
 		local p = b and Place(b[1])
 		if p then
-			local f = CreateFrame("Frame", nil, citiesRoot)
+			local f = S.NewFrame("Frame", citiesRoot)
 			f:SetAllPoints(root)
 			f:SetFrameLevel(artLevel + range - 3)
-			local tex = f:CreateTexture(nil, "ARTWORK")
-			tex:SetTexture(TEX .. "MapBanner\\" .. c.mapID, nil, nil, "LINEAR")
-			Record(tex, p.left + b[2] * p.sx, p.top + b[3] * p.sy, b[4] * p.sx, b[5] * p.sy)
+			f.omBanner = true                       -- (BannerHole: never on the banner itself)
+			local bx, by, bw, bh = b[2], b[3], b[4], b[5]
+			if Baked.english then
+				local tex = f:CreateTexture(nil, "ARTWORK")
+				tex:SetTexture(TEX .. "MapBanner\\" .. c.mapID, nil, nil, "LINEAR")
+				Record(tex, p.left + bx * p.sx, p.top + by * p.sy, bw * p.sx, bh * p.sy)
+				c.bannerTexs = { tex }
+			elseif ns.MapBannerHoles and ns.MapBannerHoles[b[1]] then
+				local own, sub = S.BannerLocale("banners", c.mapID)    -- (wider than the English: its own cut)
+				if own then bx, by, bw, bh = own[2], own[3], own[4], own[5] end
+				local shape = f:CreateMaskTexture()
+				shape:SetTexture(TEX .. "MapBanner\\" .. sub .. c.mapID, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+				Record(shape, p.left + bx * p.sx, p.top + by * p.sy, bw * p.sx, bh * p.sy)
+				local texs = {}
+				ForEachPiece(b[1], function(files, x, y, w, h, sub, piece)
+					if x < bx + bw and x + w > bx and y < by + bh and y + h > by then
+						PlaceTiles(f, p, files, x, y, w, h, "ARTWORK", sub, true, shape, texs)
+					end
+				end)
+				if #texs > 0 then c.bannerTexs = texs end
+			end
 			f:Hide()
-			c.banner, c.bannerTex = f, tex
+			if c.bannerTexs then c.banner = f end
 		end
 	end
 
@@ -1629,6 +1776,7 @@ function S.BuildNow(parent, artLevel, range, iconLevel)
 	S.Pace()
 	BuildPins()
 	S.built = true
+	S.Gate()                                 -- (built as the map opens, its OnShow came before: in at once too)
 	return true
 end
 
@@ -2038,6 +2186,25 @@ local function Smooth(range, to)
 end
 local fades = {}
 
+-- the cities' own maps' alphas: with the zoom, and off while the terrain imagery covers them (in the
+-- open; an underground city's own map stays over it). SetZoom and SetTerrainView both call it: whether
+-- the imagery covers the view depends on the zoom, so it can change without a new zoom step.
+function S.ApplyCities()
+	for _, c in ipairs(cities) do
+		local fade = CITY_FADE_OF[c.mapID] or CITY_FADE
+		local a = Smooth(fade[1] * c[2], fade[2] * c[2])
+		if S.terrainView and not UNDERGROUND_CITIES[c.mapID] then a = 0 end
+		-- (shown near the view, S.Cull, while it's faded in at all: at alpha 0 its textures still cost their
+		-- size to draw, and a retail city is 150 of them)
+		if c.alpha ~= a then
+			c.alpha = a
+			c[1]:SetAlpha(a)
+			local shown = a > 0.003 and c.cull.here ~= false
+			if c[1]:IsShown() ~= shown then c[1]:SetShown(shown) end
+		end
+	end
+end
+
 function S.SetZoom(zoom, scale)
 	if not root then return end
 	Step()
@@ -2071,24 +2238,17 @@ function S.SetZoom(zoom, scale)
 	if Baked.frame then                         -- (screen px per baked px: the live layers take over past them)
 		local _, ph = GetPhysicalScreenSize()
 		local r = root:GetEffectiveScale() * (ph or 768) / 768 / ns.MapZoneArt.px
-		local t = math.max(0, math.min(1, (r - Baked.FADE[1]) / (Baked.FADE[2] - Baked.FADE[1])))
-		Baked.live = math.floor(t * t * (3 - 2 * t) * 50 + 0.5) / 50
-		Baked.warm = r >= Baked.FADE[1] * Baked.WARM
+		local function Share(rr)
+			local t = math.max(0, math.min(1, (rr - Baked.FADE[1]) / (Baked.FADE[2] - Baked.FADE[1])))
+			return math.floor(t * t * (3 - 2 * t) * 50 + 0.5) / 50, rr >= Baked.FADE[1] * Baked.WARM
+		end
+		-- (the zones whose art is finer than the tiles against the tiles' px; the rest against handPx: Baked.handPx)
+		Baked.liveEarly, Baked.warmEarly = Share(r)
+		Baked.live, Baked.warm = Share(r * ns.MapZoneArt.px / Baked.handPx)
 	end
 	ApplyDetail()
 	Step("zone detail")
-	for _, c in ipairs(cities) do
-		local fade = CITY_FADE_OF[c.mapID] or CITY_FADE
-		local a = Smooth(fade[1] * c[2], fade[2] * c[2])
-		-- (shown near the view, S.Cull, while it's faded in at all: at alpha 0 its textures still cost their
-		-- size to draw, and a retail city is 150 of them)
-		if c.alpha ~= a then
-			c.alpha = a
-			c[1]:SetAlpha(a)
-			local shown = a > 0.003 and c.cull.here ~= false
-			if c[1]:IsShown() ~= shown then c[1]:SetShown(shown) end
-		end
-	end
+	S.ApplyCities()
 	-- (the zone's banner for each city: the zone's art is drawn without it, so this is the banner, with
 	-- the zone's detail; the city's title once you're in it, unless the city's own map keeps its own)
 	cities.Banners()
@@ -2152,15 +2312,19 @@ local function BuildBlur(mapID)
 	if not p or not (ns.MapGrade and ns.MapGrade[mapID]) then blurZones[mapID] = false return end
 	local frames, from = {}, #graded + 1
 	for i, tap in ipairs(BLUR_TAPS) do
-		local f = CreateFrame("Frame", nil, blurRoot)
+		local f = S.NewFrame("Frame", blurRoot)
 		f.omShift = true
 		f.dx, f.dy = tap[1] * BLUR_PX * p.sx, tap[2] * BLUR_PX * p.sy
 		f:SetFrameLevel(blurRoot:GetFrameLevel() + i)
 		f:SetAlpha(1 / (i + 1))
 		PlaceShift(f)
 		local thin, core = ZoneMask(f, p, EDGE) or Feather(f, p, FEATHER_THIN), ZoneMask(f, p, CORE)
+		local words, letters = S.Letters(f, p)
 		ForEachPiece(mapID, function(files, x, y, w, h, sub, piece)
 			PlaceTiles(f, p, files, x, y, w, h, "ARTWORK", sub, true, thin, graded, piece, nil, core)
+			if letters and S.LettersIn(words, x, y, w, h) then
+				PlaceTiles(f, p, files, x, y, w, h, "OVERLAY", sub, true, nil, graded, piece, nil, letters)
+			end
 		end)
 		frames[i] = f
 	end
@@ -2442,6 +2606,92 @@ function S.QueueLoad(tex)
 	Baked.busy = true
 end
 
+-- A texture that's just been given its file by its own layer, faded in over LOAD_FADE as the loader's are (in
+-- its steps), toward the alpha the layer wants (S.SetAlphaSoft keeps that up to date meanwhile): the baked
+-- tiles, the close-up minimap and its smaller copies, the caves, the shades. They came in at full strength as
+-- each file arrived, a patchwork. Apart from the loader: its files in flight hold the baked tiles over the live
+-- art (Baked.busy), which a minimap tile's fade mustn't. (On S: the file is near Lua's limit of 200 locals)
+S.softIn = { list = {}, frame = CreateFrame("Frame") }
+S.softIn.frame:Hide()
+S.softIn.frame:SetScript("OnUpdate", function(self)
+	local now, any, steps = GetTime(), false, LOAD_PER_FRAME.steps
+	for tex, t0 in pairs(S.softIn.list) do
+		local t = (now - t0) / LOAD_FADE
+		if t >= 1 then
+			tex:SetAlpha(tex.omTarget or 1)
+			tex.omTarget = nil
+			S.softIn.list[tex] = nil
+		else
+			local a = math.floor(t * t * (3 - 2 * t) * steps + 0.5) / steps * (tex.omTarget or 1)
+			if a ~= tex.omStep then
+				tex.omStep = a
+				tex:SetAlpha(a)
+			end
+			any = true
+		end
+	end
+	if not any then self:Hide() end
+end)
+function S.FadeIn(tex, target)
+	tex.omTarget = target or tex.omTarget or 1
+	tex.omStep = 0
+	tex:SetAlpha(0)
+	S.softIn.list[tex] = GetTime()
+	S.softIn.frame:Show()
+end
+-- a texture's alpha: at once, or where its fade-in is heading
+function S.SetAlphaSoft(tex, a)
+	if S.softIn.list[tex] then tex.omTarget = a else tex:SetAlpha(a) end
+end
+
+-- The map opening: its art held out of sight while the files it wants come in, then every fade under way
+-- finished and the whole of it faded in at once (layer by layer as each was ready, it came in as a patchwork,
+-- piece by piece: the map felt clunky to open). Released once nothing's been queued for SETTLE (the files
+-- set; the game reads them in a moment after), not before MIN, and at MOST however busy (a slow disk never
+-- leaves the map blank). Not while /openmap bench runs: it shows and hides the art itself
+S.gate = { frame = CreateFrame("Frame"), MIN = 0.08, SETTLE = 0.1, MOST = 0.7, FADE = 0.25 }
+S.gate.frame:Hide()
+S.gate.frame:SetScript("OnUpdate", function(self)
+	local g, now = S.gate, GetTime()
+	if not root then self:Hide() return end
+	if not g.fadeAt then
+		if loadAt <= #loadQueue then g.setAt = nil elseif not g.setAt then g.setAt = now end
+		local ready = g.setAt and now - g.setAt >= g.SETTLE and now - g.at >= g.MIN
+		if not ready and now - g.at < g.MOST then return end
+		-- (each piece's own fade done now: they come in as one, under the art's)
+		for tex in pairs(fading) do tex:SetAlpha(1) end
+		wipe(fading)
+		fadingN = 0
+		for tex in pairs(S.softIn.list) do tex:SetAlpha(tex.omTarget or 1) tex.omTarget = nil end
+		wipe(S.softIn.list)
+		g.fadeAt = now
+	end
+	local t = (now - g.fadeAt) / g.FADE
+	if t >= 1 then
+		g.Alpha(1)
+		self:Hide()
+	else
+		g.Alpha(t * t * (3 - 2 * t))
+	end
+end)
+-- the art, OpenMap's icons (pinRoot: on the map's view, not the art) and the sea chart (beside the art), in as
+-- one: the icons and your arrow over a blank map for a moment, then the art fading in under them, read as two
+function S.gate.Alpha(a)
+	root:SetAlpha(a)
+	if pinRoot then pinRoot:SetAlpha(a) end
+	local chart = S.Chart and S.Chart.Frame and S.Chart.Frame()
+	if chart then chart:SetAlpha(a) end
+end
+function S.Gate()
+	if not root then return end
+	local wm = ns:GetModule("worldmap")
+	if wm and wm.benching then S.gate.Alpha(1) S.gate.frame:Hide() return end
+	local g = S.gate
+	g.at, g.setAt, g.fadeAt = GetTime(), nil, nil
+	g.Alpha(0)
+	g.frame:Show()
+end
+
 --------------------------------------------------------------------------------
 -- Unexplored land, darkened ("dim"). A zone you haven't found any of: a shade over its art and the
 -- close-up minimap, through its land without the sea its art paints (MapZoneLand, so the sea is left
@@ -2479,6 +2729,7 @@ end
 function Shade.Tint(tex)
 	Shade.tinted[#Shade.tinted + 1] = tex
 	tex:SetColorTexture(UNDISCOVERED[1], UNDISCOVERED[2], UNDISCOVERED[3], UNDISCOVERED[4] * Shade.k)
+	S.FadeIn(tex)                       -- (made as it's first wanted: in softly, not a dark patch as its mask arrives)
 end
 -- color: the shade's colour ({ r, g, b }: Options' Darkening colour, #9), or nil for the game-like
 -- dark one; an unexplored piece's colour (DIM) follows it, as the shade at its alpha over white
@@ -2521,7 +2772,7 @@ function Shade.Zone(mapID)
 	z = false
 	local p = Place(mapID)
 	if p and shadeRoot then
-		local frame = CreateFrame("Frame", nil, shadeRoot)
+		local frame = S.NewFrame("Frame", shadeRoot)
 		frame:SetAllPoints(root)
 		local recs, prev = Shade.Collect()
 		local land = ZoneMask(frame, p, ZONELAND)
@@ -2565,7 +2816,7 @@ function S.GreyMute(list)
 	local function Mute(tex)
 		tex:SetDesaturation(d)
 		tex:SetVertexColor(c, c * 0.97, c * 0.92)
-		tex:SetAlpha((1 - BACK_MUTE * m) * (tex.omWorld and (1 - wo) or 1))
+		S.SetAlphaSoft(tex, (1 - BACK_MUTE * m) * (tex.omWorld and (1 - wo) or 1))
 	end
 	if list then for _, tex in ipairs(list) do Mute(tex) end return end
 	for tex in pairs(S.greyTex or NONE) do
@@ -2577,7 +2828,7 @@ function Shade.Grey(mapID, p, share, x, y, w, h)
 	local info = C_Map.GetMapInfo(mapID)
 	if not (info and info.parentMapID and contRoot) then return end
 	if not S.greyRoot then
-		S.greyRoot = CreateFrame("Frame", nil, contRoot)
+		S.greyRoot = S.NewFrame("Frame", contRoot)
 		S.greyRoot:SetAllPoints(root)
 		S.greyRoot:SetFrameLevel(contRoot:GetFrameLevel())
 		S.greyRoot:SetShown(detailNow < 0.98)
@@ -2613,6 +2864,7 @@ function Shade.Grey(mapID, p, share, x, y, w, h)
 						if file and mask and x1 > x0 and y1 > y0 then
 							local tex = g:CreateTexture(nil, "ARTWORK", nil, 1)
 							tex:SetTexture(file, nil, nil, "TRILINEAR")
+							S.FadeIn(tex)              -- (toward S.GreyMute's alpha)
 							local ku, kv = 1 / (tw * c.sx), 1 / (th * c.sy)
 							tex:SetTexCoord((x0 - tx) * ku, (x1 - tx) * ku, (y0 - ty) * kv, (y1 - ty) * kv)
 							Record(tex, x0, y0, x1 - x0, y1 - y0)
@@ -2641,11 +2893,11 @@ function Shade.Pieces(mapID, z)
 	z.pieces = {}
 	local p = z.p
 	if not Shade.root then
-		Shade.root = CreateFrame("Frame", nil, root)
+		Shade.root = S.NewFrame("Frame", root)
 		Shade.root:SetAllPoints(root)
 		Shade.root:SetFrameLevel(blurRoot:GetFrameLevel())   -- (blurRoot holds no art of its own: its copies are a level up)
 	end
-	local f = CreateFrame("Frame", nil, Shade.root)
+	local f = S.NewFrame("Frame", Shade.root)
 	f:SetAllPoints(root)
 	z.dim = f
 	local recs, prev = Shade.Collect()
@@ -2669,6 +2921,7 @@ function Shade.Pieces(mapID, z)
 					for copy = 1, band and 2 or 1 do
 						local tex = f:CreateTexture(nil, "ARTWORK")
 						tex:SetTexture(file, nil, nil, "TRILINEAR")
+						S.FadeIn(tex)
 						tex:SetTexCoord(0, pw / fw, 0, ph / fh)
 						Record(tex, tx, ty, pw * p.sx, ph * p.sy)
 						tex:AddMaskTexture(edge)
@@ -2804,11 +3057,11 @@ function Shade.Fog.Show(mapID, on)
 		local p, data = Place(mapID), ns.MapFog[mapID]
 		if not p or not root then return end
 		if not Shade.Fog.root then
-			Shade.Fog.root = CreateFrame("Frame", nil, root)
+			Shade.Fog.root = S.NewFrame("Frame", root)
 			Shade.Fog.root:SetAllPoints(root)
 			Shade.Fog.root:SetFrameLevel(S.artTop - 6)   -- (Shade.Hide's: over the minimap)
 		end
-		local f = CreateFrame("Frame", nil, Shade.Fog.root)
+		local f = S.NewFrame("Frame", Shade.Fog.root)
 		f:SetAllPoints(root)
 		local recs, prev = Shade.Collect()
 		z = { frame = f, recs = recs, tex = {} }
@@ -2976,11 +3229,11 @@ function Shade.Hide.Build(mapID, rects, un, grade)
 	local files = p and ArtFiles(mapID)
 	if not files or #files == 0 then return false end
 	if not S.minimapCover then
-		S.minimapCover = CreateFrame("Frame", nil, root)
+		S.minimapCover = S.NewFrame("Frame", root)
 		S.minimapCover:SetAllPoints(root)
 		S.minimapCover:SetFrameLevel(S.artTop - 6)
 	end
-	local f = CreateFrame("Frame", nil, S.minimapCover)
+	local f = S.NewFrame("Frame", S.minimapCover)
 	f:SetAllPoints(root)
 	local recs, prev = Shade.Collect()
 	local made = Shade.Hide.BuildIn(f, p, files, mapID, rects, un, grade)
@@ -3037,6 +3290,7 @@ function Shade.Hide.BuildIn(f, p, files, mapID, rects, un, grade)
 						for copy = 1, band and 2 or 1 do
 							local tex = f:CreateTexture(nil, "ARTWORK", nil, copy - 1)
 							tex:SetTexture(file, nil, nil, "TRILINEAR")
+							S.FadeIn(tex)
 							tex:SetTexCoord((x0 - k * tw) / tw, (x1 - k * tw) / tw, (y0 - j * th) / th, (y1 - j * th) / th)
 							Record(tex, p.left + x0 * p.sx, p.top + y0 * p.sy, (x1 - x0) * p.sx, (y1 - y0) * p.sy)
 							tex:AddMaskTexture(mask)
@@ -3173,10 +3427,12 @@ ShowZone = function(mapID)
 	local box = cullBox
 	local z = Live.zones and Live.zones[mapID]       -- (a zone come in by its continent, ApplyDetail: not yet, not drawn)
 	local zoneOn = not z or z.on
+	-- (its live layers: from the early hand-over if it's one of the zones Baked.Early names, else the late one)
+	local liveOn = detailLive and (Live.late or Baked.Early(mapID)) and true or false
 	for _, e in ipairs(zoneTex[mapID] or NONE) do
 		local tex = e[1]
 		local near = here and (not box or not e.u0 or (e.u1 > box[1] and e.u0 < box[3] and e.v1 > box[2] and e.v0 < box[4]))
-		local drawn = (not e.layer or detailLive) and zoneOn   -- (the live layers: only while they show; the cities: always)
+		local drawn = (not e.layer or liveOn) and zoneOn   -- (the live layers: only while they show; the cities: always)
 		local un = e[3] and e[3].unexplored
 		-- (a base tile under its zone's pieces only when the unexplored ones are hidden: ns.MapUnder)
 		drawn = drawn and not (e.under and not hide)
@@ -3184,7 +3440,7 @@ ShowZone = function(mapID)
 			-- over the darkened ones (Shade.Pieces), covering four fifths, so from Soften's zoom to the minimap's
 			-- the darkening all but went, and came back each time the map moved and the blur rested)
 			and not (e.blur and un and Shade.on)
-		if near and drawn and inside and (detailLive or Live.seen) and tex.omFile and not tex.omQueued then
+		if near and drawn and inside and (liveOn or Live.seen) and tex.omFile and not tex.omQueued then
 			tex.omQueued = true
 			loadQueue[#loadQueue + 1] = tex
 			loader:Show()
@@ -3202,7 +3458,7 @@ ShowZone = function(mapID)
 			end
 		end
 	end
-	local want = (here and detailLive and zoneOn) and true or false
+	local want = (here and liveOn and zoneOn) and true or false
 	if Live.placed[mapID] ~= want then
 		Live.placed[mapID] = want
 		for _, rec in ipairs(Live.masks[mapID] or NONE) do
@@ -3265,11 +3521,11 @@ function S.WarmFiles(mapID, most)
 		for _, tile in ipairs(Baked.tiles) do
 			if not tile.missing and tile.u1 > u0 and tile.u0 < u1 and tile.v1 > v0 and tile.v0 < v1 then
 				local du, dv = (tile.u0 + tile.u1) / 2 - cu, (tile.v0 + tile.v1) / 2 - cv
-				near[#near + 1] = { du * du + dv * dv, tile.name }
+				near[#near + 1] = { du * du + dv * dv, (tile.dir or Baked.path) .. tile.name }
 			end
 		end
 		table.sort(near, function(a, c) return a[1] < c[1] end)
-		for _, n in ipairs(near) do Add(Baked.path .. n[2]) end
+		for _, n in ipairs(near) do Add(n[2]) end
 	end
 	return files
 end
@@ -3336,6 +3592,9 @@ end
 -- the view's size), or has zoomed in `zoom` times since (the box would be much too big).
 -- (One table: the file is near Lua's limit of 200 locals)
 local CULL = { margin = ns.ClientMaps and ns.ClientMaps.cullMargin or 0.35, keep = 0.1, zoom = 1.6 }
+-- whether a view has been culled yet (none before the session's first opening, or after the bench's
+-- S.ResetShown): WorldMap.lua's ApplyZoom culls the view at once then
+function S.Culled() return cullBox ~= nil end
 function S.Cull(u0, v0, u1, v1)
 	if not root then return end
 	local w, h = u1 - u0, v1 - v0
@@ -3430,35 +3689,74 @@ end
 function Baked.Build()
 	local art = ns.MapZoneArt
 	if not art or not root then return end
-	local f = CreateFrame("Frame", nil, root)
+	local f = S.NewFrame("Frame", root)
 	f:SetAllPoints(root)
 	f:SetFrameLevel(coreRoot:GetFrameLevel())   -- (in place of the live layers, under the blur and the cities)
 	f:Hide()
 	Baked.frame = f
 	local size = art.step / art.px            -- world units a tile covers
 	Baked.inset = (art.size - art.step) / 2 / art.size
+	local shared = {}   -- (the language's tiles that are the English one: from MapZones\ itself)
+	for _, key in ipairs(Baked.shared or NONE) do shared[key] = true end
 	for _, key in ipairs(art.tiles) do
 		local i, j = math.floor(key / 256), key % 256
 		local x, y = i * size, j * size
 		Baked.tiles[#Baked.tiles + 1] = { name = i .. "_" .. j, x = x, y = y, size = size,
+			dir = shared[key] and TEX .. "MapZones\\" or Baked.path,
 			u0 = x / W, v0 = y / H, u1 = (x + size) / W, v1 = (y + size) / H }
 	end
+	-- (the tiles over a zone whose art is finer than they are: they go at the tiles' own px, Baked.handPx)
+	if Baked.handPx ~= art.px and art.finer then
+		for _, id in ipairs(art.finer) do
+			local l, r, t, b = S.Rect(id)
+			for _, tile in ipairs(l and Baked.tiles or NONE) do
+				if tile.u1 > l and tile.u0 < r and tile.v1 > t and tile.v0 < b then tile.early = true end
+			end
+		end
+	end
+end
+-- whether a zone's live layers come in at the early hand-over: one sharing a tile that goes then (Baked.Build),
+-- or the tile would leave its part of the zone blank as it goes (worked out once a zone)
+function Baked.Early(mapID)
+	local e = Baked.early[mapID]
+	if e == nil then
+		e = false
+		local l, r, t, b = S.Rect(mapID)
+		for _, tile in ipairs(l and Baked.tiles or NONE) do
+			if tile.early and tile.u1 > l and tile.u0 < r and tile.v1 > t and tile.v0 < b then e = true break end
+		end
+		Baked.early[mapID] = e
+	end
+	return e
 end
 
 -- /openmap status: baked tiles the game couldn't find (#349, #353), and where it looked
 function S.BakedMissing() return Baked.missing or 0, Baked.path end
+-- /openmap status: the baked tiles made so far (their files set), of all of them
+function S.BakedMade()
+	local n = 0
+	for _, t in ipairs(Baked.tiles) do if t.tex then n = n + 1 end end
+	return n, #Baked.tiles
+end
 
+-- (none made before a view is culled. At the session's first opening S.SetZoom brings the tiles in before
+-- any view has been (where the view is under a screen px a tile px): with no box every tile counted as
+-- near, and that opening made and set all of the world's tiles at once, two hundred and more files, where
+-- a later one makes a few near its view at most. The opening culls its view right after, in the same call
+-- (WorldMap.lua's ApplyZoom), and they're made then)
 function Baked.Cull()
 	local f, box = Baked.frame, cullBox
-	if not f or not f:IsShown() then return end
+	if not f or not f:IsShown() or not box then return end
+	local ea = Baked.earlyA or 1                    -- (the early tiles' share of the frame's alpha: ApplyDetail)
 	for _, t in ipairs(Baked.tiles) do
-		local near = not box or (t.u1 > box[1] and t.u0 < box[3] and t.v1 > box[2] and t.v0 < box[4])
+		local near = (not t.early or ea > 0) and t.u1 > box[1] and t.u0 < box[3] and t.v1 > box[2] and t.v0 < box[4]
 		if near and not t.tex then
 			t.tex = f:CreateTexture(nil, "ARTWORK")
-			local ok = t.tex:SetTexture(Baked.path .. t.name, nil, nil, "TRILINEAR")
+			local ok = t.tex:SetTexture(t.dir .. t.name, nil, nil, "TRILINEAR")
 			t.tex:SetTexCoord(Baked.inset, 1 - Baked.inset, Baked.inset, 1 - Baked.inset)
 			t.tex:SetDesaturation(Baked.desat)
 			Record(t.tex, t.x, t.y, t.size, t.size)
+			S.FadeIn(t.tex)                         -- (in over the continent's art, not popping in)
 			t.shown = true
 			-- (a tile the game can't find draws as a solid green square, the size of a zone or more: #349,
 			-- #353, an install that hasn't got them, or a game not restarted since. That one's left out; a few
@@ -3472,7 +3770,18 @@ function Baked.Cull()
 		end
 		if t.tex and not t.missing and t.shown ~= near then
 			t.shown = near
+			-- (its anchor too, while it's off: hidden, it'd still be laid out on every frame of a pan or zoom, and
+			-- with the live layers taking over later, more of the tiles are made in a zoom out)
+			if near then
+				if not t.tex:GetPoint() then PlaceRecord(t.tex.omRec) end
+			else
+				t.tex:ClearAllPoints()
+			end
 			t.tex:SetShown(near)
+		end
+		if t.early and t.tex and t.a ~= ea then
+			t.a = ea
+			S.SetAlphaSoft(t.tex, ea)   -- (toward it, if the tile is still fading in: S.FadeIn)
 		end
 	end
 end
@@ -3569,9 +3878,9 @@ cities.Dim = function()
 				e[1]:SetVertexColor(r, g, b, 1)
 				e[1]:SetDesaturation(dark and math.max(desat, D[4]) or desat)
 			end
-			if c.bannerTex then
-				c.bannerTex:SetVertexColor(dark and D[1] or 1, dark and D[2] or 1, dark and D[3] or 1, 1)
-				c.bannerTex:SetDesaturation(dark and D[4] or 0)
+			for _, tex in ipairs(c.bannerTexs or NONE) do
+				tex:SetVertexColor(dark and D[1] or 1, dark and D[2] or 1, dark and D[3] or 1, 1)
+				tex:SetDesaturation(dark and D[4] or 0)
 			end
 		end
 	end
@@ -3625,7 +3934,7 @@ end
 function Shade.Places.Frame(e, how)
 	local b = e.box
 	local x, y, w, h = b[1] * W, b[2] * H, (b[3] - b[1]) * W, (b[4] - b[2]) * H
-	local f = CreateFrame("Frame", nil, how == "hide" and tilesRoot or shadeRoot)
+	local f = S.NewFrame("Frame", how == "hide" and tilesRoot or shadeRoot)
 	f:SetAllPoints(root)
 	f:SetFrameLevel(how == "hide" and S.artTop - 6 or shadeRoot:GetFrameLevel())
 	local mask = f:CreateMaskTexture()

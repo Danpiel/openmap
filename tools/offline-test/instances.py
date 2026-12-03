@@ -30,12 +30,12 @@ class InstanceTests(unittest.TestCase):
             inside, kind = false, 'none'
         """)
         helpers = STITCH[STITCH.index('local places ='):STITCH.index('-- the menu\'s Icon size:')]
-        for name in ('PinSet', 'SetPinSetOn'):
+        for name in ('NewFrame', 'PinSet', 'SetPinSetOn'):
             helpers += re.search(r'function S\.' + name + r'\(.*?\nend\n', STITCH, re.S).group()
         self.lua.execute(helpers)
         self.lua.execute(re.search(r'function mod:RefreshInstancePins\(.*?\nend\n', WORLD, re.S).group())
         self.lua.execute("""
-            affected = { 'friends', 'friendzones', 'boats', 'zeppelins', 'routes', 'flight', 'route', 'quests' }
+            affected = { 'friends', 'friendzones', 'boats', 'zeppelins', 'routes', 'flight', 'route', 'quests', 'questoffers' }
             preserved = { 'group', 'waypoint', 'ping', 'userpins', 'sketch', 'dungeons', 'needroll' }
             for _, keys in ipairs({ affected, preserved }) do
                 for _, key in ipairs(keys) do S.PinSet(key, 0) end
@@ -526,16 +526,23 @@ class InstanceHostTests(unittest.TestCase):
         coords = re.search(r'local function UpdateCoords\(.*?\nend\n', extras, re.S).group()
         self.lua.execute("""
             local throttle = 0
-            local bar = { player = { at = {} }, cursor = {} }
+            local bar = { player = { at = {} }, cursor = { shown = true } }
             function bar.player.at:SetText(text) self.text = text end
             function bar.cursor:GetParent() return self end
-            function bar.cursor:Hide() self.hidden = true end
+            function bar.cursor:IsShown() return self.shown end
+            function bar.cursor:SetShown(shown) self.shown = shown end
+            local refreshes = 0
+            function mod.RefreshBottomFavorites(cursorOnly)
+                assert(cursorOnly)
+                refreshes = refreshes + 1
+            end
             -- No C_Map: querying coordinates underneath the overlay would fail.
         """ + coords + """
             inside, kind = true, 'party'
             State(947)
             UpdateCoords(nil, 0.1)
-            assert(bar.player.at.text == '' and bar.cursor.hidden)
+            UpdateCoords(nil, 0.1)
+            assert(bar.player.at.text == '' and not bar.cursor:IsShown() and refreshes == 1)
         """)
 
 

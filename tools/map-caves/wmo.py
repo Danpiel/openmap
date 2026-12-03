@@ -40,6 +40,7 @@ REVIEWED = {
     "world/wmo/autogen-names/unknown/21067.wmo", "world/wmo/autogen-names/hyjal/19312.wmo",
     "world/wmo/autogen-names/unknown/21654.wmo", "world/wmo/autogen-names/winterspring/21137.wmo",
     "world/wmo/autogen-names/unknown/20606.wmo", "world/wmo/autogen-names/blackmawhold/21177.wmo",
+    "world/wmo/autogen-names/unknown/20786.wmo",  # Chogg'Zac's cave in Sunnyglade
     "world/wmo/cataclysm/twilighthighlands/th_obsidianblackdragonshrine.wmo",
 }
 

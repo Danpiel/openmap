@@ -610,6 +610,9 @@ function mod.SketchInk()
 	return { ink[2], ink[3], ink[4] }
 end
 function mod.SketchPin() return drawing and forPin or nil end
+-- the width chosen (px), and every ink and width: Dungeons.lua's pen bar picks from them (#333)
+function mod.SketchNib() return NIBS[mod.db.sketch.size] or NIBS[2] end
+mod.SketchInks, mod.SketchNibs = INKS, NIBS
 
 -- the quill up (on) or down; `pin`: what's drawn is attached to that map pin, and `dock` (its card) has
 -- the tray right under it, one card for the pin and its drawing. `sess`: a drawing for something else

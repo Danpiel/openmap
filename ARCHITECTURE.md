@@ -130,13 +130,20 @@ a generation check discards callbacks from a previous opening. No map ID is forc
 
 **Baked zones** (`Data/ZoneArt.lua`, `MapZones/`, from `render.py --bake-zones`): the zone
 layers above (base art, overlays, their colour-match copies, the interiors, the gaps' finer
-maps) composited offline onto the world in 512-px tiles at 16 px per world unit. At the
+maps) composited offline onto the world in 512-px tiles at 16 px per world unit (the art's colour sampled with a
+cubic spline: bilinear there and again on screen, they kept about 80% of the zones' own sharpness). At the
 settings they're baked at (colour match and desaturation at their defaults, unexplored areas
 not hidden) they're drawn instead of the live zone layers, a few dozen tiles where the live
 layers are hundreds of masked textures, until the view passes the tiles' own pixels; then
-the live layers take over (`Baked.FADE`, in screen px per tile px), tile by tile near the view.
+the live layers take over (`Baked.FADE`, in screen px per tile px), tile by tile near the view. Most zones'
+own art is 7 to 13 px per world unit, under the tiles' 16, so the tiles carry them about as sharp as the live
+layers would and those zones hand over against `ns.MapZoneArt.handPx` (32), twice as far in. The nine whose art
+is finer (`ns.MapZoneArt.finer`) hand over at the tiles' own px, as do the tiles over them and the zones those
+tiles share (`Baked.Early`); English only.
 The tiles carry the art's lettering: they're drawn on an English client, or on one whose language has
-its own set baked from its own art (`MapZones/<locale>/`, `ns.MapZoneArt.locales`: `Baked.lettered`);
+its own set baked from its own art (`MapZones/<locale>/`, `ns.MapZoneArt.locales`: `Baked.lettered`;
+the set's tiles that are byte for byte the English one are left out and drawn from `MapZones/`:
+`ns.MapZoneArt.shared`, each tile's `dir`);
 any other client draws the live layers at every zoom.
 Drawn at `1 - (1 - d)^2` for the zone detail's fade `d`, as strong as the live layers stacked.
 The live layers come on at full under the tiles a little before the hand-over (`Baked.WARM`),
@@ -220,6 +227,15 @@ Fed the view (centre, half extents, zoom) on every pan and zoom (`S.SetView`):
   surface over them: there the game's minimap of the city inside (its WMO's pictures,
   `Data/CaveMinimap.lua`'s `MapCityMinimap`, `tools/map-caves/minimap.py`) goes over the city's map
   instead, as strong, on the city's own frame.
+- **terrain view**: the same imagery at full strength up close, in place of the painted map
+  (`terrainView`; the menu's Up close row and Options; where the smaller copies exist, WoW Forever's).
+  `terrainAll` shows it from the whole-world view too, not only up close: "Terrain view from the whole world" in the
+  menu's The map and Options turns it on, and can be starred onto the map's buttons (the tray's row or
+  the edge rail) like any other setting. The painted map stays only where the
+  imagery has no land: the open sea. Where the imagery covers the map (up close, or everywhere with
+  `terrainAll`), the zones' art, the baked tiles and their colour-matched copies aren't drawn, so the map
+  pays for the imagery alone; further out the painted map leads and the imagery mixes in over it. Cities
+  follow Minimap detail in major cities; underground cities still show the game's minimap of the city inside.
 - **soften + grain**: a five-tap blur of the zones in view (four offset copies, built
   lazily), and `MapGrain` + `MapTooth` over the art in two crossfaded octaves so the grain
   keeps its size on screen.
@@ -230,7 +246,13 @@ Fed the view (centre, half extents, zoom) on every pan and zoom (`S.SetView`):
   view, once the zoom is deep enough (`UNDER_ZOOM`), fully at about half; the surface dims round
   the one you're centred on. Over a cave the zoom goes on past the deepest setting until its map
   fills the view (`WorldMap.lua`'s `MaxZoomAt`: at the deepest zoom most caves are a speck).
-  Entrance icons glide down into theirs.
+  Entrance icons glide down into theirs. Where the map would open centred on you (`Nav.lua`'s
+  `SavedView`: Center on player, keeping the zoom or not, and Remember while visible or Always remember
+  with no view of their own to put back), indoors in a cave's box it opens further in if that's where the
+  cave's map is up (`S.CaveZoomAt`: the smallest box holding you; a floor that doesn't surface by itself
+  stands for its place's first). Keeping the zoom, the one kept for after is the one it'd have opened at
+  (`caveKept`), not the cave's. WoW Forever's map tables have no cave maps, so the game puts you in the
+  zone, whose fit left the cave a speck.
 
 ## The rest of `Map/`
 
@@ -349,7 +371,8 @@ Fed the view (centre, half extents, zoom) on every pan and zoom (`S.SetView`):
   (flights, pins, the waypoint, the quill, the report, the menu), and the quests in your log
   (`Quests.lua`: with the view on, Blizzard's pins for them are on its map under it, unseen, so every quest is
   OpenMap's icon, the zone that map is on too, and a click doesn't open Blizzard's quest log; the quests to
-  start there, a "!" each, are `C_QuestLine.GetAvailableQuestLines` for the zone that map is on). The controller is read, not bound:
+  start, a "!" each, are `C_QuestLine.GetAvailableQuestLines` for every zone, as on the usual map, where the zone
+  Blizzard's map is on keeps its own). The controller is read, not bound:
   the right stick from `C_GamePad` (`mod.PadStickTilt`), Blizzard's cursor where it is, A and X after
   Blizzard's own (on its map underneath, unseen). OpenMap's controls under the cursor are entered and
   pressed through `Gamepad.lua` (`PadControlAt`, `PadPress`, `PadWheelAt`: the right stick as their

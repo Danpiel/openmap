@@ -12,6 +12,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2] / "OpenMap"
 API = (ROOT / "API.lua").read_text(encoding="utf-8")
 PANEL = (ROOT / "Map" / "Panel.lua").read_text(encoding="utf-8")
+EXTRAS = (ROOT / "Map" / "Extras.lua").read_text(encoding="utf-8")
 
 
 def chunk(src, pattern):
@@ -101,7 +102,10 @@ class MenuToggleTests(unittest.TestCase):
         self.assertEqual(self.lua.eval("refreshed"), before + 1)
 
     def test_version_5(self):
-        self.assertIn("local API = { major = 1, version = 5 }", API)
+        # (version 5 brought these; later ones only add)
+        m = re.search(r"local API = \{ major = 1, version = (\d+) \}", API)
+        self.assertIsNotNone(m)
+        self.assertGreaterEqual(int(m.group(1)), 5)
 
 
 
@@ -156,6 +160,109 @@ class MinimapAlwaysTests(unittest.TestCase):
                     for a in f(mix, wn, fine):
                         self.assertTrue(0 <= a <= 1 + 1e-9, (mix, wn, fine, a))
 
+
+
+class FavouriteLayoutTests(unittest.TestCase):
+    def setUp(self):
+        from lupa.lua51 import LuaRuntime
+        self.lua = LuaRuntime(unpack_returned_tuples=True)
+        bounds = EXTRAS[EXTRAS.index("local NUMBERS ="):EXTRAS.index("local function SetUpCoords(")]
+        rail_geometry = PANEL[PANEL.index("local rail\n"):PANEL.index("function mod.PlaceDungeonTabsFrame(")]
+        room = chunk(PANEL, r"\nlocal function Room\(\)\n.*?\nend\n")
+        tile_size = chunk(PANEL, r"\nlocal FAV = .*?\n")
+        rail_refresh = chunk(PANEL, r"\nRefreshRail = function\(\)\n.*?\nend\n")
+        favourites_refresh = chunk(PANEL, r"\nRefreshFavorites = function\(\)\n.*?\nend\n")
+        self.lua.execute("""
+            local function noop() end
+            local frame = {}
+            function frame:SetPoint(_, _, _, x) self.x = x end
+            function frame:SetSize(w, h) self.w, self.h = w, h end
+            function frame:SetWidth(w) self.w = w end
+            function frame:GetWidth() return self.w end
+            function frame:GetLeft() return self.left end
+            function frame:GetRight() return self.left + self.w end
+            function frame:GetParent() return self.parent end
+            function frame:IsShown() return self.shown end
+            function frame:SetShown(shown) self.shown = shown and true or false end
+            function frame:Show() self:SetShown(true) end
+            function frame:Hide() self:SetShown(false) end
+            frame.ClearAllPoints, frame.SetRotation, frame.SetTexture = noop, noop, noop
+            frame.SetScript, frame.RegisterForClicks = noop, noop
+            local function Frame(left, width)
+                local icon = setmetatable({}, { __index = frame })
+                return setmetatable({left = left, w = width, shown = true, icon = icon}, { __index = frame })
+            end
+            local function CountShown(buttons)
+                local count = 0
+                for _, b in ipairs(buttons) do if b:IsShown() then count = count + 1 end end
+                return count
+            end
+            local d = {}
+            local map, sc = Frame(), Frame(100, 480)
+            local quest, player, cursor = Frame(550), Frame(470), Frame(390)
+            map.SidePanelToggle = quest
+            local bar = Frame()
+            bar.player, bar.cursor = Frame(), Frame()
+            bar.player.parent, bar.cursor.parent = player, cursor
+            local toggle, trayArrow, favBar = Frame(100, 20), Frame(134, 20), Frame(160)
+            function favBar:SetPoint(_, relative, _, x) self.left = relative:GetRight() + x end
+            local railFixture = Frame()
+            railFixture.main, railFixture.arrow, railFixture.favs = Frame(), Frame(), {}
+            local byId = {}
+            mod = { db = { favorites = {}, mapButtons = true, trayOpen = true } }
+            for i = 1, 12 do mod.db.favorites[i], byId[i] = i, { id = i } end
+            local function Entries() return byId end
+            local LightToggle, PlaceToggle, ShowIcon, SetLit, State = noop, noop, noop, noop, noop
+            local RailTab, Tile = Frame, Frame
+            local RefreshRail, RefreshFavorites
+        """ + bounds + room + tile_size + rail_geometry + rail_refresh + favourites_refresh + """
+            rail = railFixture
+            function Row(questShown, coordsShown, cursorShown)
+                quest:SetShown(questShown) bar:SetShown(coordsShown) cursor:SetShown(cursorShown)
+                mod.db.tabRail = false
+                RefreshFavorites()
+                local count = CountShown(favBar.buttons)
+                return count, favBar.left + favBar.buttons[count].x + FAV
+            end
+            function Rail(at, playerLeft, cursorShown)
+                player.left = playerLeft
+                cursor:SetShown(cursorShown)
+                mod.db.tabRail, mod.db.railPos = true, { edge = 'bottom', at = at }
+                RefreshFavorites()
+                return sc.left + rail.main.x + rail.main.w / 2, rail.dir, rail.arrow:IsShown(), CountShown(rail.favs)
+            end
+            function NarrowRowWithFirstFavourite()
+                bar:Hide()
+                quest.left = 195
+                mod.db.favorites = {}
+                RefreshFavorites()
+                mod.db.favorites = { 1 }
+                RefreshFavorites()
+                return CountShown(favBar.buttons)
+            end
+        """)
+        self.row = self.lua.eval("Row")
+        self.rail = self.lua.eval("Rail")
+
+    def test_row_stops_at_the_visible_bottom_controls(self):
+        self.assertEqual(self.row(False, False, False), (11, 570))   # map edge
+        self.assertEqual(self.row(True, False, False), (10, 532))     # quest log
+        self.assertEqual(self.row(True, True, False), (8, 456))       # player coordinates
+        self.assertEqual(self.row(True, True, True), (6, 380))        # cursor coordinates
+
+    def test_first_favourite_uses_the_rows_visible_anchor(self):
+        self.assertEqual(self.lua.eval("NarrowRowWithFirstFavourite()"), 0)
+
+    def test_bottom_rail_clears_the_player_readout_with_or_without_the_cursor(self):
+        self.assertEqual(self.rail(0.95, 470, False), (464, -1, True, 7))
+        self.assertEqual(self.rail(0.95, 470, True), (464, -1, True, 7))
+
+    def test_bottom_rail_uses_the_larger_usable_side_and_omits_controls_that_wont_fit(self):
+        self.assertEqual(self.rail(0.46, 470, False)[1], -1)
+        right, _, arrow_shown, favourites = self.rail(0.95, 196, False)
+        self.assertLessEqual(right, 190)
+        self.assertFalse(arrow_shown)
+        self.assertEqual(favourites, 0)
 
 
 class EscapeListTests(unittest.TestCase):

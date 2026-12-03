@@ -228,7 +228,7 @@ class SourcesTests(unittest.TestCase):
                     if kind == 2 then return { { mapID = 1414, name = "Kalimdor" } } end
                     return { { mapID = 1429, name = "Elwynn Forest" }, { mapID = 1411, name = "Durotar" } }
                 end,
-                GetAreaInfo = function(id) return ({ [87] = "Goldshire", [362] = "Razor Hill" })[id] end,
+                GetAreaInfo = function(id) return ({ [87] = "Goldshire", [362] = "Razor Hill", [2257] = "Deeprun Tram" })[id] end,
             }
             S = { WORLD = 947 }
             function S.Rect(id) local r = rects[id] if r then return r[1], r[2], r[3], r[4] end end
@@ -249,6 +249,7 @@ class SourcesTests(unittest.TestCase):
                 instances = { { 0, 100, 200, { { 36, "Deadmines", false, 17, 26 } } } },
                 transports = { { "boat", "Booty Bay - Ratchet", 1, 10, 20, 0, 30, 40 }, { "boat", "Booty Bay - Ratchet", 0, 30, 40, 1, 10, 20 },
                     { "airship", "To Zephras Isle", 2991, 1, 1, 1, 50, 60 } },
+                ways = { { 369, 2257, "Deeprun Tram", 0, 300, 400 } },
             }
             ns.MapCaves = { [2] = { "Burning Blade Coven", 1, 200, 400, 210, 420 } }
             ns.MapExplore = { achievements = { [776] = { 1429, 1 } }, pieces = { [1] = { ["a"] = { 776, { 87 }, 0.5, 0.5 } } } }
@@ -304,6 +305,8 @@ class SourcesTests(unittest.TestCase):
         self.assertIn(("Excavation Site: Wetlands", "Area"), self.found("excavation"))
         self.assertIn(("Burning Blade Coven", "Cave"), self.found("blade"))
         self.assertIn(("Innkeepers", "Townsfolk"), self.found("innkeep"))
+        # a map of its own that isn't an instance, at its way in, by its area's name (#131)
+        self.assertIn(("Deeprun Tram", "Area"), self.found("tram"))
         # a boat's route: one entry, both docks pinged and shown together; an airship off the stitched map: its dock here only
         self.assertEqual(self.found("booty"), [("Booty Bay - Ratchet", "Boat")])
         self.lua.execute("Go(mod.SearchResults('booty')[1][1])")

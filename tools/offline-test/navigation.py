@@ -16,11 +16,6 @@ class NavigationTests(unittest.TestCase):
             mod = { defaults = {}, db = {}, char = {} }
             ns = {
                 MapStitch = { Rect = function() return 0, 1, 0, 1 end },
-                Safe = {
-                    Call = function(fn, ...) if fn then return fn(...) end end,
-                    XY = function(p) return p.x, p.y end,
-                    IsSecret = function() return false end,
-                },
                 L = setmetatable({}, { __index = function(_, key) return key end }),
             }
             function ns:GetModule() return mod end
@@ -37,12 +32,11 @@ class NavigationTests(unittest.TestCase):
             function mod.IsStitched() return true end
             function mod.FitZoom() return 8 end
             function mod.Glide(u, v, zoom) target = { u, v, zoom } end
-            function ns:Print() end
+            function ns:Print(text) message = text end
         """)
-        # Core.lua's own Safe.Finite (the views' guard against NaN: #260 #261)
+        # Use the same secret-safe position reads and finite checks as in game.
         core = (ROOT / "Core.lua").read_text(encoding="utf-8")
-        start = core.index("function Safe.Finite(")
-        self.lua.execute("local Safe = ns.Safe\n" + core[start:core.index("\nend\n", start) + 5])
+        self.lua.execute(core[core.index("local Safe = {}"):core.index("-- Events:")])
         self.lua.execute((ROOT / "Map/Nav.lua").read_text(encoding="utf-8"),
                          "OpenMap", self.lua.globals().ns)
         self.lua.execute("""
@@ -99,7 +93,7 @@ class NavigationTests(unittest.TestCase):
     def test_visible_mode_checks_both_axes_across_zones(self):
         self.lua.execute("""
             mod.db.reopenView = 'visible'
-            mod:OnMapHidden()
+            mod.RememberView(mod.ViewNow())
             zone = 2
             assert(mod.SavedView() == .5)
             playerU = .61
@@ -119,7 +113,7 @@ class NavigationTests(unittest.TestCase):
             for _, mode in ipairs({ 'visible', 'player', 'zoom', 'inzone' }) do
                 mod.db.reopenView = mode
                 playerU = .5
-                mod:OnMapHidden()
+                mod.RememberView(mod.ViewNow())
                 playerU = nil
                 local u, v, zoom = mod.SavedView()
                 assert(u == .5 and v == .5 and zoom == 4, mode)
@@ -134,7 +128,7 @@ class NavigationTests(unittest.TestCase):
     def test_always_mode_restores_across_zones_outside_previous_view(self):
         self.lua.execute("""
             mod.db.reopenView = 'always'
-            mod:OnMapHidden()
+            mod.RememberView(mod.ViewNow())
             playerU = .8
             assert(mod.SavedView() == .5)
             zone = 2
@@ -149,13 +143,11 @@ class NavigationTests(unittest.TestCase):
             local F = ns.Safe.Finite
             assert(F(1, 0, -2.5) and not F(0 / 0) and not F(1 / 0) and not F(-1 / 0) and not F(nil) and not F(1, 0 / 0))
             mod.db.reopenView = 'always'
-            mod:OnMapHidden()
-            function mod.ViewNow() return 0 / 0, 0 / 0, 46.58 end
-            mod:OnMapHidden()
+            mod.RememberView(mod.ViewNow())
+            mod.RememberView(0 / 0, 0 / 0, 46.58)
             local u, v, zoom = mod.SavedView()
             assert(u == .5 and v == .5 and zoom == 4)
-            function mod.ViewNow() return .5, .5, 1 / 0 end
-            mod:OnMapHidden()
+            mod.RememberView(.5, .5, 1 / 0)
             u, v, zoom = mod.SavedView()
             assert(zoom == 4)
         """)
@@ -164,7 +156,7 @@ class NavigationTests(unittest.TestCase):
         # (#143: the zone you're in, in the middle at its fitting zoom, wherever you are in it)
         self.lua.execute("""
             mod.db.reopenView = 'inzone'
-            mod:OnMapHidden()
+            mod.RememberView(mod.ViewNow())
             playerU, playerV = .8, .7
             local u, v, zoom = mod.SavedView()
             assert(u == .5 and v == .5 and zoom == 8)
@@ -175,7 +167,7 @@ class NavigationTests(unittest.TestCase):
     def test_player_mode_never_restores(self):
         self.lua.execute("""
             mod.db.reopenView = 'player'
-            mod:OnMapHidden()
+            mod.RememberView(mod.ViewNow())
             playerU, playerV = .8, .7
             local u, v, zoom = mod.SavedView()
             assert(u == playerU and v == playerV and zoom == 8)
@@ -189,12 +181,184 @@ class NavigationTests(unittest.TestCase):
             assert(u == playerU and v == playerV and zoom == 8)
         """)
 
+    # in a cave the map draws underground: Close.lua's S.CaveZoomAt stood in for (the zoom where its map is up,
+    # for a view of half extents hu, hv at zoom 1), and the game's IsIndoors
+    CAVE = """
+        indoors, caveZoom = true, 60
+        function IsIndoors() return indoors end
+        function ns.MapStitch.CaveZoomAt(u, v, hu, hv) asked = { u, v, hu, hv } return caveZoom end
+    """
+
+    def test_in_a_cave_the_map_opens_where_its_map_is_up(self):
+        # (WoW Forever's map tables have no cave maps: you're in the zone, whose fit left the cave a speck)
+        self.lua.execute(self.CAVE + """
+            function mod.ViewHalfExtents(zoom) return .4 / zoom, .2 / zoom end
+            mod.db.reopenView = 'player'
+            playerU, playerV = .8, .7
+            local u, v, zoom = mod.SavedView(1)
+            assert(u == playerU and v == playerV and zoom == 60, tostring(zoom))
+            assert(asked[1] == .8 and asked[2] == .7 and asked[3] == .4 and asked[4] == .2, 'the view at zoom 1')
+            indoors, asked = false, nil             -- on the ground over it: the zone, no cave looked for
+            assert(select(3, mod.SavedView(1)) == 8 and asked == nil)
+            indoors, caveZoom = true, nil           -- indoors with no cave (an inn): the zone
+            assert(select(3, mod.SavedView(1)) == 8)
+            caveZoom = 0 / 0                        -- (the map 0 px across yet: never a view that isn't one, #260)
+            assert(select(3, mod.SavedView(1)) == 8)
+            caveZoom = 1 / 0
+            assert(select(3, mod.SavedView(1)) == 8)
+            caveZoom = 5                            -- (up at the zone's fit already: never further out than that)
+            assert(select(3, mod.SavedView(1)) == 8)
+            caveZoom = 60
+            assert(mod.SavedView(999) == nil)       -- a map put up for a quest: as Blizzard shows it
+            mod.RememberView(mod.ViewNow())
+            assert(mod.SavedView(nil, true) == nil) -- (not put up again a frame later: OnMapShown's, saved views only)
+        """)
+
+    def test_in_a_cave_the_other_choices_stand(self):
+        # (your zone, always remember: as chosen; remember while visible opens on you, in a cave where its map
+        # is up, only once you're out of the view it kept)
+        self.lua.execute(self.CAVE + """
+            playerU, playerV = .5, .5
+            mod.RememberView(mod.ViewNow())                       -- (the view kept: .5, .5 at 4)
+            mod.db.reopenView = 'inzone'
+            local u, v, zoom = mod.SavedView(1)
+            assert(u == .5 and v == .5 and zoom == 8, 'your zone: ' .. zoom)
+            mod.db.reopenView = 'always'
+            playerU = .9
+            u, v, zoom = mod.SavedView(1)
+            assert(u == .5 and zoom == 4, 'always remember: ' .. zoom)
+            mod.db.reopenView = 'visible'
+            playerU = .55                           -- (still in the view kept)
+            u, v, zoom = mod.SavedView(1)
+            assert(u == .5 and zoom == 4, 'remember while visible: ' .. zoom)
+            playerU = .9                            -- (out of it: on you)
+            u, v, zoom = mod.SavedView(1)
+            assert(u == .9 and zoom == 60, 'on you, in the cave: ' .. zoom)
+        """)
+
+    def test_keep_zoom_in_a_cave_opens_where_its_map_is_up_and_keeps_yours(self):
+        # (Center on player, keep zoom: further in for a cave too; the zoom kept for after it stays yours, the
+        # cave's would stay on outside it)
+        self.lua.execute(self.CAVE + """
+            mod.db.reopenView = 'zoom'
+            view = { .5, .5, 4 }
+            function mod.ViewNow() return view[1], view[2], view[3] end
+            assert(select(3, mod.SavedView(1)) == 60, 'none kept yet: the cave')
+            view[3] = 60 mod.RememberView(mod.ViewNow())
+            indoors = false
+            assert(select(3, mod.SavedView(1)) == 8, 'out of it: the fit it would have opened at')
+            view[3] = 10 mod.RememberView(mod.ViewNow())          -- (a zoom of yours kept: 10)
+            indoors = true
+            assert(select(3, mod.SavedView(1)) == 60, 'in the cave')
+            assert(select(3, mod.SavedView(nil, true)) == 60, 'put back a frame later as it opened (OnMapShown)')
+            view[3] = 60 mod.RememberView(mod.ViewNow())
+            assert(select(3, mod.SavedView(1)) == 60, 'in the cave again')
+            view[3] = 60 mod.RememberView(mod.ViewNow())
+            mod.db.reopenView = 'always'
+            assert(select(3, mod.SavedView(1)) == 60, 'always remember: the view it closed at')
+            mod.db.reopenView = 'zoom'
+            indoors = false
+            assert(select(3, mod.SavedView(1)) == 10, 'out of it: yours again')
+            view[3] = 100 mod.RememberView(mod.ViewNow())         -- (yours further in than the cave's: yours, and kept as it closes)
+            indoors = true
+            assert(select(3, mod.SavedView(1)) == 100, 'yours, further in')
+            view[3] = 120 mod.RememberView(mod.ViewNow())
+            indoors = false
+            assert(select(3, mod.SavedView(1)) == 120, 'the zoom it closed at')
+            indoors, caveZoom = true, 200           -- (a cave further in than yours: the cave's)
+            assert(select(3, mod.SavedView(1)) == 200, 'a cave further in')
+            view[3] = 200 mod.RememberView(mod.ViewNow())
+            assert(mod.SavedView(999) == nil)       -- then a map opened for a quest, zoomed there: that zoom kept
+            view[3] = 30 mod.RememberView(mod.ViewNow())
+            indoors = false
+            assert(select(3, mod.SavedView(1)) == 30, "after a quest's map: the zoom it closed at")
+        """)
+
     def test_find_me_can_preserve_zoom(self):
         self.lua.execute("""
             mod:FindMe(true)
             assert(target[1] == playerU and target[2] == playerV and target[3] == 4)
             mod:FindMe()
             assert(target[3] == 8)
+        """)
+
+    def test_existing_hearthstone_name_does_not_pick_a_map_position(self):
+        self.lua.execute("""
+            GetBindLocation = function() return 'Thunderbrew Distillery' end
+            local function unexpected() error('looked up a point from its name alone') end
+            ns.MapStitch.Rect, C_Map.GetBestMapForUnit = unexpected, unexpected
+            assert(mod.HearthstoneTip() == 'Hearthstone bound to Thunderbrew Distillery.')
+            mod:FindHearthstone()
+            assert(not target and not mod.char.hearthstone)
+            assert(message:find('Thunderbrew Distillery', 1, true) and message:find('Position unknown', 1, true))
+            GetBindLocation = function() return '' end
+            mod:FindHearthstone()
+            assert(not target and message == mod.HearthstoneTip() and message:find('unavailable'))
+        """)
+
+    def test_hearthstone_rebind_and_character_switch(self):
+        self.lua.execute("""
+            local name, first = 'An Inn', mod.char
+            GetBindLocation = function() return name end
+            local S = ns.MapStitch
+            function S.PinSet(kind) return kind end
+            function S.ClearPinSet() end
+            function S.AddPin(set, u, v)
+                assert(set == 'ping')
+                ping = { u, v }
+                return { EnableMouse = function(_, on) assert(not on) end }
+            end
+            C_Timer = { NewTimer = function(_, _) return { Cancel = function() end } end }
+            function mod.ToWorld(id, x, y) return id / 10 + x / 10, y end
+
+            mod:RememberHearthstone() -- before the map has been built
+            mod:BuildNav()
+            local function check(id, x, y)
+                mod:FindHearthstone()
+                local u, v = mod.ToWorld(id, x, y)
+                assert(target[1] == u and target[2] == v)
+                assert(ping[1] == u and ping[2] == v)
+                assert(not mod.db.hearthstone)
+            end
+            zone, playerU, playerV = 2, .2, .4
+            check(1, .5, .5)
+
+            mod.char = {}
+            target, ping = nil, nil
+            mod:FindHearthstone() -- same name, different character
+            assert(not target and not ping)
+            mod:RememberHearthstone()
+            check(2, .2, .4)
+            mod.char = first
+            check(1, .5, .5)
+
+            mod:RememberHearthstone() -- same name, different place
+            check(2, .2, .4)
+            name, zone, playerU = 'Another Inn', 3, .7
+            mod:RememberHearthstone()
+            check(3, .7, .4)
+            assert(mod.HearthstoneTip() == 'Hearthstone bound to Another Inn.')
+
+            name, target, ping = 'A bind changed while OpenMap was off', nil, nil
+            mod:FindHearthstone()
+            assert(not target and not ping and not mod.char.hearthstone)
+        """)
+
+    def test_unavailable_hearthstone_coordinates_clear_the_old_point(self):
+        self.lua.execute("""
+            GetBindLocation = function() return 'An Inn' end
+            local secret = {}
+            function issecretvalue(value) return value == secret end
+            for _, x in ipairs({ 0 / 0, math.huge, -0.5, 1.5, secret, false, 0 }) do
+                playerU, playerV = .5, .5
+                mod:RememberHearthstone()
+                assert(mod.char.hearthstone)
+                playerU, playerV = x, 0
+                mod:RememberHearthstone()
+                assert(not mod.char.hearthstone)
+                mod:FindHearthstone()
+                assert(not target and message:find('Position unknown', 1, true))
+            end
         """)
 
     def test_map_menu_choices_are_exclusive(self):
@@ -230,6 +394,47 @@ class NavigationTests(unittest.TestCase):
                 selected[3](false)
                 assert(selected[2]()) -- the current choice cannot be deselected
             end
+        """)
+
+    def test_terrain_rows_and_star(self):
+        # (#268) all-zoom belongs to The map, not Up close, and is starred onto the map's
+        # buttons like any other setting; there is no separate toggle setting
+        self.lua.execute("ns.MapMinimapLOD = { [0] = {}, [1] = {} }")
+        self.lua.execute((ROOT / "Map/Panel.lua").read_text(encoding="utf-8"),
+                         "OpenMap", self.lua.globals().ns)
+        self.lua.execute("""
+            local function upvalue(fn, wanted)
+                for i = 1, 100 do
+                    local name, value = debug.getupvalue(fn, i)
+                    if name == wanted then return value end
+                    if not name then break end
+                end
+                error('Missing menu function: ' .. wanted)
+            end
+            local rows = upvalue(upvalue(mod.RefreshPanel, 'Fill'), 'Rows')()
+            local section, allRow, allSection
+            for _, row in ipairs(rows) do
+                if not row[2] then
+                    if row[1] == 'The map' then section = 'map' end
+                    if row[1] == 'Up close' then section = 'close' end
+                end
+                if row[1] == 'Terrain view from the whole world' then allRow, allSection = row, section end
+                assert(row[1] ~= 'Terrain toggle on the map', 'no separate toggle row')
+            end
+            assert(allRow and allSection == 'map', 'all-zoom is in The map')
+            assert(allRow.id == 'terrainAll', 'the row can be starred')
+            function mod:Refresh() end
+            mod.db.terrainAll, mod.db.terrainView = false, true
+            assert(allRow[2]() == false)
+            allRow[3](true)
+            assert(mod.db.terrainAll == true and mod.db.terrainView == true)
+            allRow[3](false)
+            assert(mod.db.terrainAll == false and mod.db.terrainView == true)
+            -- (starred, the row itself is the button: get/set are the setting's)
+            mod.db.favorites = { 'find', 'pin', 'terrainAll', 'quill' }
+            local entries = upvalue(upvalue(mod.RefreshPanel, 'RefreshFavorites'), 'Entries')
+            local fav = entries()['terrainAll']
+            assert(fav and fav[1] == 'Terrain view from the whole world' and fav.id == 'terrainAll')
         """)
 
 

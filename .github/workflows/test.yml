@@ -54,15 +54,21 @@ jobs:
       - run: python -P tools/offline-test/combatlayers.py
       - run: python -P tools/offline-test/taint.py
       - run: python -P tools/offline-test/cursor.py
+      - run: python -P tools/offline-test/highlight.py
       - run: python -P tools/offline-test/flights.py
       - run: python -P tools/offline-test/menutoggle.py
+      - run: python -P tools/offline-test/showing.py
+      - run: python -P tools/offline-test/padshowing.py
       - run: python -P tools/offline-test/search.py
+      - run: python -P tools/offline-test/pins.py
+      - run: python -P tools/offline-test/mappins.py
       # (WoW Forever's own data: its combat list, caves, painted gaps, sea chart, places to explore and battleground maps)
       - if: matrix.client == 'forever'
         run: |
           python -P tools/offline-test/combat.py
           python -P tools/offline-test/caves.py
           python -P tools/offline-test/explored.py
+          python -P tools/offline-test/gate.py
           python -P tools/offline-test/fog.py
           python -P tools/offline-test/chart.py
           python -P tools/offline-test/explore.py

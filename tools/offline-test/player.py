@@ -23,6 +23,7 @@ class PlayerTests(unittest.TestCase):
             function ApplyZoom() end
             function mod:UpdateBrightness() end
             function mod:RefreshInstancePins() end
+            function mod.RefreshZoneHighlight() end
             function mod.Unexplored() return 'show' end
             function InCombatLockdown() return combat end
             function hooksecurefunc(pin, key, callback)

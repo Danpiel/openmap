@@ -8,11 +8,37 @@
 local _, ns = ...
 local S = ns.MapStitch
 local mod = ns:GetModule("worldmap")
+local Safe = ns.Safe
+
+-- the game's own icon for a kind: the first of `atlases` this client has, else the first of
+-- `textures` it has (an Interface\Icons one cropped of its dark edge), else the trainer bubble
+local function Pick(atlases, textures, size)
+	for _, a in ipairs(atlases) do
+		if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(a) then return { atlas = a, size = size } end
+	end
+	for i, t in ipairs(textures) do
+		if not GetFileIDFromPath or GetFileIDFromPath(t) then
+			-- (without GetFileIDFromPath the first is taken unchecked: the next one if it's missing, S.Look)
+			local look = { texture = t, size = size, fallback = textures[i + 1] or "Interface\\GossipFrame\\TrainerGossipIcon" }
+			if t:find("\\Icons\\", 1, true) then look.coords = { 0.08, 0.92, 0.08, 0.92 } end
+			return look
+		end
+	end
+	return { texture = "Interface\\GossipFrame\\TrainerGossipIcon", size = size }
+end
+
+local MY_CLASS = select(2, UnitClass("player")) or "WARRIOR"
 
 -- kind -> look, the zoom it shows from, and what picks its NPCs
 local KINDS = {
 	{ key = "vendor", name = ns.L["Vendors"], flag = "VENDOR", zoom = 8,
 		look = { texture = "Interface\\GossipFrame\\VendorGossipIcon", size = 14 } },
+	-- ammo: the NPCs who sell arrows or bullets (the items' vendors in Questie's database, every
+	-- level of ammo, Questie's own list of them)
+	{ key = "ammo", name = ns.L["Ammo"], items = { 2512, 2515, 3030, 11285, 19316, 28053, 28056,
+		2516, 2519, 3033, 11284, 19317, 28060, 28061 }, zoom = 6,
+		look = Pick({ "Ammunition", "Mobile-Ammo" }, { "Interface\\Minimap\\Tracking\\Ammunition",
+			"Interface\\Icons\\INV_Ammo_Arrow_02", "Interface\\Icons\\INV_Ammo_Bullet_02" }, 20) },
 	{ key = "repair", name = ns.L["Repair"], flag = "REPAIR", zoom = 6,
 		look = { texture = "Interface\\Minimap\\Tracking\\Repair", fallback = "Interface\\GossipFrame\\VendorGossipIcon", size = 16 } },
 	{ key = "innkeeper", name = ns.L["Innkeepers"], flag = "INNKEEPER", zoom = 4,
@@ -26,9 +52,40 @@ local KINDS = {
 		look = { texture = "Interface\\Minimap\\Tracking\\Auctioneer", fallback = "Interface\\GossipFrame\\VendorGossipIcon", size = 16 } },
 	{ key = "stable", name = ns.L["Stable masters"], flag = "STABLEMASTER", zoom = 6,
 		look = { texture = "Interface\\Minimap\\Tracking\\StableMaster", fallback = "Interface\\GossipFrame\\PetitionGossipIcon", size = 16 } },
+	-- (your class's own icon: classicon-warrior ..., ClassIcon_Warrior ...)
 	{ key = "classTrainer", name = ns.L["Class trainers"], flag = "TRAINER", class = true, zoom = 6,
-		look = { texture = "Interface\\Minimap\\Tracking\\Class", fallback = "Interface\\GossipFrame\\TrainerGossipIcon", size = 16 } },
-	{ key = "profTrainer", name = ns.L["Profession trainers"], flag = "TRAINER", profession = true, zoom = 8,
+		look = Pick({ "classicon-" .. MY_CLASS:lower() },
+			{ "Interface\\Icons\\ClassIcon_" .. MY_CLASS:sub(1, 1) .. MY_CLASS:sub(2):lower(), "Interface\\Minimap\\Tracking\\Class" }, 18) },
+	-- hunters' pet trainers, out of the other trainers
+	{ key = "petTrainer", name = ns.L["Pet trainers"], flag = "TRAINER", pet = true, zoom = 6,
+		look = Pick({}, { "Interface\\Icons\\Ability_Hunter_BeastTraining", "Interface\\Icons\\Ability_Hunter_BeastCall" }, 18) },
+	-- profession trainers, one kind per profession (picked by subname, PROF_WORDS below); the
+	-- trainers that are neither a class's nor a profession's (riding, weapons, pets ...) after them
+	{ key = "prof_alchemy", name = ns.L["Alchemy"], flag = "TRAINER", prof = "alchemy", zoom = 6,
+		look = Pick({ "Mobile-Alchemy" }, { "Interface\\Icons\\Trade_Alchemy" }, 20) },
+	{ key = "prof_blacksmithing", name = ns.L["Blacksmithing"], flag = "TRAINER", prof = "blacksmithing", zoom = 6,
+		look = Pick({ "Mobile-Blacksmithing" }, { "Interface\\Icons\\Trade_BlackSmithing" }, 20) },
+	{ key = "prof_enchanting", name = ns.L["Enchanting"], flag = "TRAINER", prof = "enchanting", zoom = 6,
+		look = Pick({ "Mobile-Enchanting" }, { "Interface\\Icons\\Trade_Engraving" }, 20) },
+	{ key = "prof_engineering", name = ns.L["Engineering"], flag = "TRAINER", prof = "engineering", zoom = 6,
+		look = Pick({ "Mobile-Enginnering", "Mobile-Engineering" }, { "Interface\\Icons\\Trade_Engineering" }, 20) },
+	{ key = "prof_herbalism", name = ns.L["Herbalism"], flag = "TRAINER", prof = "herbalism", zoom = 6,
+		look = Pick({ "Mobile-Herbalism" }, { "Interface\\Icons\\Trade_Herbalism" }, 20) },
+	{ key = "prof_leatherworking", name = ns.L["Leatherworking"], flag = "TRAINER", prof = "leatherworking", zoom = 6,
+		look = Pick({ "Mobile-Leatherworking" }, { "Interface\\Icons\\Trade_LeatherWorking" }, 20) },
+	{ key = "prof_mining", name = ns.L["Mining"], flag = "TRAINER", prof = "mining", zoom = 6,
+		look = Pick({ "Mobile-Mining" }, { "Interface\\Icons\\Trade_Mining" }, 20) },
+	{ key = "prof_skinning", name = ns.L["Skinning"], flag = "TRAINER", prof = "skinning", zoom = 6,
+		look = Pick({ "Mobile-Skinning" }, { "Interface\\Icons\\INV_Misc_Pelt_Wolf_01" }, 20) },
+	{ key = "prof_tailoring", name = ns.L["Tailoring"], flag = "TRAINER", prof = "tailoring", zoom = 6,
+		look = Pick({ "Mobile-Tailoring" }, { "Interface\\Icons\\Trade_Tailoring" }, 20) },
+	{ key = "prof_cooking", name = ns.L["Cooking"], flag = "TRAINER", prof = "cooking", zoom = 6,
+		look = Pick({ "Mobile-Cooking" }, { "Interface\\Icons\\INV_Misc_Food_15" }, 20) },
+	{ key = "prof_fishing", name = ns.L["Fishing"], flag = "TRAINER", prof = "fishing", zoom = 6,
+		look = Pick({}, { "Interface\\Icons\\Trade_Fishing" }, 20) },   -- (the game's Mobile-Fishing emblem is faint on the map: the trade icon, cropped)
+	{ key = "prof_firstaid", name = ns.L["First Aid"], flag = "TRAINER", prof = "firstaid", zoom = 6,
+		look = Pick({ "Mobile-FirstAid" }, { "Interface\\Icons\\Spell_Holy_SealOfSacrifice" }, 20) },
+	{ key = "profTrainer", name = ns.L["Other trainers"], flag = "TRAINER", profession = true, zoom = 8,
 		look = { texture = "Interface\\Minimap\\Tracking\\Profession", fallback = "Interface\\GossipFrame\\TrainerGossipIcon", size = 14 } },
 	-- spirit healers: the game ships no graveyard table for this client, so they come from
 	-- Questie's NPC spawns too (the Spirit Healer NPC; both factions use the same ones)
@@ -38,6 +95,8 @@ local KINDS = {
 		look = { atlas = "VignetteKillElite", texture = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8", size = 18 } },
 }
 mod.TOWNSFOLK = KINDS
+-- ammo's icon lit, brighter than at mouseover, all the time (Stitch.lua look.glow)
+for _, k in ipairs(KINDS) do if k.key == "ammo" then k.look.glow = 0.7 end end
 
 local d = mod.defaults
 d.townsfolk = {}
@@ -53,6 +112,28 @@ local ENGLISH_CLASS_NAMES = {
 	SHAMAN = "Shaman", MAGE = "Mage", WARLOCK = "Warlock", DRUID = "Druid", DEATHKNIGHT = "Death Knight",
 	MONK = "Monk", DEMONHUNTER = "Demon Hunter", EVOKER = "Evoker",
 }
+-- a profession trainer's profession from its (English, lower-case) subname: "Expert Alchemist",
+-- "Journeyman Blacksmith", "Weaponsmith Trainer", "Gnome Engineer", "Master Leatherworker" ...
+local PROF_WORDS = {
+	{ "alchem", "alchemy" },
+	{ "blacksmith", "blacksmithing" }, { "armorsmith", "blacksmithing" }, { "weaponsmith", "blacksmithing" },
+	{ "swordsmith", "blacksmithing" }, { "axesmith", "blacksmithing" }, { "hammersmith", "blacksmithing" },
+	{ "enchant", "enchanting" },
+	{ "engineer", "engineering" },
+	{ "herbal", "herbalism" },
+	{ "leatherwork", "leatherworking" },
+	{ "mining", "mining" }, { "miner", "mining" },
+	{ "skinn", "skinning" },
+	{ "tailor", "tailoring" },
+	{ "cook", "cooking" }, { "chef", "cooking" },
+	{ "fishing", "fishing" }, { "fisherman", "fishing" },
+	{ "first aid", "firstaid" }, { "physician", "firstaid" },
+}
+local function ProfOf(sub)
+	for _, w in ipairs(PROF_WORDS) do
+		if sub:find(w[1], 1, true) then return w[2] end
+	end
+end
 local told = false              -- said once this session that Questie isn't installed
 
 -- another addon's NPC database in Questie's shape (OpenMapAPI.RegisterTownsfolkProvider): { db, zones,
@@ -70,11 +151,17 @@ function mod.SetTownsfolkProvider(p)
 	mod:RefreshTownsfolk()
 end
 
+function mod.TownsfolkProvider()
+	return provider
+end
+
 -- whether there's a database to read: Questie's, or one given (a player's own: Questie's database
 -- without Questie)
 function mod.HasTownsfolk()
 	local loaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
-	return provider ~= nil or _G.QuestieLoader ~= nil or (loaded and loaded("Questie")) and true or false
+	-- (the standalone QuestieDB: its provider may come a little after login, QuestieDB.lua)
+	return provider ~= nil or _G.QuestieLoader ~= nil or _G.LibQuestieDB ~= nil
+		or (loaded and loaded("Questie")) and true or false
 end
 
 local function Questie()
@@ -118,6 +205,55 @@ local function PinEnter(pin)
 	GameTooltip:Show()
 end
 
+local function FoundOnly()
+	return ns.Client == "Forever" and mod.db.foundOnly and true or false
+end
+
+local function ShowService(pin, onlyFound)
+	-- Ask at the spawn itself: a neighbouring explored area doesn't reveal this service.
+	-- Confirmed discoveries last for the character's session, even if the API is briefly unavailable.
+	if onlyFound and not pin.serviceFound then
+		local at = C_MapExplorationInfo and C_MapExplorationInfo.GetExploredAreaIDsAtPosition
+		local x, y = pin.serviceX, pin.serviceY
+		if at and CreateVector2D and Safe.Finite(x, y) and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
+			local areas = Safe.Call(at, pin.serviceMap, CreateVector2D(x, y))
+			pin.serviceFound = type(areas) == "table" and #areas > 0
+		end
+	end
+	pin:SetShown(not onlyFound or pin.serviceFound == true)
+end
+
+local function RefreshServices(set, onlyFound)
+	for _, pin in ipairs(set.pins) do
+		if not onlyFound or not pin.serviceFound then ShowService(pin, onlyFound) end
+	end
+end
+
+local explorationMap
+function mod:SetupTownsfolk(worldMap)
+	if ns.Client ~= "Forever" or explorationMap then return end
+	explorationMap = worldMap
+	local owner, dirty, queued = {}, true, false
+	local function Refresh()
+		if not dirty or queued or not worldMap:IsShown() or not S.IsBuilt() or not FoundOnly() then return end
+		queued = true
+		C_Timer.After(0, function()
+			queued = false
+			if not worldMap:IsShown() or not FoundOnly() then return end
+			dirty = false
+			for _, k in ipairs(KINDS) do
+				local set = not k.rare and mod.db.townsfolk[k.key] and S.GetPinSet("tf_" .. k.key)
+				if set then RefreshServices(set, true) end
+			end
+		end)
+	end
+	-- Reveals can arrive with a zone change and no MAP_EXPLORATION_UPDATED (#422).
+	for _, event in ipairs({ "MAP_EXPLORATION_UPDATED", "ZONE_CHANGED", "ZONE_CHANGED_NEW_AREA" }) do
+		ns.RegisterEvent(owner, event, function() dirty = true Refresh() end)
+	end
+	worldMap:HookScript("OnShow", Refresh)
+end
+
 -- every wanted NPC, sorted into kinds; then pins for the kinds that are on
 local function Build(kinds, done)
 	local QDB, ZoneDB = Questie()
@@ -145,6 +281,8 @@ local function Build(kinds, done)
 		-- (the lowest of OpenMap's icons, with the route lines: under quests' icons, OpenMap's and Questie's, a pin
 		-- of yours, a dungeon, a flight master, your group's dots and your arrow)
 		local set = S.PinSet("tf_" .. k.key, k.zoom, 1)
+		local service = ns.Client == "Forever" and not k.rare
+		local onlyFound = service and FoundOnly()
 		for areaID, coords in pairs(spawns) do
 			if walker and #coords > WANDER then coords = Middle(coords) end
 			local uiMapID = ZoneDB:GetUiMapIdByAreaId(areaID)
@@ -153,7 +291,12 @@ local function Build(kinds, done)
 			if l then
 				for _, c in ipairs(coords) do
 					if c[1] and c[1] >= 0 then
-						local pin = S.AddPin(set, l + c[1] / 100 * (r - l), t + c[2] / 100 * (b - t), k.look, info)
+						local x, y = c[1] / 100, c[2] / 100
+						local pin = S.AddPin(set, l + x * (r - l), t + y * (b - t), k.look, info)
+						if service then
+							pin.serviceMap, pin.serviceX, pin.serviceY, pin.serviceFound = uiMapID, x, y, nil
+							if onlyFound then ShowService(pin, true) end
+						end
 						pin:SetScript("OnEnter", PinEnter)
 						pin:SetScript("OnLeave", GameTooltip_Hide)
 					end
@@ -188,33 +331,65 @@ local function Build(kinds, done)
 		end
 	end
 
+	-- the kinds picked by what they sell: their items' vendors, once
+	local sells = {}
+	for _, k in ipairs(kinds) do
+		if k.items and QDB.QueryItemSingle then
+			local set = {}
+			for _, item in ipairs(k.items) do
+				local ok, vendors = pcall(QDB.QueryItemSingle, item, "vendors")
+				if ok and type(vendors) == "table" then
+					for _, v in ipairs(vendors) do set[v] = true end
+				end
+			end
+			sells[k] = set
+		end
+	end
+
 	local ids = {}
 	for id in pairs(QDB.NPCPointers) do ids[#ids + 1] = id end
 	local i = 0
 	local Step
+	-- (what's asked of every NPC, once: the rank only when rare mobs are wanted; a trainer's kind
+	-- from its subname once per NPC, not once per trainer kind)
+	local needRank = false
+	for _, k in ipairs(kinds) do if k.rare then needRank = true end end
+	local function TrainerOf(id)
+		local sub = (QDB.QueryNPCSingle(id, "subName") or ""):lower()
+		for _, c in ipairs(classNames) do
+			if sub:find(c[1], 1, true) then return "class", c[2] end
+		end
+		if sub:find("pet trainer", 1, true) then return "pet" end
+		local prof = ProfOf(sub)
+		if prof then return "prof", prof end
+		return "other"
+	end
+	local want = {}
 	local function Chunk()
 		for _ = 1, 400 do
 			i = i + 1
 			local id = ids[i]
 			if not id then return true end
 			local f = QDB.QueryNPCSingle(id, "npcFlags") or 0
-			local rank = QDB.QueryNPCSingle(id, "rank") or 0
-			local want = {}
+			local rank = needRank and QDB.QueryNPCSingle(id, "rank") or 0
+			local tKind, tWhat           -- (the trainer's kind, read the first time a trainer kind asks)
+			wipe(want)
 			for _, k in ipairs(kinds) do
 				local hit
-				if k.ids then
+				if k.items then
+					hit = sells[k] and sells[k][id] or false
+				elseif k.ids then
 					hit = k.ids[id] or false
 				elseif k.rare then
 					hit = RANK[rank] ~= nil
 				elseif flags[k.flag] and bit.band(f, flags[k.flag]) ~= 0 then
 					hit = true
-					if k.class or k.profession then
-						local sub = (QDB.QueryNPCSingle(id, "subName") or ""):lower()
-						local cls
-						for _, c in ipairs(classNames) do
-							if sub:find(c[1], 1, true) then cls = c[2] break end
-						end
-						if k.class then hit = cls ~= nil and cls == myClass else hit = cls == nil end
+					if k.class or k.profession or k.prof or k.pet then
+						if not tKind then tKind, tWhat = TrainerOf(id) end
+						if k.class then hit = tKind == "class" and tWhat == myClass
+						elseif k.pet then hit = tKind == "pet"
+						elseif k.prof then hit = tKind == "prof" and tWhat == k.prof
+						else hit = tKind == "other" end
 					end
 				end
 				if hit then want[#want + 1] = k end
@@ -224,7 +399,8 @@ local function Build(kinds, done)
 				local spawns = QDB.QueryNPCSingle(id, "spawns")
 				local info = {
 					name = QDB.QueryNPCSingle(id, "name") or "?", sub = QDB.QueryNPCSingle(id, "subName"),
-					min = QDB.QueryNPCSingle(id, "minLevel"), max = QDB.QueryNPCSingle(id, "maxLevel"), rank = RANK[rank],
+					min = QDB.QueryNPCSingle(id, "minLevel"), max = QDB.QueryNPCSingle(id, "maxLevel"),
+					rank = RANK[needRank and rank or QDB.QueryNPCSingle(id, "rank") or 0],
 				}
 				for _, k in ipairs(want) do
 					-- (not spirit healers or rare mobs: one NPC at many places, each a place of its own)
@@ -256,15 +432,29 @@ local function Build(kinds, done)
 end
 
 -- shows / hides each kind; builds the ones turned on for the first time
+local filtered = false
 function mod:RefreshTownsfolk()
 	if not S.IsBuilt() then return end
+	-- (once: "Profession trainers" on, from before they were split by profession -> every profession on)
+	local tf = self.db.townsfolk
+	if tf.profTrainer and not tf.profSplit then
+		for _, k in ipairs(KINDS) do if k.prof then tf[k.key] = true end end
+	end
+	tf.profSplit = true
 	local todo = {}
+	local onlyFound = FoundOnly()
 	for _, k in ipairs(KINDS) do
 		local on = self.db.townsfolk[k.key]
 		if on and not built[k.key] then todo[#todo + 1] = k end
 		local set = S.GetPinSet("tf_" .. k.key)
-		if set then S.SetPinSetOn(set, on) end
+		if set then
+			if not k.rare and (onlyFound ~= filtered or onlyFound and on and not set.on) then
+				RefreshServices(set, onlyFound)
+			end
+			S.SetPinSetOn(set, on)
+		end
 	end
+	filtered = onlyFound
 	if #todo == 0 or building then return end
 	-- no Questie at all (not just its database still loading): nothing to wait for
 	if not mod.HasTownsfolk() then
@@ -286,7 +476,7 @@ function mod:RefreshTownsfolk()
 				if set then S.ClearPinSet(set) end
 			end
 			tries = tries + 1
-			if tries <= 12 then C_Timer.After(5, function() self:RefreshTownsfolk() end)
+			if tries <= 30 then C_Timer.After(2, function() self:RefreshTownsfolk() end)
 			else ns:Print(ns.L["World map: townsfolk and rares need Questie's database, which isn't available."]) end
 			return
 		end

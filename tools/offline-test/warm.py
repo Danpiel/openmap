@@ -80,12 +80,49 @@ class WarmFilesTests(unittest.TestCase):
         self.lua.execute("Baked.use = false")
         self.assertEqual(self.files(), ["Zone\\a", "Zone\\b"])
 
+    def test_a_tile_a_language_shares_with_english_from_its_folder(self):
+        self.lua.execute("for _, t in ipairs(Baked.tiles) do if t.name == '4_4' then t.dir = 'English/' end end")
+        files = self.files()
+        self.assertIn("English/4_4", files)
+        self.assertNotIn("Tiles\\4_4", files)
+        self.assertIn("Tiles\\4_5", files)
+
     def test_nothing_before_the_build_or_without_a_rectangle(self):
         self.assertEqual(self.files(mapID=2), [])
         self.assertEqual(self.files(mapID=6), [])
         self.assertEqual(self.files(mapID=None), [])
         self.lua.execute("S.built = false")
         self.assertEqual(self.files(), [])
+
+
+class BakedBuildTests(unittest.TestCase):
+    """Baked.Build: a language's tiles from its own set, but those it shares with English (ns.MapZoneArt.shared)
+    from the English one (paths with / here: the game's are \\)"""
+    def setUp(self):
+        self.lua = LuaRuntime(unpack_returned_tuples=True)
+        self.lua.execute("""
+            NONE, TEX, W, H = {}, "Tex/", 1002, 668
+            ns = { MapZoneArt = { px = 16, size = 512, step = 510, tiles = { 1 * 256 + 2, 3 * 256 + 4 } } }
+            root, coreRoot = {}, { GetFrameLevel = function() return 3 end }
+            function CreateFrame() return { SetAllPoints = function() end, SetFrameLevel = function() end,
+                Hide = function() end } end
+            S = { NewFrame = function() return CreateFrame() end }   -- (Stitch's frames come through S.NewFrame)
+            Baked = { tiles = {}, path = "Tex/MapZones/deDE/", shared = { 3 * 256 + 4 } }
+        """)
+        source = chunk(STITCH, r"\nfunction Baked\.Build\(\)\n.*?\nend\n", "Baked.Build")
+        self.lua.execute(source.replace('"MapZones\\\\"', '"MapZones/"'))
+        self.lua.execute("Baked.Build()")
+
+    def dirs(self):
+        t = self.lua.eval("Baked.tiles")
+        return {t[i].name: t[i].dir for i in range(1, len(t) + 1)}
+
+    def test_own_and_shared(self):
+        self.assertEqual(self.dirs(), {"1_2": "Tex/MapZones/deDE/", "3_4": "Tex/MapZones/"})
+
+    def test_english_all_its_own(self):
+        self.lua.execute("Baked.tiles, Baked.path, Baked.shared = {}, 'Tex/MapZones/', nil Baked.Build()")
+        self.assertEqual(set(self.dirs().values()), {"Tex/MapZones/"})
 
 
 class WarmCollectTests(unittest.TestCase):

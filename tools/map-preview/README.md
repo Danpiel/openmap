@@ -36,13 +36,18 @@ the places a painted gap shows that no zone map draws (`gapplaces.py`).
 
 `--bake-zones` rewrites `Media/Textures/MapZones` and `Data/ZoneArt.lua`: every zone's art as
 `Stitch.lua` draws it at full detail (its layers, in its order, through its masks, at the default
-colour settings), on the world in 512-px tiles (BLP, DXT5, mipmapped: `tools/map-textures/blp.py`),
+colour settings), on the world in 512-px tiles (BLP, DXT5, or DXT1 for a tile with no clear pixel, mipmapped: `tools/map-textures/blp.py`),
 which the map draws instead of the zones' hundreds of textures until the view passes the tiles'
-own pixels. The tiles carry the art's lettering, so they're drawn only on a client of their language: with
+own pixels (`ZoneArt.lua`'s `handPx`, and `finer`: the zones whose own art is finer than the tiles, which hand
+over at their px). The art's colour is sampled with a cubic spline, its alpha and the masks bilinearly. The tiles carry the art's lettering, so they're drawn only on a client of their language: with
 `OPENMAP_LOCALE=ptBR` (or another client language), `OPENMAP_WOW` on an install of that language and a
 texture cache of its own, `--bake-zones` reads that client's art (`tools/casc`; wago.tools's files are
-enUS, and it says when one comes from there) and writes `MapZones/<locale>/`, without the city banner
-holes (that client keeps its own banners), and `Data/ZoneArt.lua` lists the languages baked. Re-run it after anything that changes the zones (the grade, the art edits, the
+enUS, and it says when one comes from there) and writes `MapZones/<locale>/` (with the city banner holes,
+as the English tiles: that client's banners are cut from its own art, `Stitch.lua`'s `c.banner`), and `Data/ZoneArt.lua` lists the languages baked. A language's
+tile that's byte for byte the English one (no lettering on it) is left out of its set and drawn from the
+English set (`zoneart.py`, run by every bake; `Data/ZoneArt.lua`'s `shared`), so after a bake of English
+that changes the zones, bake the other languages again too. `python -P tools/map-preview/zoneart.py` does
+the same for the sets there are, without a bake. Re-run it after anything that changes the zones (the grade, the art edits, the
 territories and edges, the banners, the gaps). `OPENMAP_BAKED=1` renders the zones from those
 tiles, as the game draws them, to compare with a render of the live layers.
 

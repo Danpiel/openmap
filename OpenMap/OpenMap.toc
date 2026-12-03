@@ -19,7 +19,7 @@
 ## Version: @project-version@
 ## SavedVariables: OpenMapDB
 ## SavedVariablesPerCharacter: OpenMapCharDB
-## OptionalDeps: Questie, Leatrix_Maps, BetterMaps, HighFidelityWorldMap, HiddenMaps, Mapster, Magnify
+## OptionalDeps: Questie, QuestieDB, Leatrix_Maps, BetterMaps, HighFidelityWorldMap, HiddenMaps, Mapster, Magnify
 ## Category: Map
 ## X-Category: Map
 ## X-License: MIT (code); map art is Blizzard's
@@ -72,6 +72,7 @@ Data\Forever\Tones.lua
 Data\Forever\ArtEdits.lua
 Data\Forever\Labels.lua
 Data\Forever\Banners.lua
+Data\Forever\Letters.lua
 Data\Forever\ZoneArt.lua
 Data\Forever\Fog.lua
 Data\Forever\Chart.lua
@@ -82,6 +83,7 @@ Data\Forever\Changelog.lua
 Map\Stitch.lua
 Map\Chart.lua
 Map\WorldMap.lua
+Map\Declutter.lua
 Map\Close.lua
 Map\Extras.lua
 Map\Flights.lua
@@ -113,5 +115,6 @@ Map\Welcome.lua
 
 # For other addons (docs/api.md)
 API.lua
+Map\QuestieDB.lua
 
 Init.lua

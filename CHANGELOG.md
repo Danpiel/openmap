@@ -1,5 +1,140 @@
 # OpenMap changelog
 
+## v0.8.16 (2026-12-03)
+
+### New
+
+- **Follow mode**: right-click Find me (or type `/openmap follow`) and the map keeps you in the middle as you
+  move, and opens on you at the zoom you last followed at. A drag, a click that zooms or a glide somewhere
+  else stops it; Find me starts it again. It's off until you turn it on, stays out of the way inside
+  instances, and in a fight only moves OpenMap's own view. By Lvcidx0.
+- **The map opens on the cave you're in**: open the map inside a cave, mine or crypt and it opens with that
+  cave's map up, centred on you, instead of the whole zone with the cave a speck. With "Center on player, keep
+  zoom", the zoom you had before going in comes back once you're out. By JanitorHead.
+- **Trainers by profession, and ammo vendors**: profession trainers have a switch and an icon for each of the
+  twelve professions, under "Profession trainers". Pet trainers are their own kind, class trainers show your
+  class's icon, and riding and weapon trainers are under "Other trainers". If you had "Profession trainers" on,
+  every profession is turned on for you once. They show from a zone's zoom in. New: ammo vendors, everyone who
+  sells arrows or bullets. By mMobiusStrip.
+- **Townsfolk make room**: when the map stops moving, a townsfolk icon that would cover a more important one (a
+  quest, a dungeon, a flight master, your pins, Questie's icons) is hidden, or moved beside it with "Move them
+  beside it instead of hiding them". It can be turned off in the menu under "Overlapping icons". By mMobiusStrip.
+- **Terrain view**: the map's menu and Options' Up close can show the game's own terrain imagery up close
+  instead of the painted map. Off by default. "Terrain view from the whole world" shows it at every zoom and
+  can be starred onto the map's buttons. Where the imagery covers the map, the painted zones under it aren't
+  drawn, so the map doesn't pay for both. By binbuf.
+- **"Use the game's own map pin"** (Options, and the menu's More): Ctrl-click and Blizzard's map pin button
+  set the game's own pin, as without addons, for those who prefer it or use Map Pin Enhanced. Your OpenMap pins
+  stay, and the menu's Drop a pin still adds them (#505).
+- **Quests to start from every zone**: with "Quests from every zone" on, the "!" of quests you can start now
+  show at every zoom and over every zone, not only on the zone map the game itself is showing. Zoomed out to a
+  continent there were none (#523).
+- **Townsfolk and dungeon quests with QuestieDB alone**: without Questie, the standalone QuestieDB addon is
+  enough for townsfolk, rare mobs and a dungeon map's Quests tab. If a QuestieDB update changes what OpenMap
+  reads, the map carries on without it. By gOOvER.
+- **For other addons** (API version 6, docs/api.md): `OpenMapAPI.HoldWindow(owner, on)` lets an addon dock the
+  world map in a frame of its own, and OpenMap stops putting the window back on its saved place, scale and
+  size until it lets go. By grimmel95. `OpenMapAPI.Showing()` says which of OpenMap's maps is on screen (the
+  usual map, the controller view, or neither), and `OpenMap_Showing` fires when that changes (#57). By NuCl34R.
+- **Hearthstone in the menu**: beside Find me, a Hearthstone button names where your hearthstone is bound and,
+  once you've bound it with OpenMap on, takes the map there. By DocCr0c.
+- **Boss portraits on dungeon maps**: a dungeon map's bosses show the boss's own portrait instead of a skull
+  where the game's Dungeon Journal (or the Dungeon Journal addon, if you have it) knows them; the skull stays
+  for the rest (#213). By DocCr0c.
+
+### Improved
+
+- **"Only places you've found" covers townsfolk**: with it on, vendors, trainers, innkeepers and the other
+  townsfolk icons show only where this character has explored, and appear as you explore (#155). By DocCr0c.
+- **A smaller download**: the German, Brazilian Portuguese and Russian zone tiles no longer carry copies of the
+  English ones. A tile with no place name or banner on it is the same file in every language, and those (191 of
+  the 669) are now drawn from the English set. The map looks the same; the download is about 64 MB smaller.
+  By byi77.
+- **No "script ran too long" opening the map with Questie**: when placing other addons' icons runs long, the ones
+  OpenMap adds beyond the map's edge and off the view are placed over the next frames instead of all in the
+  one that opens the map (#433, #162). By viceaperez.
+- **A quicker first opening**: the first time you open the map after logging in, it loads only the ready-made
+  zone tiles near your view, not all 223 at once, so that first opening no longer hitches. `/openmap status`
+  keeps how long the session's first opening took. By tastydev.
+- **Sharper zone art, drawn the quick way for longer**: the ready-made zone tiles are re-made about as sharp as
+  each zone's own map, so the map keeps drawing them (a few dozen textures instead of hundreds) until twice as
+  far in. The nine zones whose own maps are finer, Redridge among them, switch at the same point as before. On
+  English clients. By wealdly. (New textures: restart the game.)
+- **The map fades in as it opens**: its art, icons and the sea chart come in together once the files are in,
+  instead of piece by piece. Minimap detail, caves and shading coming into view fade in too. Once per opening:
+  going back from a dungeon map or the game's own map is instant. By wealdly.
+- **Quest markers the size of Blizzard's**: quest dots and turn-in marks on the stitched map match Blizzard's
+  own, whatever the Icon size setting, and when the zone underneath changes a quest no longer shows twice or
+  goes missing until the next refresh (#509). By nanopink.
+- **Place names and city banners on the Brazilian Portuguese client**: longer names at zone borders are no
+  longer cut by the neighbouring zone (Acampamento Taurajo, Charco de Lodo), and neighbours' names no longer
+  leave stray ends ("Eira dos Montes" by Dalaran). The capitals' banners are drawn over the city in Portuguese,
+  and Thunder Bluff's wider banner gets its own cut. In English too: Orgrimmar's map up close fades out inside
+  its torn frame instead of ending in a straight line across its gate. In Portuguese, Elwynn's "Ventobravo"
+  banner is no longer cut away as if it were a neighbour's name. By cscoder69. (New textures: restart
+  the game.)
+- **German**: the last two texts are translated again since their English changed. By byi77.
+- **Controller view**: picking a quest in the quest log beside the map (A or X) takes the view to it, your
+  corpse's tombstone shows while you run back, and a Questie icon's tooltip no longer stays on screen. By
+  kr0ozin. Waypoint changes in the controller view wait until the map closes and a fight ends, L3 puts the
+  waypoint under the view's cursor with the Gamepad UI on at login, and icons made with the map open in a fight
+  no longer bring "Interface action failed" (#474). By auslander404.
+
+### Fixed
+
+- **Ctrl-click drops your pin again**: Ctrl-click and Blizzard's map pin button put an OpenMap pin down on the
+  stitched map again, instead of the game's own pin taking the click (#524). By DocCr0c, with thanks to jnxldr.
+- **Zone highlight on hover, off**: with it off, the glow no longer comes back as the cursor leaves a zone, and
+  a highlight made after the map opened is off too (#560, #475). By DocCr0c.
+- **The quest log beside a resized map**: on a window you've resized, opening the quest log widens the window
+  by the log's width instead of covering part of the map, and dragging the size keeps the map's own width
+  (#327). By Vettiun.
+- **The quest log button and favourites along the map's bottom edge**: on the windowed map the quest log
+  button sits beside the coordinates, leaving the bottom-right corner clear to drag the window's size, and
+  favourites in the button row and on a bottom tab rail stop short of the button and the coordinates. By
+  puschie286.
+- **Reopening the map further out**: opened at a wider zoom than it closed at, the map no longer shows the last
+  view's close-up minimap for a moment. By puschie286.
+- **The zoom on a quick reopen**: closing and opening the map again straight away keeps the zoom you had, and
+  the art loading again on the same map keeps its view too. By tfewfew.
+- **Flight points the game says you haven't learned**: opening a flight master's map now clears the ones
+  OpenMap had wrongly kept as learned, so they're drawn as unlearned again (#534). By puschie286.
+- **Sunnyglade's cave**: zoom over Chogg'Zac's cave in Riverglades with "Caves underground" on and its
+  underground minimap comes up, as other caves' do (#568). By KerkhofMe.
+- **The focused quest's area on the usual map**: with "Quests from every zone" on, the blue area of the quest you
+  follow no longer vanishes a moment after the map opens when it's in another zone or you're zoomed out to a
+  continent, and hovering one of OpenMap's quest icons shows its area, as Blizzard's own do. By BelegCufea.
+- **Map pins work both ways again**: "Ctrl-click drops a pin" and Blizzard's map pin button drop an OpenMap pin
+  (with its card) where you click. With it off, Ctrl-click sets the game's own pin, which now lands where you
+  clicked instead of on the edge of the zone the map had loaded. Removing works the same for both: Ctrl-click or
+  Alt-click. A click on the game's pin follows it or stops following it, as in the game, and a Ctrl-click on a
+  pin no longer drops another pin on top of it (#524, #520).
+- **Pin codes come through whole, and pins you have aren't added twice**: a code of map pins was cut at the first
+  space in a note, losing that pin's note and every pin after it. A shared or imported pin at the same place as
+  one you have is left out, whatever its note, and you're told how many were already on your map (#522).
+- **Other addons' icons after a fight**: the map in a fight borrows Questie's and other addons' icons and gives
+  them back as it closes. One whose place on the map was let go meanwhile is now kept hidden, as the addon's
+  own library keeps it, instead of sitting under another icon or keeping the map's raised layer (#448, #510,
+  #514, #499, #495).
+- **Frostmane Hold's map is the cave you're in**: in Dun Morogh's Frostmane Hold the map drew Blizzard's later
+  picture of the rebuilt cave, whose tunnels aren't WoW Forever's. It's now drawn from the game's own minimap
+  pictures of it (#512). (Changed textures: restart the game.)
+- **The zone highlight**: with "Zone highlight on hover" on, zoomed in on the world, the whole continent no
+  longer flashes as the mouse moves (#507); it works with "Load the zone in view" off too, whichever map is
+  underneath (#412); and with the option off, Blizzard's glow no longer shows up close on cities and zones
+  (#475, #501).
+- **BlizzMove places the map window**: with BlizzMove on, OpenMap leaves the window's place and scale to it, as
+  it does for Move Any (#452).
+- **Search finds the Deeprun Tram**, at its way in from Stormwind, from the game's own tables (#131).
+- **The quill's inks and widths on a dungeon's map**: pick them on the dungeon pen's bar, shared with the world
+  map's quill (#333).
+
+### Known issue
+
+- A warning naming OpenMap can still come up as the quest tracker redraws, on levelling up most often
+  ("GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by 'OpenMap'", #531). It's only a
+  message. The fix, the stitched map on a frame of its own, is planned for v0.9.
+
 ## v0.8.15 (2026-11-29)
 
 ### Fixed

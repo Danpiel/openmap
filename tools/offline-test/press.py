@@ -1,7 +1,7 @@
-"""A left press that wandered isn't a click (#37, #64), and a Ctrl-click with OpenMap's pins off is
-another addon's (#19), and a right-click on a group dot or your battleground's map is
-Blizzard's (#472): python -P tools/offline-test/press.py."""
+"""Map click and drag handling, including provider priority (#524) and group dots (#472):
+python -P tools/offline-test/press.py."""
 from pathlib import Path
+import re
 import unittest
 
 from lupa.lua51 import LuaRuntime
@@ -17,6 +17,9 @@ class PressTests(unittest.TestCase):
             cx, cy = 100, 100
             sc = { mouseButtonInfo = { LeftButton = { down = false } } }
             function sc:GetCursorPosition() return cx, cy end
+            follow = { held = false }          -- (follow mode's state, WorldMap.lua: not following here)
+            function StopFollowing() end
+            function IsMouseButtonDown() return false end
             function Down() sc.mouseButtonInfo.LeftButton.down = true PressDown(nil, 'LeftButton') end
             function MoveTo(x, y) cx, cy = x, y PressTrack() end
         """)
@@ -51,10 +54,14 @@ class CtrlClickTests(unittest.TestCase):
             function IsShiftKeyDown() return shift end
             active, dropped, glided = true, 0, 0
             own = { on = false }     -- (OwnView.lua's view in a fight: off)
+            follow = { held = false }          -- (follow mode's state, WorldMap.lua: not following here)
+            function StopFollowing() end
+            function IsMouseButtonDown() return false end
             mod = { db = {}, DropWaypoint = function() dropped = dropped + 1 end,
                 CursorWorld = function() return 0.5, 0.5 end }
             sc = { mouseButtonInfo = { LeftButton = { down = false } } }
-            function sc:GetCursorPosition() return 0, 0 end
+            cursorX = 0
+            function sc:GetCursorPosition() return cursorX, 0 end
             WORLD = 947
             S = { ChainAt = function() return { WORLD, 1 } end, Rect = function() return 0, 1, 0, 1 end }
             function View() return 0, 0, 1 end
@@ -71,15 +78,110 @@ class CtrlClickTests(unittest.TestCase):
                 local done = t ~= 'GroupMembersPinTemplate'
                 return function() if not done then done = true return dots end end
             end
+            ns.Client = "Forever"
+            function mod.Skipped() return false end
+            local handlers = {}
+            function map:AddCanvasClickHandler(handler, priority)
+                handlers[#handlers + 1] = { run = handler, priority = priority or 0 }
+            end
+            nativeArmed, nativeWaypoints, reports = false, 0, 0
+            map.overlayFrames = { {
+                ActiveTexture = { IsShown = function() return nativeArmed end },
+                SetActive = function(_, on) nativeArmed = on end,
+            } }
+            -- The native waypoint provider consumes the click when armed or when Ctrl is down.
+            map:AddCanvasClickHandler(function()
+                if not ctrl and not nativeArmed then return false end
+                nativeWaypoints = nativeWaypoints + 1
+                return true
+            end, 90)
+            map:AddCanvasClickHandler(function(_, button)
+                if button ~= "RightButton" or #dotUnits == 0 then return false end
+                reports = reports + 1
+                return true
+            end)
+            function CanvasClick(button)
+                table.sort(handlers, function(a, b) return a.priority > b.priority end)
+                for _, handler in ipairs(handlers) do
+                    if handler.run(map, button) then return true end
+                end
+            end
         """)
         chunk = SOURCE[SOURCE.index("-- Blizzard's map-pin button (#324)"):SOURCE.index('-- our icons: a press')]
-        self.lua.execute(chunk + '\n_G.OnCanvasClick = OnCanvasClick\n_G.DisarmBlizzardPin = pinBtn.Disarm\n')
+        registration = re.search(r'\n\tif not mod\.Skipped\("Click"\) then\n.*?\n\tend\n', SOURCE, re.S).group()
+        self.lua.execute(chunk + '\n_G.OnCanvasClick = OnCanvasClick\n_G.DisarmBlizzardPin = pinBtn.Disarm\n'
+                         + '\n_G.PressDown, _G.PressTrack = PressDown, PressTrack\n'
+                         + '\nfunction RegisterClicks()\n' + registration + 'end\n')
 
     def check(self, code):
         self.lua.execute(code)
 
     def test_ctrl_click_drops_a_pin_by_default(self):
         self.check("ctrl = true assert(OnCanvasClick(true, 'LeftButton') == true) assert(dropped == 1 and glided == 0)")
+
+    def test_ctrl_click_precedes_blizzards_waypoint_only_when_enabled(self):
+        self.check("""
+            RegisterClicks()
+            ctrl = true
+            assert(CanvasClick('LeftButton'))
+            assert(dropped == 1 and nativeWaypoints == 0 and glided == 0)
+            mod.db.ctrlClickPin = false
+            assert(CanvasClick('LeftButton'))
+            assert(dropped == 1 and nativeWaypoints == 1 and glided == 0)
+        """)
+
+    def test_both_pin_buttons_place_openmap_pins(self):
+        self.check("""
+            RegisterClicks()
+            mod.db.ctrlClickPin = false
+            nativeArmed = true
+            assert(CanvasClick('LeftButton'))
+            assert(dropped == 1 and nativeWaypoints == 0 and not nativeArmed)
+            local armed = true
+            function mod.PinMode() return armed end
+            function mod.SetPinMode(on) armed = on end
+            assert(CanvasClick('LeftButton'))
+            assert(dropped == 2 and nativeWaypoints == 0 and not armed)
+        """)
+
+    def test_ctrl_drag_back_to_start_does_not_place_either_kind_of_pin(self):
+        self.check("""
+            RegisterClicks()
+            ctrl, sc.mouseButtonInfo.LeftButton.down = true, true
+            PressDown(nil, 'LeftButton')
+            cursorX = 50
+            PressTrack()
+            cursorX = 0
+            assert(CanvasClick('LeftButton'))
+            assert(dropped == 0 and nativeWaypoints == 0 and glided == 0)
+        """)
+
+    def test_group_dot_right_click_reaches_blizzards_handler(self):
+        self.check("""
+            RegisterClicks()
+            dotUnits = { 'raid7' }
+            assert(CanvasClick('RightButton'))
+            assert(reports == 1 and dropped == 0 and glided == 0)
+        """)
+
+    def test_forever_override_leaves_native_maps_to_blizzard(self):
+        self.check("""
+            RegisterClicks()
+            ctrl, active = true, false
+            assert(CanvasClick('LeftButton'))
+            active, mod.instanceWorldHidden = true, true
+            assert(CanvasClick('LeftButton'))
+            assert(dropped == 0 and nativeWaypoints == 2)
+        """)
+
+    def test_retail_keeps_blizzards_click_priority(self):
+        self.check("""
+            ns.Client = "Retail"
+            RegisterClicks()
+            ctrl = true
+            assert(CanvasClick('LeftButton'))
+            assert(dropped == 0 and nativeWaypoints == 1)
+        """)
 
     def test_ctrl_click_passes_on_when_turned_off(self):
         self.check("ctrl = true mod.db.ctrlClickPin = false "
@@ -135,7 +237,6 @@ class CtrlClickTests(unittest.TestCase):
 
     def test_registered_after_blizzards_handlers(self):
         # (Blizzard's group dots' Report AFK handler is priority 0, called highest first: OpenMap's after it, #472)
-        import re
         found = re.findall(r'map:AddCanvasClickHandler\(OnCanvasClick, (-?\d+)\)', SOURCE)
         self.assertEqual(len(found), 1)
         self.assertLess(int(found[0]), 0)

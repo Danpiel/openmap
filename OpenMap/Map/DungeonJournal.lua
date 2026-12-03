@@ -40,6 +40,27 @@ function mod.DungeonJournalPage(inst, dj)
 	end
 end
 
+-- Read the optional Journal's display IDs without opening a page or borrowing its portraits.
+function mod.DungeonJournalBossDisplayIDs(inst)
+	local dj = Journal()
+	if not dj then return end
+	local key = mod.DungeonJournalPage(inst, dj)
+	local bosses = key and dj.DB[key].bosses
+	if type(bosses) ~= "table" then return end
+	local ids, seen = {}, {}
+	local displays = type(dj.STATIC_DISPLAY_IDS) == "table" and dj.STATIC_DISPLAY_IDS or {}
+	for _, boss in ipairs(bosses) do
+		local name = boss.name
+		if type(name) == "string" then
+			local id = boss.displayID
+			if not Safe.Finite(id) or id <= 0 then id = displays[boss.npcID or boss.portraitNpcID] end
+			ids[name] = not seen[name] and Safe.Finite(id) and id > 0 and id or nil
+			seen[name] = true
+		end
+	end
+	return ids
+end
+
 function mod.OpenDungeonJournal(inst, quests)
 	local dj = Journal()
 	if not dj then return false end

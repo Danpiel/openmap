@@ -132,35 +132,38 @@ local function Coord(x, y)
 	return ("%.1f, %.1f"):format(x * 100, y * 100)
 end
 
+-- The numbers have a fixed box, so only the label can change the width.
+local function FitPill(fs)
+	local width = math.floor(fs:GetStringWidth() + NUMBERS + 30.5)
+	local pill = fs:GetParent()
+	if pill.omWidth == width then return end
+	pill.omWidth = width
+	pill:SetWidth(width)
+	return true
+end
+
 local throttle = 0
 local function UpdateCoords(_, elapsed)
 	throttle = throttle + elapsed
 	if throttle < 0.05 then return end
 	throttle = 0
+	local cursor = bar.cursor:GetParent()
+	local showCursor, resized = false, false
 	if mod.InstanceWorldHidden() then
 		bar.player.at:SetText("")
-		bar.cursor:GetParent():Hide()
-		return
-	end
-
-	local _, px, py = ns.Safe.PlayerPos()
-	bar.player.at:SetText(Coord(px, py))
-
-	if sc:IsMouseOver() or mod.PadCursor() then
-		local id, zx, zy = PlaceAt()
-		local name = MapName(id)
-		bar.cursor:SetText(name or "")
-		bar.cursor.at:SetText(Coord(zx, zy))
-		bar.cursor:GetParent():Show()
 	else
-		bar.cursor:GetParent():Hide()
+		local _, px, py = ns.Safe.PlayerPos()
+		bar.player.at:SetText(Coord(px, py))
+		if sc:IsMouseOver() or mod.PadCursor() then
+			local id, zx, zy = PlaceAt()
+			bar.cursor:SetText(MapName(id) or "")
+			bar.cursor.at:SetText(Coord(zx, zy))
+			showCursor, resized = true, FitPill(bar.cursor)
+		end
 	end
-	-- a pill's width changes with its name only, never with the numbers (they sit in a box of their own)
-	bar.omPills = bar.omPills or { bar.player, bar.cursor }   -- (not a new table each tick)
-	for _, fs in ipairs(bar.omPills) do
-		local w = math.floor(fs:GetStringWidth() + NUMBERS + 30.5)
-		local pill = fs:GetParent()
-		if pill.omWidth ~= w then pill.omWidth = w pill:SetWidth(w) end
+	if cursor:IsShown() ~= showCursor or resized then
+		cursor:SetShown(showCursor)
+		if mod.RefreshBottomFavorites then mod.RefreshBottomFavorites(true) end
 	end
 end
 
@@ -182,18 +185,23 @@ local function Pill(parent, label)
 	fs.at:SetWidth(NUMBERS)
 	fs.at:SetJustifyH("RIGHT")
 	ns.Look:Font(fs.at, 12)
+	FitPill(fs)
 	return pill, fs
 end
 
--- the labels' place: the bottom-right corner, left of whatever Blizzard keeps there (the quest log's
--- button; Window.lua's, full screen)
+local function QuestToggleLeft()
+	if not map then return end
+	local toggle = map.IsMaximized and map:IsMaximized() and mod.maxLogToggle or map.SidePanelToggle
+	return toggle and toggle:IsShown() and toggle:GetLeft()
+end
+
+-- Leave room for the quest toggle and other small overlays in the corner.
 local function PlaceCoords()
 	if not bar then return end
 	local right, bottom = sc:GetRight(), sc:GetBottom()
-	local x = 8
-	local frames = { mod.maxLogToggle }
-	for _, f in ipairs(map.overlayFrames or {}) do frames[#frames + 1] = f end
-	for _, f in ipairs(frames) do
+	local questLeft = QuestToggleLeft()
+	local x = right and questLeft and math.max(8, right - questLeft + 6) or 8
+	for _, f in ipairs(map.overlayFrames or {}) do
 		local fl, fb, fr = f:IsShown() and f:GetLeft(), f:GetBottom(), f:GetRight()
 		if fl and right and fb and fr and bottom and right - fr < 40 and fb - bottom < 40 and fr - fl < 220 then
 			x = math.max(x, right - fl + 6)
@@ -208,13 +216,13 @@ end
 mod.PlaceCoords = PlaceCoords
 function mod.CoordsBar() return bar end   -- (OwnView.lua: kept over its view in a fight)
 
--- the labels' left edge (Panel.lua's favourites stop short of it), nil while they're hidden
-function mod.CoordsLeft()
-	if not bar or not bar:IsShown() then return end
-	local left
-	for _, pill in ipairs({ bar:GetChildren() }) do
-		if pill:IsShown() and pill:GetLeft() then left = math.min(left or math.huge, pill:GetLeft()) end
-	end
+-- The tab rail uses the steady player label as its boundary; the row also fits around the cursor label.
+function mod.BottomControlsLeft(includeCursor)
+	local left = QuestToggleLeft()
+	if not bar or not bar:IsShown() then return left end
+	local cursor = bar.cursor:GetParent()
+	local pillLeft = includeCursor and cursor:IsShown() and cursor:GetLeft() or bar.player:GetParent():GetLeft()
+	if pillLeft then return math.min(left or math.huge, pillLeft) end
 	return left
 end
 
@@ -229,13 +237,16 @@ local function SetUpCoords()
 		playerPill:SetPoint("RIGHT")
 		cursorPill, bar.cursor = Pill(bar)
 		cursorPill:SetPoint("RIGHT", playerPill, "LEFT", -6, 0)
+		cursorPill:Hide()
 		bar:SetScript("OnUpdate", UpdateCoords)
 		PlaceCoords()
 		map:HookScript("OnShow", function() PlaceCoords() C_Timer.After(0, PlaceCoords) end)
 		sc:HookScript("OnSizeChanged", PlaceCoords)
 		if map.RefreshOverlayFrames then hooksecurefunc(map, "RefreshOverlayFrames", PlaceCoords) end
 	end
+	local wasShown = bar:IsShown()
 	bar:SetShown(mod.db.coords)
+	if bar:IsShown() ~= wasShown and mod.RefreshBottomFavorites then mod.RefreshBottomFavorites() end
 	-- Blizzard's own coordinates (another addon may have turned them on) would double ours; ours off,
 	-- the player's own setting for them comes back
 	for _, name in ipairs(COORDS) do
@@ -418,6 +429,10 @@ local NEAR = 0.5                        -- how far round the map underneath (its
                                         --  on the map is laid out again on every frame of a pan or zoom: /openmap bench)
 local VIEW_NEAR = 1.5                   -- ... and wherever the view is, out to this many times its half-size (zoomed
                                         --  out over a zone, its neighbours' quests too, not only the next zone's)
+local PLACE_MS = 8                      -- a library's whole refresh (every icon it has, all zones) past this many ms:
+                                        --  OpenMap's icons beyond the map's edge and off the view wait for later frames
+local LATE_MS = 3                       -- ... placed then, this many ms of them a frame (one opening tripped the
+                                        --  game's "script ran too long" with Questie's hundreds: #433)
 
 -- a world point (normalized) in the view, or near it
 local function InView(wu, wv)
@@ -425,6 +440,14 @@ local function InView(wu, wv)
 	local u, v, hu, hv = mod.PinView()
 	if not u then return false end
 	return math.abs(wu - u) <= hu * VIEW_NEAR and math.abs(wv - v) <= hv * VIEW_NEAR
+end
+
+-- ... and on the view itself (no view known: taken as on it)
+local function OnView(wu, wv)
+	if not mod.PinView then return true end
+	local u, v, hu, hv = mod.PinView()
+	if not u then return true end
+	return math.abs(wu - u) <= hu and math.abs(wv - v) <= hv
 end
 
 -- Other addons' icons hidden while the map zooms (the menu's option, on by default): every pin on the
@@ -615,7 +638,34 @@ local function SetUpPins(name, pins)
 	if spec.questie then questie.pins, questie.template = pins, template HookQuestieOrder() end
 	local HandlePin = provider.HandlePin
 	local mapTypes = {}
+	-- icons OpenMap adds beyond the map's edge, off the view, in a refresh that already ran long (PLACE_MS): icon -> { the
+	-- map they're for, x, y, frame level type }, placed over the next frames (LATE_MS a frame). Kept while
+	-- the map is closed: an opening on the same zone doesn't refresh, so nothing would place them again
+	local late, refreshAt = {}, nil
+	local lateFrame = CreateFrame("Frame")
+	lateFrame:Hide()
+	lateFrame:SetScript("OnUpdate", function(f)
+		if not next(late) or not map:IsShown() then f:Hide() return end
+		local canvas = provider:GetMap()
+		local mapID = canvas and canvas:GetMapID()
+		local registered = pins.worldmapPins
+		local start = debugprofilestop()
+		for icon, wait in pairs(late) do
+			late[icon] = nil
+			local holder = icon:GetParent()
+			-- (still the map it was for, still the library's, not on a pin since)
+			if wait[1] == mapID and mod.IsStitched() and not (holder and holder.icon == icon)
+				and (type(registered) ~= "table" or registered[icon]) then
+				canvas:AcquirePin(template, icon, wait[2], wait[3], wait[4])
+				if spec.questie or spec.lift then Lift(icon, spec.questie) end
+				count.ours = count.ours + 1
+			end
+			if debugprofilestop() - start > LATE_MS then return end
+		end
+	end)
+	map:HookScript("OnShow", function() if next(late) then lateFrame:Show() end end)
 	provider.HandlePin = function(self, icon, data, ...)
+		late[icon] = nil                                -- (handled again now: placed now or waits again)
 		-- (an older Questie's path stretch: not put on the stitched map at all, OpenMap draws the paths
 		-- there, as Questie's would be out of place and size; DrawQuestiePaths)
 		if spec.questie and icon.type == "line" and mod.IsStitched() then return end
@@ -666,6 +716,13 @@ local function SetUpPins(name, pins)
 		local profile = spec.questie and _G.Questie and Questie.db and Questie.db.profile
 		if profile and profile.hideIconsOnContinents and mtype == Enum.UIMapType.Continent then return end
 		if (x < -NEAR or x > 1 + NEAR or y < -NEAR or y > 1 + NEAR) and not InView(wu, wv) then return end
+		-- (those on the view are placed now: a pan onto the next zone refreshes it all, and they'd blink)
+		if refreshAt and (x < 0 or x > 1 or y < 0 or y > 1) and debugprofilestop() - refreshAt > PLACE_MS
+			and not OnView(wu, wv) then
+			late[icon] = { mapID, x, y, data.frameLevelType }
+			lateFrame:Show()
+			return
+		end
 		self:GetMap():AcquirePin(template, icon, x, y, data.frameLevelType)
 		if spec.questie or spec.lift then Lift(icon, spec.questie) end
 		count.ours = count.ours + 1
@@ -676,7 +733,9 @@ local function SetUpPins(name, pins)
 		provider.RefreshAllData = function(self, ...)
 			local before = self:GetMap() and self:GetMap():GetMapID()
 			if before ~= count.mapID then count.placed, count.ours, count.moved, count.mapID = 0, 0, 0, before end
+			refreshAt = debugprofilestop and debugprofilestop()
 			local a, b, c = mod.TimeAfter(spec.questie and "Questie's icons placed" or "map pins placed", Refresh, self, ...)
+			refreshAt = nil
 			if spec.questie then LiftQuestie() end   -- (the ones it kept from before: not handled again)
 			return a, b, c
 		end
@@ -1307,4 +1366,13 @@ function mod:ExtraOptions(opts, get, set, off)
 	opts.moveFade = { type = "range", name = ns.L["Fade while moving"], order = 44, min = 0, max = 0.9, step = 0.05, isPercent = true,
 		get = get, set = setApply, disabled = off,
 		desc = ns.L["How much the map fades while you walk or ride, so you can see where you're going. 0% keeps it solid. It never fades while the mouse is over it."] }
+end
+
+-- other addons' icons on the stitched map (Questie's ...), each passed to fn: Declutter.lua keeps
+-- OpenMap's own icons from under them
+function S.ForeignPins(fn)
+	if not map then return end
+	for template in pairs(pinTemplates) do
+		for pin in map:EnumeratePinsByTemplate(template) do fn(pin) end
+	end
 end

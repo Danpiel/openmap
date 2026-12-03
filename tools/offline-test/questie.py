@@ -172,7 +172,6 @@ class QuestieLiftedOnOpen(unittest.TestCase):
         self.assertEqual(self.lua.eval("pins[1].icon.level"), 2017)
 
 
-
 class IconLayers(unittest.TestCase):
     """OpenMap's townsfolk are its lowest icons (with the route lines): under quests' icons (OpenMap's, and Questie's
     lifted over ICONS_ABOVE), pins, dungeons, flight masters, your group's dots and your arrow"""
@@ -193,6 +192,266 @@ class IconLayers(unittest.TestCase):
         # your arrow and Blizzard's group dots: thousands of levels over the view, over every icon (WorldMap.lua)
         player = int(re.search(r"local PLAYER_ABOVE = (\d+)", (root / "WorldMap.lua").read_text(encoding="utf-8")).group(1))
         self.assertGreater(player, 1000)
+
+
+class StandaloneQuestieDBProvider(unittest.TestCase):
+    """Standalone QuestieDB (LibQuestieDB) registers through OpenMapAPI.RegisterTownsfolkProvider
+    using a single DecodeTable helper, offers the Quests tab only when quests are present, and
+    never scans all QuestieDB.Object entries for mailboxes."""
+
+    def setUp(self):
+        self.lua = LuaRuntime(unpack_returned_tuples=True)
+        self.qdb_src = (ROOT / "OpenMap" / "Map" / "QuestieDB.lua").read_text(encoding="utf-8")
+        self.dungeons_src = (ROOT / "OpenMap" / "Map" / "Dungeons.lua").read_text(encoding="utf-8")
+        self.townsfolk_src = (ROOT / "OpenMap" / "Map" / "Townsfolk.lua").read_text(encoding="utf-8")
+
+        m_q = re.search(r"\nlocal function Questie\(\).*?\nend\n", self.dungeons_src, re.S)
+        m_qs = re.search(r"\nlocal function QuestSource\(\).*?\nend\n", self.dungeons_src, re.S)
+        assert m_q and m_qs
+
+        self.lua.execute("""
+            local provider
+            mod = { db = {} }
+            function mod.TownsfolkProvider() return provider end
+            function mod.SetTownsfolkProvider(p) provider = p end
+            function mod.HasDungeonJournal() return false end
+            function NeedRoll() return nil end
+            OpenMapAPI = {
+                registered = {},
+                RegisterTownsfolkProvider = function(owner, p)
+                    OpenMapAPI.registered[owner] = p
+                    mod.SetTownsfolkProvider(p)
+                end
+            }
+            C_Map = { GetAreaInfo = function(id) return id == 209 and "Shadowfang Keep" or nil end }
+        """)
+        self.lua.execute(
+            self.qdb_src.replace('local _, ns = ...\nlocal mod = ns.GetModule and ns:GetModule("worldmap") or ns.mod', "")
+            + "\n" + m_q.group(0) + "\n" + m_qs.group(0)
+            + "\nDungeonQuestSource = QuestSource\n"
+        )
+
+    def test_registers_provider_when_libquestiedb_present_and_questie_absent(self):
+        self.lua.execute("""
+            LibQuestieDB = {
+                Npc = {
+                    GetAllIds = function() return { [100] = true } end,
+                    Get = function(id, field) return field == "name" and "Innkeeper" or nil end,
+                },
+                Object = {
+                    Get = function() return nil end,
+                },
+                Quest = {
+                    GetAllIds = function() return { [42] = true } end,
+                    Get = function() return nil end,
+                },
+                Enum = { npcFlags = { INNKEEPER = 65536 } },
+                Support = {
+                    Get = function(name)
+                        if name == "ZoneDB" then
+                            return {
+                                private = {
+                                    areaIdToUiMapId = "return { [12] = 1429 }",
+                                    areaIdToUiMapIdOverride = { [99] = 1430 },
+                                    uiMapIdToAreaId = "return { [1429] = 12 }",
+                                    dungeons = { [209] = { "Shadowfang Keep", {} } },
+                                }
+                            }
+                        end
+                    end
+                },
+            }
+            mod.RegisterStandaloneQuestieDB()
+        """)
+        self.assertIsNotNone(self.lua.eval("OpenMapAPI.registered['QuestieDB']"))
+        self.assertEqual(self.lua.eval("mod.TownsfolkProvider().zones:GetUiMapIdByAreaId(12)"), 1429)
+        self.assertEqual(self.lua.eval("mod.TownsfolkProvider().zones:GetUiMapIdByAreaId(99)"), 1430)
+        self.assertEqual(self.lua.eval("mod.TownsfolkProvider().zones:GetAreaIdByUiMapId(1429)"), 12)
+        self.assertEqual(self.lua.eval("mod.TownsfolkProvider().zones:GetAreaIdByName('Shadowfang Keep')"), 209)
+        self.assertEqual(self.lua.eval("DungeonQuestSource()"), "questie")
+
+    def test_quests_tab_not_offered_when_provider_has_no_quests(self):
+        self.lua.execute("""
+            OpenMapAPI.RegisterTownsfolkProvider("OnlyNPCs", {
+                db = {
+                    NPCPointers = { [1] = true },
+                    npcFlags = {},
+                    QueryNPCSingle = function() end,
+                },
+                zones = { GetUiMapIdByAreaId = function() return 1429 end },
+            })
+        """)
+        self.assertIsNone(self.lua.eval("DungeonQuestSource()"))
+
+    def test_skips_when_questie_loader_or_existing_provider_present(self):
+        self.lua.execute("""
+            QuestieLoader = {}
+            LibQuestieDB = {
+                Npc = { GetAllIds = function() return {} end, Get = function() end },
+                Enum = { npcFlags = {} },
+                Support = { Get = function() return { private = { areaIdToUiMapId = {} } } end },
+            }
+            mod.RegisterStandaloneQuestieDB()
+        """)
+        self.assertIsNone(self.lua.eval("OpenMapAPI.registered['QuestieDB']"))
+
+    def test_fails_soft_on_a_questiedb_it_does_not_understand(self):
+        self.lua.execute("""
+            LibQuestieDB = {
+                Npc = { GetAllIds = function() return { [1] = true } end, Get = function() end },
+                Enum = { npcFlags = {} },
+                Support = { Get = function() error("no such module") end },
+            }
+            done = mod.RegisterStandaloneQuestieDB()
+        """)
+        self.assertTrue(self.lua.eval("done"))
+        self.assertIsNone(self.lua.eval("OpenMapAPI.registered['QuestieDB']"))
+
+    def test_tried_again_while_its_npcs_are_loading(self):
+        self.lua.execute("""
+            LibQuestieDB = {
+                Npc = { GetAllIds = function() return {} end, Get = function() end },
+                Enum = { npcFlags = {} },
+                Support = { Get = function() return { private = { areaIdToUiMapId = "return { [12] = 1429 }" } } end },
+            }
+            done = mod.RegisterStandaloneQuestieDB()
+        """)
+        self.assertFalse(self.lua.eval("done"))
+        self.assertIsNone(self.lua.eval("OpenMapAPI.registered['QuestieDB']"))
+
+    def test_no_object_scan_for_mailboxes_and_single_decode_helper(self):
+        self.assertNotIn("obj.GetAllIds", self.townsfolk_src)
+        self.assertNotIn("DecodeTable", self.townsfolk_src)
+        self.assertNotIn("DecodeZoneTable", self.dungeons_src)
+
+
+class PlacedOverFrames(unittest.TestCase):
+    """A library's refresh that runs long (Extras.lua's PLACE_MS): the icons OpenMap adds beyond the map's
+    edge and off the view are placed over the next frames, LATE_MS a frame, not all in the one that opened
+    the map (#433: "script ran too long" with Questie's hundreds). Those on the map itself, or on the view,
+    are placed at once"""
+
+    def setUp(self):
+        self.lua = LuaRuntime(unpack_returned_tuples=True)
+        code = "\n".join([
+            part(r"\nlocal SHOW_CURRENT = [^\n]*\n"),
+            part(r"\nlocal SHOW_CONTINENT = [^\n]*\n"),
+            part(r"\nlocal NEAR = [^\n]*\n"),
+            part(r"\nlocal PLACE_MS = [^\n]*\n"),
+            part(r"\nlocal LATE_MS = [^\n]*\n"),
+            part(r"\nlocal function OnView\(wu, wv\).*?\nend\n"),
+            part(r"\nlocal function SetUpPins\(name, pins\).*?\nend\n"),
+        ])
+        self.lua.execute("""
+            clock, mapID, shown = 0, 1429, true          -- debugprofilestop's ms; each icon handled costs 1
+            function debugprofilestop() return clock end
+            frames = {}
+            function CreateFrame()
+                local f = { shown = true, scripts = {} }
+                function f:Show() self.shown = true end
+                function f:Hide() self.shown = false end
+                function f:SetScript(s, fn) self.scripts[s] = fn end
+                frames[#frames + 1] = f
+                return f
+            end
+            function NextFrame()                         -- (one frame: each shown frame's OnUpdate)
+                for _, f in ipairs(frames) do if f.shown and f.scripts.OnUpdate then f.scripts.OnUpdate(f) end end
+            end
+            onShow = {}
+            map = { IsShown = function() return shown end, HookScript = function(_, s, fn) onShow[#onShow + 1] = fn end }
+            function OpenMap() shown = true for _, fn in ipairs(onShow) do fn() end end
+            acquired = {}                                -- icon -> times placed
+            canvas = { GetMapID = function() return mapID end }
+            function canvas:AcquirePin(template, icon, x, y)
+                clock = clock + 1
+                acquired[icon] = (acquired[icon] or 0) + 1
+                icon.parent = { icon = icon, SetPosition = function() end }
+            end
+            mod = { IsStitched = function() return true end, TimeAfter = function(_, fn, ...) return fn(...) end,
+                FromWorld = function(_, u, v) return u, v end }
+            half = 0.5                                   -- the view: this zone's map, and this far round its middle
+            function mod.PinView() return 0.5, 0.5, half, half end
+            S = { WORLD = 947, Rect = function() return 0, 1, 0, 1 end }
+            C_Map = { GetMapInfo = function() return { mapType = 3 } end }
+            Enum = { UIMapType = { Continent = 2 } }
+            function PinSpec() return { questie = true } end
+            function NoteAdds() return {} end
+            function PoolTemplate() return "pins" end
+            function HookQuestieOrder() end
+            function LiftQuestie() end
+            function Lift() end
+            function InView() return true end
+            pinTemplates, questie = {}, { placed = 0, ours = 0, moved = 0 }
+            -- the library: 2 icons on this zone's map, 20 on the next one's (beyond its right edge); its own
+            -- HandlePin places none of them (as HereBeDragons does on the stitched map, #10)
+            icons, inside, outside = {}, {}, {}
+            local function Icon(x)
+                local icon = { GetParent = function(self) return self.parent end }
+                icons[icon] = { uiMapID = 1430, mapX = x, mapY = 0.5, worldMapShowFlag = 2 }
+                return icon
+            end
+            for i = 1, 2 do inside[i] = Icon(0.5) end
+            for i = 1, 20 do outside[i] = Icon(1.2) end
+            lib = { worldmapPins = icons, worldmapProvider = { GetMap = function() return canvas end } }
+            function lib.worldmapProvider:HandlePin(icon, data) clock = clock + 1 end
+            function lib.worldmapProvider:RefreshAllData()
+                for _, icon in ipairs(inside) do self:HandlePin(icon, icons[icon]) end
+                for _, icon in ipairs(outside) do self:HandlePin(icon, icons[icon]) end
+            end
+            function Placed(list) local n = 0 for _, icon in ipairs(list) do n = n + (acquired[icon] or 0) end return n end
+        """ + code + "\nSetUp, LATE = SetUpPins, LATE_MS\n")
+        self.assertEqual(self.lua.eval("SetUp('Questie', lib)"), "done")   # (with the map open: refreshed already)
+        self.lua.execute("lateFrame = frames[1]")
+
+    def test_on_the_map_at_once_beyond_its_edge_over_frames(self):
+        self.assertEqual(self.lua.eval("Placed(inside)"), 2)
+        now = self.lua.eval("Placed(outside)")
+        self.assertGreater(now, 0, "the refresh's first ms: placed at once")
+        self.assertLess(now, 20, "a refresh past PLACE_MS still placed every icon at once")
+        for _ in range(20):
+            self.lua.execute("NextFrame()")
+        self.assertEqual(self.lua.eval("Placed(outside)"), 20, "each icon placed once, in the end")
+        self.assertFalse(self.lua.eval("lateFrame.shown"), "nothing left: the frame stops")
+
+    def test_on_the_view_at_once(self):
+        self.lua.execute("""
+            half, acquired = 1, {}                       -- (zoomed out: the next zone's icons on the view)
+            for icon in pairs(icons) do icon.parent = nil end
+            lib.worldmapProvider:RefreshAllData()
+        """)
+        self.assertEqual(self.lua.eval("Placed(outside)"), 20, "an icon on the view made to wait (it would blink)")
+
+    def test_a_few_a_frame(self):
+        before = self.lua.eval("Placed(outside)")
+        self.lua.execute("NextFrame()")
+        step = self.lua.eval("Placed(outside)") - before
+        self.assertGreater(step, 0)
+        self.assertLessEqual(step, self.lua.eval("LATE") + 1)
+
+    def test_kept_while_the_map_is_closed(self):
+        before = self.lua.eval("Placed(outside)")
+        self.lua.execute("shown = false NextFrame() NextFrame()")
+        self.assertEqual(self.lua.eval("Placed(outside)"), before)
+        self.lua.execute("OpenMap()")                   # (the same zone: no refresh, the waiting ones go on)
+        for _ in range(20):
+            self.lua.execute("NextFrame()")
+        self.assertEqual(self.lua.eval("Placed(outside)"), 20)
+
+    def test_not_on_another_map_or_once_the_library_dropped_it(self):
+        self.lua.execute("icons[outside[20]] = nil mapID = 1430")
+        for _ in range(20):
+            self.lua.execute("NextFrame()")
+        self.assertEqual(self.lua.eval("acquired[outside[20]]"), None)
+        self.lua.execute("mapID = 1429")
+        self.assertLess(self.lua.eval("Placed(outside)"), 20, "placed on a map it wasn't for")
+
+    def test_handled_again_while_waiting_placed_once(self):
+        self.lua.execute("lib.worldmapProvider:RefreshAllData()")   # (a second refresh, icons still waiting)
+        for _ in range(40):
+            self.lua.execute("NextFrame()")
+        for i in range(1, 21):
+            self.assertEqual(self.lua.eval("acquired[outside[%d]] or 0" % i), 1)
+        self.assertEqual(self.lua.eval("lateFrame.shown"), False)
 
 
 if __name__ == "__main__":

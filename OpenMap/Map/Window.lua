@@ -16,7 +16,7 @@ local L = ns.L
 local d = mod.defaults
 d.window = false                -- { point, relPoint, x, y } once moved
 d.windowScale = 1
-d.windowSize = false            -- { width, height } once resized
+d.windowSize = false            -- { width, height } once resized (the map's own width: the quest log is added beside it)
 d.fullWidth = true              -- the maximized map fills the screen's width (the stitched map has no edges to keep)
 d.chatOverMap = false           -- the chat windows over the full-screen map, to keep talking while it's open
 local MIN_SCALE, MAX_SCALE = 0.5, 1.6
@@ -34,16 +34,25 @@ local classicMap = false        -- ClassicUI Forever's World map option owns the
 local afterCombat = false       -- something here waited out combat: done as it ends
 local afterCombatRefit = false  -- resize spacer/refit waited out combat: done even if dimensions already match
 local windowOwner = {}          -- (its event handler's key)
+local held = {}                 -- other addons holding the window (OpenMapAPI.HoldWindow): owner -> true
+
+-- another addon places and scales the window now (it docks the map in a frame of its own): the saved
+-- place, scale and size aren't put back, and the title bar and grips don't move or size it
+local function Held() return next(held) ~= nil end
 
 -- At PLAYER_LOGIN, enabled addons have finished loading. An installed but disabled
 -- Move Any must not affect OpenMap's layout (GetAddOnEnableState can misreport it).
+-- BlizzMove moves and scales the window too, and keeps its place: stood aside for as Move Any is (the
+-- two put the window back in their own places, and it opened off the screen, #452)
 local function MoveAnyOn()
 	local loaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
 	if not loaded then return false end
-	local ok, on = pcall(loaded, "MoveAny")
-	return ok and on and true or false
+	for _, name in ipairs({ "MoveAny", "BlizzMove" }) do
+		local ok, on = pcall(loaded, name)
+		if ok and on then return true end
+	end
+	return false
 end
-mod.MoveAnyOn = MoveAnyOn
 
 -- ClassicUI Forever's World map option lays the map window out itself, every frame: a corner or the
 -- title bar dragged was put straight back (the drag did nothing), and in combat it fades parts of the map.
@@ -110,6 +119,17 @@ local function Maximized()
 	return map.IsMaximized and map:IsMaximized()
 end
 
+-- Blizzard's quest log is the window's side panel: it widens the window by the log's own width, the
+-- map's room staying as it was. OpenMap's saved width is the map's, so the log goes beside the map,
+-- the window grown by the log's width, instead of over it (a player's report, #327)
+local function LogWidth()
+	local log = map and map.QuestLog
+	if not log or not log:IsShown() or Maximized() then return 0 end
+	local w = map.questLogWidth
+	if not (w and w > 0) then w = log:GetWidth() end
+	return w and w > 0 and w or 0
+end
+
 -- (in combat the map holds a protected pin, so placing, scaling or sizing it from here is refused, an
 -- "action blocked" each time: it's done as combat ends)
 local function Locked()
@@ -128,7 +148,7 @@ local function OffScreen()
 end
 
 local function Apply()
-	if not map or Maximized() or ours or sizing or classicMap or LaidByBlizzard() then return end
+	if not map or Maximized() or ours or sizing or classicMap or Held() or LaidByBlizzard() then return end
 	if Locked() then return end
 	-- (a place or size saved that isn't one, NaN or infinite, or no size at all: forgotten, or the map would
 	-- be put there every time it opens, blank: #260)
@@ -153,8 +173,9 @@ local function Apply()
 		if w and OffScreen() then C_Timer.After(0, function() mod:ResetWindow() end) end
 	end
 	local size, refitted = mod.db.windowSize, false
-	if size and not InCombatLockdown() and (math.abs(map:GetWidth() - size[1]) > 0.5 or math.abs(map:GetHeight() - size[2]) > 0.5) then
-		map:SetSize(size[1], size[2])
+	local extra = LogWidth()
+	if size and not InCombatLockdown() and (math.abs(map:GetWidth() - (size[1] + extra)) > 0.5 or math.abs(map:GetHeight() - size[2]) > 0.5) then
+		map:SetSize(size[1] + extra, size[2])
 		UpdateSpacer()
 		Refit()
 		refitted = true
@@ -183,6 +204,15 @@ local function Save()
 	if point then mod.db.window = { point, relPoint, x, y } end
 end
 
+-- (OpenMapAPI.HoldWindow) owner holds the window, or lets it go; let go by the last one, the window
+-- goes back to its saved place, scale and size
+function mod.HoldWindow(owner, on)
+	local was = Held()
+	held[owner] = on and true or nil
+	if was and not Held() and map and map:IsShown() then Apply() end
+end
+function mod.WindowHeld() return Held() end
+
 function mod:ResetWindow()
 	mod.db.window = false
 	mod.db.windowScale = 1
@@ -190,7 +220,7 @@ function mod:ResetWindow()
 	if map and not moveAny then
 		ours = true
 		map:SetScale(1)
-		if blizzardSize and not Maximized() then map:SetSize(blizzardSize[1], blizzardSize[2]) Refit() end
+		if blizzardSize and not Maximized() then map:SetSize(blizzardSize[1] + LogWidth(), blizzardSize[2]) Refit() end
 		ours = false
 		if map:IsShown() and not InCombatLockdown() then HideUIPanel(map) ShowUIPanel(map) end
 	end
@@ -201,25 +231,49 @@ local function OverIcons()
 	return math.min(map.ScrollContainer:GetFrameLevel() + 9000, 9900)
 end
 
--- a resize grip in one of the window's bottom corners: any width and height, the top edge and
--- the far side staying put. In the window's outer corner (clear of Blizzard's quest log button
--- just inside the right one), over everything there; its catch reaches well past the window's
--- edge, and only a little in over the map
+-- The top edge and far side stay put while the corner is dragged. The hit area extends outside the window.
 local GRIP, GRIP_OUT, GRIP_IN = 20, 10, 4
--- the right one, while the quest log is beside the map: bigger, and over the quest log (Blizzard's HIGH
--- strata, over the map's own), whose scroll bar's bottom arrow was in that corner and took the clicks
--- (the arrows are lifted clear: SetupQuestLog). Without it the map's own corner is there, with
--- Blizzard's quest log button: the grip as it was, under that
+-- The right grip sits over the quest log's HIGH strata while the log is beside the map.
 local GRIP_RIGHT, GRIP_RIGHT_IN = 30, 10
-local function FitRightGrip()
+local GRIP_CORNER_HIT = 16
+local QUEST_TOGGLE_X, QUEST_TOGGLE_Y = -2, 1
+
+local function LayoutQuestCorner()
 	local g = grip and grip[1]
-	if not g then return end
+	if not g or Maximized() or not map:IsShown() or LaidByBlizzard() then return end
+	if InCombatLockdown() then afterCombat = true return end
+
+	local toggle = map.SidePanelToggle
+	local canvas = toggle and map.GetCanvasContainer and map:GetCanvasContainer()
+	if canvas then
+		local p, rel, rp, x, y = toggle:GetPoint(1)
+		if toggle:GetNumPoints() ~= 1 or p ~= "BOTTOMRIGHT" or rel ~= canvas
+			or rp ~= "BOTTOMRIGHT" or x ~= QUEST_TOGGLE_X or y ~= QUEST_TOGGLE_Y then
+			toggle:ClearAllPoints()
+			toggle:SetPoint("BOTTOMRIGHT", canvas, "BOTTOMRIGHT", QUEST_TOGGLE_X, QUEST_TOGGLE_Y)
+			if mod.PlaceCoords then mod.PlaceCoords() end
+			if mod.RefreshPanel then mod:RefreshPanel() end
+		end
+	end
+
 	local log = map.QuestLog and map.QuestLog:IsShown()
 	local size, inside = log and GRIP_RIGHT or GRIP, log and GRIP_RIGHT_IN or GRIP_IN
+	local inset = -inside
+	local level = log and 9990 or OverIcons() + 1
+	if canvas and toggle:IsShown() then
+		local edge, right = canvas:GetRight(), map:GetRight()
+		if not (edge and right) or edge + QUEST_TOGGLE_X > right + 1 - size - inside then
+			-- Keep the outer corner draggable and the center of the quest button clickable.
+			size, inset = GRIP, GRIP - GRIP_CORNER_HIT
+			local open, close = toggle.OpenButton, toggle.CloseButton
+			local highest = math.max(toggle:GetFrameLevel(), open and open:GetFrameLevel() or 0, close and close:GetFrameLevel() or 0)
+			level = math.min(10000, math.max(level, highest + 1))
+		end
+	end
 	g:SetSize(size, size)
-	g:SetHitRectInsets(-inside, -GRIP_OUT, -inside, -GRIP_OUT)
+	g:SetHitRectInsets(inset, -GRIP_OUT, inset, -GRIP_OUT)
 	g:SetFrameStrata(log and "HIGH" or map:GetFrameStrata())
-	g:SetFrameLevel(log and 9990 or OverIcons() + 1)
+	g:SetFrameLevel(level)
 end
 
 -- (the clamp is OpenMap's change to Blizzard's window: made only once you move or size it, or OpenMap puts back a
@@ -257,13 +311,13 @@ local function Grip(corner)
 	end
 	local start
 	g:SetScript("OnMouseDown", function()
-		if Maximized() or Locked() then return end
+		if Maximized() or Held() or Locked() then return end
 		ClampOn()
 		local x, y = GetCursorPosition()
 		-- (where the window is, now: not known yet, or the drag would anchor it at 0, 0, bottom left: #241)
 		local l, r, t = map:GetLeft(), map:GetRight(), map:GetTop()
 		if not (l and r and t) then return end
-		start = { x = x, y = y, w = map:GetWidth(), h = map:GetHeight(), left = l, right = r, top = t, scale = map:GetScale() }
+		start = { x = x, y = y, w = map:GetWidth(), h = map:GetHeight(), left = l, right = r, top = t, scale = map:GetScale(), logWidth = LogWidth() }
 		sizing = true
 		if mod.BeginResize then mod.BeginResize() end
 	end)
@@ -277,7 +331,7 @@ local function Grip(corner)
 			if mod.EndResize then mod.EndResize() end
 			return
 		end
-		mod.db.windowSize = { math.floor(map:GetWidth() + 0.5), math.floor(map:GetHeight() + 0.5) }
+		mod.db.windowSize = { math.max(1, math.floor(map:GetWidth() + 0.5 - was.logWidth)), math.floor(map:GetHeight() + 0.5) }
 		if not moveAny then Save() end
 		if map:IsShown() then
 			if InCombatLockdown() then
@@ -304,7 +358,7 @@ local function Grip(corner)
 		local s = map:GetEffectiveScale()
 		if not ns.Safe.Finite(s) or s <= 0 then return end   -- (no scale yet: a drag by it would be infinite)
 		local dx = (x - start.x) / s
-		local w = math.max(MIN_W, start.w + (left and -dx or dx))
+		local w = math.max(MIN_W + start.logWidth, start.w + (left and -dx or dx))
 		-- (no taller least height with the quest log shown, #402: its details scroll)
 		local h = math.max(MIN_H, start.h - (y - start.y) / s)
 		local oldW, oldH = map:GetSize()
@@ -363,6 +417,7 @@ function mod:SetupWindow(worldMap)
 		if map:IsShown() then
 			RefitNative(Laid())
 			if afterCombatRefit and not Maximized() then UpdateSpacer() end
+			LayoutQuestCorner()
 		end
 		afterCombatRefit = false
 		if classicMap then AskClassicMap() end
@@ -390,7 +445,7 @@ function mod:SetupWindow(worldMap)
 	-- With Move Any, leave position, scale and title bar to it; resizing is set up below.
 	-- With ClassicUI Forever's World map, the whole window is its (ClassicMapOn)
 	if classicMap then
-		if not Maximized() then blizzardSize = { map:GetWidth(), map:GetHeight() } end
+		if not Maximized() then blizzardSize = { map:GetWidth() - LogWidth(), map:GetHeight() } end
 	elseif not moveAny then
 		-- partly off the screen: sideways and down while some of it stays on, never up (its title bar is
 		-- what moves it; /openmap reset or the Look tab's Reset size and place bring it back). Clamped once
@@ -398,7 +453,7 @@ function mod:SetupWindow(worldMap)
 		-- yours saved: clamped from here, the window's anchor was OpenMap's for the session and Report AFK from a
 		-- group dot in a battleground was blocked (#472)
 		map:HookScript("OnSizeChanged", function() Clamp() end)
-		if not Maximized() then blizzardSize = { map:GetWidth(), map:GetHeight() } end
+		if not Maximized() then blizzardSize = { map:GetWidth() - LogWidth(), map:GetHeight() } end
 
 		-- the title bar: a strip along the top, clear of the corner buttons
 		handle = CreateFrame("Frame", nil, map)
@@ -410,7 +465,7 @@ function mod:SetupWindow(worldMap)
 		handle:RegisterForDrag("LeftButton")
 		handle:SetScript("OnDragStart", function()
 			-- (in combat the map's protected: moving it from here is refused)
-			if Maximized() or (InCombatLockdown() and map:IsProtected()) then return end
+			if Maximized() or Held() or (InCombatLockdown() and map:IsProtected()) then return end
 			ClampOn()
 			handle.moving = true
 			map:SetMovable(true)
@@ -518,34 +573,9 @@ function mod:SetupWindow(worldMap)
 	if map.UpdateMaximizedSize then hooksecurefunc(map, "UpdateMaximizedSize", function() if Maximized() and FillScreen() then maxRefitted = true end end) end
 	map:HookScript("OnShow", Mode)
 	for _, g in ipairs(grip) do g:SetFrameLevel(OverIcons() + 1) end
-	FitRightGrip()
 	if not mod.Skipped("WindowLog") then SetupQuestLog() end
-	if moveAny then
-		-- Keep the resize grip in the bottom-right corner: put the quest toggle at
-		-- the bottom of the right-hand tab rail, above the coordinate labels.
-		local function PlaceQuestToggle()
-			local toggle = map.SidePanelToggle
-			local canvas = map.GetCanvasContainer and map:GetCanvasContainer()
-			if not toggle or not canvas or InCombatLockdown() then return end
-			local windowed = not Maximized()
-			local x, y = -2, windowed and 46 or 1
-			local p, rel, rp, ox, oy = toggle:GetPoint(1)
-			if toggle:GetNumPoints() == 1 and p == "BOTTOMRIGHT" and rel == canvas
-				and rp == "BOTTOMRIGHT" and ox == x and oy == y then return end
-			toggle:ClearAllPoints()
-			toggle:SetPoint("BOTTOMRIGHT", canvas, "BOTTOMRIGHT", x, y)
-			if mod.PlaceCoords then mod.PlaceCoords() end
-		end
-		map:HookScript("OnShow", PlaceQuestToggle)
-		if map.RefreshOverlayFrames then hooksecurefunc(map, "RefreshOverlayFrames", PlaceQuestToggle) end
-		if map.SetDisplayState then hooksecurefunc(map, "SetDisplayState", PlaceQuestToggle) end
-		if map.Maximize then hooksecurefunc(map, "Maximize", PlaceQuestToggle) end
-		if map.Minimize then hooksecurefunc(map, "Minimize", PlaceQuestToggle) end
-		if map.QuestLog then
-			map.QuestLog:HookScript("OnShow", PlaceQuestToggle)
-			map.QuestLog:HookScript("OnHide", PlaceQuestToggle)
-		end
-		PlaceQuestToggle()
+	for _, method in ipairs({ "SetDisplayState", "Minimize", "UpdateSpacerFrameAnchoring" }) do
+		if map[method] then hooksecurefunc(map, method, LayoutQuestCorner) end
 	end
 	-- Blizzard's buttons on the map over its icons and the dungeon view (the quest log's button among
 	-- them); and that button's arrows turned (Blizzard's point the other way): the log comes in from
@@ -555,6 +585,7 @@ function mod:SetupWindow(worldMap)
 		for _, f in ipairs(map.overlayFrames or {}) do
 			if f.GetFrameLevel and f:GetFrameLevel() < over then f:SetFrameLevel(over) end
 		end
+		LayoutQuestCorner()
 		TurnArrows(map.SidePanelToggle)
 		TurnArrows(mod.maxLogToggle)
 	end
@@ -669,7 +700,7 @@ SetupQuestLog = function()
 	-- full screen: a copy of it (its own template, so it looks and turns the same) there instead
 	local toggle
 	if map.GetCanvasContainer and pcall(function() toggle = CreateFrame("Frame", nil, map, "WorldMapSidePanelToggleTemplate") end) and toggle and toggle.Refresh then
-		toggle:SetPoint("BOTTOMRIGHT", map:GetCanvasContainer(), "BOTTOMRIGHT", -2, 1)
+		toggle:SetPoint("BOTTOMRIGHT", map:GetCanvasContainer(), "BOTTOMRIGHT", QUEST_TOGGLE_X, QUEST_TOGGLE_Y)
 		toggle:SetFrameLevel(math.min(map.ScrollContainer:GetFrameLevel() + 9300, 9950))
 		toggle.OnClick = function(self) mod.ToggleMaxQuestLog() self:Refresh() end   -- (its buttons call this)
 		-- (open or not: the log OpenMap shows over the map, not Blizzard's side panel, which is never open here)
@@ -699,13 +730,16 @@ SetupQuestLog = function()
 	local function FlushLogRefit()
 		logRefitQueued = false
 		if not Maximized() and not InCombatLockdown() and map:IsShown() and map.UpdateSpacerFrameAnchoring and not LaidByBlizzard() then
-			UpdateSpacer()
-			Refit()
+			-- (the window grown by the log's width, or back: beside the map, not over it)
+			if not Apply() then
+				UpdateSpacer()
+				Refit()
+			end
 		end
 	end
 	local function OnLogToggle()
 		if toggle and toggle:IsShown() then toggle:Refresh() end
-		FitRightGrip()
+		LayoutQuestCorner()
 		if not Maximized() and not InCombatLockdown() and map:IsShown() and map.UpdateSpacerFrameAnchoring and not logRefitQueued then
 			logRefitQueued = true
 			C_Timer.After(0, FlushLogRefit)

@@ -2,9 +2,11 @@
 
 On OpenMap's usual map Blizzard's own pins draw the quests of the zone its map underneath is on, so
 OpenMap leaves those out. In the controller view (PadView.lua) Blizzard's map is under the view, unseen,
-and so are its pins: every quest must be OpenMap's icon there (#225), with the "!" of those to start
-in the zone it is on, and a click mustn't open Blizzard's quest log, whose details set the pad's
-buttons from OpenMap's code.
+and so are its pins: every quest must be OpenMap's icon there (#225), and a click mustn't open Blizzard's
+quest log, whose details set the pad's buttons from OpenMap's code. The "!" of the quests to start are
+OpenMap's from every zone, as the quests are; on the usual map Blizzard's own pins show them for the
+zone its map is on only (none on a continent: #523), so that zone's, and any one of its pins shows, are
+left to them, as the quests are (PR #502's handoff).
 The zones are read a few a frame (one frame reading them all was a hitch), the icons put up together
 once every zone is in, and nothing is read while the map is closed. The stub runs the frames' OnUpdate.
 (What the icons look like, and where Blizzard's map is, needs the game: the stub has neither.)
@@ -40,8 +42,10 @@ function S.SetPinSetOn(set, on) onSets[set.key] = on end
 function S.Look() end
 function S.GlideToWorld(u, v, z) glides[#glides + 1] = { u, v, z } end
 function S.AddPin(set, u, v, look, data)
-	local pin = setmetatable({ u = u, v = v, data = data, scripts = {} }, NOOP)
+	local pin = setmetatable({ u = u, v = v, data = data, scripts = {}, shown = true, scale = set.iconScale }, NOOP)
 	function pin:SetScript(k, fn) self.scripts[k] = fn end
+	function pin:SetShown(on) self.shown = on end
+	function pin:IsShown() return self.shown end
 	function pin:CreateTexture() return setmetatable({}, NOOP) end
 	local list = pinsOf[set.key]
 	list[#list + 1] = pin
@@ -54,7 +58,12 @@ C_Map = {
 	GetMapInfo = function(id) return { mapID = id, mapType = Enum.UIMapType.Zone } end,
 }
 Enum.QuestLineFloorLocation = { Above = 0, Below = 1, Same = 2 }
-C_QuestLine = { GetAvailableQuestLines = function(id) asked[#asked + 1] = id return OFFERS[id] end }
+requested = {}                      -- C_QuestLine.RequestQuestLinesForMap: Blizzard's map's, never OpenMap's
+C_QuestLine = {
+	GetAvailableQuestLines = function(id) asked[#asked + 1] = id return OFFERS[id] end,
+	RequestQuestLinesForMap = function(id) requested[#requested + 1] = id end,
+}
+NATIVE_OFFERS = {}                  -- Blizzard's own "!" pins on its map, by the map it's on: { questID, ... }
 reads, frameReads, mostReads = 0, 0, 0   -- GetQuestsOnMap calls: all, this frame, the most in one frame
 clock, COST = 0, 0                  -- debugprofilestop's ms, and what each GetQuestsOnMap adds to it
 C_QuestLog = {
@@ -67,8 +76,10 @@ C_QuestLog = {
 	GetTitleForQuestID = function(id) return "Quest " .. id end,
 	GetLogIndexForQuestID = function() end,
 	GetQuestWatchType = function(id) return WATCHED[id] end,
+	IsQuestFlaggedCompleted = function(id) return DONE[id] end,
 	AddQuestWatch = function(id) calls[#calls + 1] = "watch " .. id end,
 }
+DONE = {}                           -- quests done (the game's quest offers can be a step behind)
 WATCHED = {}                        -- the tracked quests: [id] = its watch type (0 is one: automatic)
 C_SuperTrack = { SetSuperTrackedQuestID = function(id) calls[#calls + 1] = "track " .. id end }
 GetCVarBool = function() return questPOI end
@@ -77,7 +88,13 @@ timers, errors = {}, {}
 C_Timer = { After = function(_, fn) timers[#timers + 1] = fn end }
 function FireTimers() local due = timers timers = {} for _, fn in ipairs(due) do fn() end end
 geterrorhandler = function() return function(e) errors[#errors + 1] = tostring(e) end end
-hooksecurefunc = function() end
+function hooksecurefunc(object, key, fn)
+	local original = object[key]
+	object[key] = function(self, ...)
+		original(self, ...)
+		fn(self, ...)
+	end
+end
 GameTooltip = setmetatable({}, { __index = function(t, k)
 	return function(_, a, ...) if k == "AddLine" or k == "SetText" then tip[#tip + 1] = a end end
 end })
@@ -122,6 +139,20 @@ blizz = setmetatable({ QuestLog = setmetatable({}, NOOP) }, NOOP)
 function blizz:GetMapID() return ZONE end
 function blizz:IsMaximized() return false end
 function blizz:IsShown() return shown end
+function blizz:EnumeratePinsByTemplate(template)
+	local i = 0
+	if template == "QuestOfferPinTemplate" then
+		local ids = NATIVE_OFFERS[host] or {}
+		return function() i = i + 1 if ids[i] then return { questID = ids[i] } end end
+	end
+	if template ~= "QuestPinTemplate" then return function() end end
+	local quests = QUESTS[host] or {}
+	return function()
+		i = i + 1
+		local q = quests[i]
+		if q then return { GetQuestID = function() return q.questID end } end
+	end
+end
 function blizz:HookScript(k, fn) hooks[k] = hooks[k] or {} table.insert(hooks[k], fn) end
 function Script(k) for _, fn in ipairs(hooks[k] or {}) do fn(blizz) end end
 function blizz.QuestLog:IsShown() return true end
@@ -142,8 +173,21 @@ function ManyZones(n)
 	end
 	C_Map.GetMapChildrenInfo = function() return list end
 end
-function Ids() local out = {} for i, p in ipairs(drawn) do out[i] = p.data.id end table.sort(out) return out end
-function OfferIds() local out = {} for i, p in ipairs(offers) do out[i] = p.data.id end table.sort(out) return out end
+function FirstShownPin()
+	for _, pin in ipairs(drawn) do if pin.shown then return pin end end
+end
+function Ids()
+	local out = {}
+	for _, pin in ipairs(drawn) do if pin.shown then out[#out + 1] = pin.data.id end end
+	table.sort(out)
+	return out
+end
+function OfferIds()
+	local out = {}
+	for _, pin in ipairs(offers) do if pin.shown then out[#out + 1] = pin.data.id end end
+	table.sort(out)
+	return out
+end
 """
 
 
@@ -169,6 +213,20 @@ class Quests(unittest.TestCase):
         self.usual_map()
         self.lua.execute("Refresh()")
         self.assertEqual(self.ids(), [200], "the host zone's quest drawn over Blizzard's own pin for it")
+
+    def test_host_switch_hands_over_quest_pins_before_the_delayed_read(self):
+        self.usual_map()
+        self.lua.execute("Refresh()")
+        self.assertEqual(self.ids(), [200])
+        self.lua.execute("host = OTHER blizz:OnMapChanged()")
+        self.assertEqual(self.ids(), [100], "duplicated the new host's quest or dropped the old host's quest")
+        self.assertEqual(self.lua.eval("reads"), 2, "the handoff reread the quest data")
+        self.assertEqual(self.lua.eval("FirstShownPin().scale"), 1, "the badge must match Blizzard's scale")
+
+        self.lua.execute("FireTimers() host = ZONE blizz:OnMapChanged()")
+        self.assertEqual(self.ids(), [200])
+        self.lua.execute("Frames()")
+        self.assertEqual(self.ids(), [200], "a completed read restored the old host's pin")
 
     def test_usual_map_with_all_quests_off_draws_none(self):
         self.usual_map()
@@ -239,19 +297,28 @@ class Quests(unittest.TestCase):
             OFFERS[OTHER] = { { questID = 306, questName = "Next zone", x = 0.5, y = 0.5 } }
         """)
 
-    def test_controller_view_draws_the_quests_you_can_start_in_blizzards_zone(self):
+    def test_controller_view_draws_the_quests_you_can_start_in_every_zone(self):
         self.controller_view()
         self.offers()
         self.lua.execute("Refresh()")
-        self.assertEqual(self.offer_ids(), [300, 304])
+        self.assertEqual(self.offer_ids(), [300, 304, 306])
         self.assertTrue(self.lua.eval("onSets.questoffers"))
         self.assertEqual(self.ids(), [100, 200], "the quests in the log changed")
 
-    def test_the_quests_to_start_are_asked_for_in_blizzards_zone_only(self):
-        # (its own pins are for the one zone it's on; another zone's would be a request for each)
+    def test_the_quests_to_start_are_read_never_requested(self):
+        # (C_QuestLine.RequestQuestLinesForMap is Blizzard's map's, for the zone it's on: what the game has is read)
+        for view in (self.controller_view, self.usual_map):
+            with self.subTest(view=view.__name__):
+                view()
+                self.offers()
+                self.lua.execute("Refresh()")
+                self.assertGreater(self.lua.eval("#asked"), 0)
+                self.assertEqual(self.lua.eval("#requested"), 0)
+
+    def test_with_quests_from_every_zone_off_only_blizzards_zone_is_read(self):
         self.controller_view()
         self.offers()
-        self.lua.execute("Refresh()")
+        self.lua.execute("mod.db.allQuests = false Refresh()")
         self.assertEqual(list(self.lua.eval("asked").values()), [self.lua.eval("ZONE")])
 
     def test_the_quest_to_start_is_where_it_is_with_its_name_on_the_tooltip(self):
@@ -269,14 +336,87 @@ class Quests(unittest.TestCase):
         self.lua.execute("mod.db.allQuests = false Refresh()")
         self.assertEqual(self.offer_ids(), [300, 304])
 
-    def test_no_quests_to_start_on_the_usual_map(self):
-        # (Blizzard's own pins show them there)
+    def test_usual_map_draws_the_quests_to_start_in_the_other_zones(self):
+        # (#523: "!" nowhere but the zone Blizzard's map is on, whose own pins show them)
         self.usual_map()
         self.offers()
         self.lua.execute("Refresh()")
+        self.assertEqual(self.offer_ids(), [306])
+        self.assertTrue(self.lua.eval("onSets.questoffers"))
+
+    def test_usual_map_on_a_continent_draws_every_zones_quests_to_start(self):
+        # (#523: zoomed out, Blizzard's map is on the continent, which has no "!" of its own)
+        self.lua.execute("""
+            stitched, host, padView = true, 1414, false
+            C_Map.GetMapInfo = function(id)
+                return { mapID = id, mapType = id == 1414 and Enum.UIMapType.Continent or Enum.UIMapType.Zone }
+            end
+        """)
+        self.offers()
+        self.lua.execute("Refresh()")
+        self.assertEqual(self.offer_ids(), [300, 304, 306])
+
+    def test_host_switch_hands_over_the_quests_to_start_before_the_delayed_read(self):
+        # (as the quests' icons, PR #502: Blizzard's map now on the next zone shows its "!", ZONE's are OpenMap's)
+        self.usual_map()
+        self.offers()
+        self.lua.execute("Refresh()")
+        self.assertEqual(self.offer_ids(), [306])
+        self.lua.execute("asked = {} host = OTHER blizz:OnMapChanged()")
+        self.assertEqual(self.offer_ids(), [300, 304], "doubled the new zone's or dropped the last zone's")
+        self.assertEqual(self.lua.eval("#asked"), 0, "the handoff read the quest lines again")
+
+    def test_usual_map_leaves_a_quest_to_start_blizzards_map_shows_to_it(self):
+        # a city in Blizzard's zone lists one of that zone's "!" too: Blizzard's pin for it is there already
+        self.usual_map()
+        self.offers()
+        self.lua.execute("""
+            CITY = 1431
+            RECTS[CITY] = { 0.2, 0.3, 0.4, 0.5 }   -- (where ZONE is)
+            C_Map.GetMapChildrenInfo = function() return { { mapID = ZONE }, { mapID = OTHER }, { mapID = CITY } } end
+            OFFERS[CITY] = { { questID = 307, questName = "Blizzard's pin has it", x = 0.2, y = 0.2 },
+                { questID = 308, questName = "Only the city's", x = 0.6, y = 0.6 } }
+            NATIVE_OFFERS[ZONE] = { 300, 304, 307 }
+            Refresh()
+        """)
+        self.assertEqual(self.offer_ids(), [306, 308])
+
+    def test_one_quest_to_start_listed_by_a_city_and_its_zone_is_one_icon(self):
+        self.controller_view()
+        self.offers()
+        self.lua.execute("""
+            CITY = 1431
+            RECTS[CITY] = { 0.2, 0.3, 0.4, 0.5 }
+            C_Map.GetMapChildrenInfo = function() return { { mapID = ZONE }, { mapID = OTHER }, { mapID = CITY } } end
+            OFFERS[CITY] = { { questID = 300, questName = "Seeds", x = 0.5, y = 0.5 } }
+            Refresh()
+        """)
+        self.assertEqual(self.offer_ids(), [300, 304, 306])
+
+    def test_a_quest_done_is_not_one_to_start(self):
+        self.controller_view()
+        self.offers()
+        self.lua.execute("DONE[306] = true Refresh()")
+        self.assertEqual(self.offer_ids(), [300, 304])
+
+    def test_usual_map_with_all_quests_off_draws_no_quests_to_start(self):
+        # (Blizzard's own, on the zone its map is on: as without OpenMap)
+        self.usual_map()
+        self.offers()
+        self.lua.execute("mod.db.allQuests = false Refresh()")
         self.assertEqual(self.offer_ids(), [])
         self.assertFalse(self.lua.eval("onSets.questoffers"))
         self.assertEqual(self.lua.eval("#asked"), 0)
+
+    def test_the_quests_to_start_stay_until_every_zone_is_read(self):
+        self.usual_map()
+        self.offers()
+        self.lua.execute("ManyZones(20) OFFERS[2003] = { { questID = 308, questName = 'Far', x = 0.5, y = 0.5 } } Refresh()")
+        self.assertEqual(self.offer_ids(), [308])
+        self.lua.execute("OFFERS[2003] = nil mod:RefreshQuests() Frame()")
+        self.assertEqual(self.offer_ids(), [308], "cleared while the zones are read")
+        self.lua.execute("Frames()")
+        self.assertEqual(self.offer_ids(), [])
 
     def test_the_quests_to_start_go_with_the_view_and_the_filter(self):
         self.controller_view()
@@ -285,7 +425,7 @@ class Quests(unittest.TestCase):
         self.assertEqual(self.offer_ids(), [])
         self.assertFalse(self.lua.eval("onSets.questoffers"))
         self.lua.execute("questPOI = true Refresh()")
-        self.assertEqual(self.offer_ids(), [300, 304])
+        self.assertEqual(self.offer_ids(), [300, 304, 306])
         self.lua.execute("padView, stitched = false, false Refresh()")   # (the view isn't the map any more)
         self.assertEqual(self.offer_ids(), [])
         self.assertFalse(self.lua.eval("onSets.questoffers"))
@@ -294,7 +434,7 @@ class Quests(unittest.TestCase):
         self.controller_view()
         self.offers()
         self.lua.execute("RECTS[ZONE] = nil Refresh()")
-        self.assertEqual(self.offer_ids(), [])
+        self.assertEqual(self.offer_ids(), [306], "the zone the art doesn't have read")
 
     def test_no_quests_to_start_without_the_quest_line_api(self):
         self.controller_view()
@@ -304,7 +444,7 @@ class Quests(unittest.TestCase):
         self.assertEqual(self.ids(), [100, 200])
 
     def click(self):
-        self.lua.execute("Refresh() pin = drawn[1] pin.OnClick(pin)")
+        self.lua.execute("Refresh() pin = FirstShownPin() pin.OnClick(pin)")
 
     # A click runs none of Blizzard's quest log from OpenMap's code (#295, #426, #446): AddQuestWatch sends
     # its event inside the call, so the objective tracker answered it as OpenMap's code and every update
@@ -346,7 +486,7 @@ class Quests(unittest.TestCase):
                 self.left_alone()
 
     def hint(self):
-        self.lua.execute("Refresh() pin = drawn[1] pin.scripts.OnEnter(pin) hint = tip[#tip]")
+        self.lua.execute("Refresh() pin = FirstShownPin() pin.scripts.OnEnter(pin) hint = tip[#tip]")
         return self.lua.eval("hint")
 
     def test_tooltip_says_what_a_click_does_in_either_view(self):
@@ -354,6 +494,60 @@ class Quests(unittest.TestCase):
             with self.subTest(view=view.__name__):
                 view()
                 self.assertEqual(self.hint(), "Click: zoom to this quest")
+
+    # The focused and the hovered quest's area (PadView.lua draws them) on the usual map too: OpenMap's icons
+    # there are the quests no pin of Blizzard's draws, and a continent's pin for the focused quest draws no area
+
+    def areas(self, focused):
+        self.lua.execute("""
+            areas = {}
+            GameTooltip_Hide = function() end
+            local add = S.AddPin   -- (the focused look tints the icon's texture)
+            S.AddPin = function(...) local pin = add(...) pin.Icon = setmetatable({}, NOOP) return pin end
+            C_SuperTrack.GetSuperTrackedQuestID = function() return %d end
+            function mod.PadQuestFocus(q, m) areas[#areas + 1] = "focus " .. tostring(q) .. " " .. tostring(m) end
+            function mod.PadQuestArea(q, m) areas[#areas + 1] = "hover " .. tostring(q) .. " " .. tostring(m) end
+        """ % focused)
+
+    def last_area(self):
+        return self.lua.eval("areas[#areas]")
+
+    def test_focused_quest_area_on_the_usual_map(self):
+        self.usual_map()
+        self.areas(200)
+        self.lua.execute("Refresh()")
+        self.assertEqual(self.last_area(), "focus 200 %d" % self.lua.eval("OTHER"))
+
+    def test_focused_quest_on_the_zone_underneath_left_to_blizzard(self):
+        # Blizzard's own pin and area for it there: OpenMap draws no second area over it
+        self.usual_map()
+        self.areas(100)
+        self.lua.execute("Refresh()")
+        self.assertEqual(self.last_area(), "focus nil nil")
+
+    def test_focused_quest_area_on_a_continent(self):
+        self.lua.execute("""
+            CONT = 1414
+            local info = C_Map.GetMapInfo
+            C_Map.GetMapInfo = function(id)
+                if id == CONT then return { mapID = id, mapType = Enum.UIMapType.Continent } end
+                return info(id)
+            end
+            stitched, host, padView = true, CONT, false
+            QUESTS[CONT] = { { questID = 100, x = 0.5, y = 0.5 } }
+        """)
+        self.areas(100)
+        self.lua.execute("Refresh()")
+        self.assertEqual(self.ids(), [200], "the focused quest drawn over Blizzard's own pin for it")
+        self.assertEqual(self.last_area(), "focus 100 %d" % self.lua.eval("ZONE"))
+
+    def test_hovered_quest_area_on_the_usual_map(self):
+        self.usual_map()
+        self.areas(0)
+        self.lua.execute("Refresh() for _, p in ipairs(drawn) do if p.shown then pin = p break end end pin.scripts.OnEnter(pin)")
+        self.assertEqual(self.last_area(), "hover 200 %d" % self.lua.eval("OTHER"))
+        self.lua.execute("pin.scripts.OnLeave(pin)")
+        self.assertEqual(self.last_area(), "hover nil nil")
 
     # (every stitched zone's quests in one frame was a hitch: they're read a few a frame)
 
@@ -367,9 +561,9 @@ class Quests(unittest.TestCase):
     def test_the_zones_are_read_a_few_a_frame(self):
         self.many_zones()
         self.lua.execute("mod:RefreshQuests()")
-        self.assertEqual(self.lua.eval("reads"), 1, "more than the host's own quests read in the refresh itself")
+        self.assertEqual(self.lua.eval("reads"), 0, "zones read before the reader's first frame")
         frames = self.lua.eval("Frames()")
-        self.assertEqual(self.lua.eval("reads"), 21, "each zone read once")
+        self.assertEqual(self.lua.eval("reads"), 20, "each zone read once")
         self.assertLessEqual(self.lua.eval("mostReads"), 3)
         self.assertEqual(frames, 7)
         self.assertEqual(len(self.ids()), 6)
@@ -438,7 +632,7 @@ class Quests(unittest.TestCase):
                          "Quests from every zone: 20 zones read in 24 ms over 7 frames (the longest 3.6 ms).")
 
     def title(self):
-        self.lua.execute("Refresh() pin = drawn[1] pin.scripts.OnEnter(pin) title = tip[1]")
+        self.lua.execute("Refresh() pin = FirstShownPin() pin.scripts.OnEnter(pin) title = tip[1]")
         return self.lua.eval("title")
 
     def test_tooltip_title_has_the_level_as_blizzards_own_quest_icons(self):

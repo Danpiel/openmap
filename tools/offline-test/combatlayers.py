@@ -40,7 +40,7 @@ LAYERS = {
     "the place name under the cursor": ("Extras.lua", "(mod.OwnViewHover and mod.OwnViewHover())"),
     "the coordinates": ("OwnView.lua", "mod.CoordsBar and mod.CoordsBar()"),
     "the brightness shade": ("OwnView.lua", "mod.brightnessShade"),
-    "Ctrl-click: Blizzard's waypoint": ("WorldMap.lua", "if own.on and mod.OwnViewWaypoint then mod.OwnViewWaypoint() return true end"),
+    "Ctrl-click: the game's waypoint": ("WorldMap.lua", "if not pinBtn.RuleOff() and mod.OwnViewWaypoint then mod.OwnViewWaypoint() end"),
     "wheel zoom, drag, clicks": ("OwnView.lua", 'view:SetScript("OnMouseWheel"'),
 }
 
@@ -62,7 +62,7 @@ class LayerTests(unittest.TestCase):
     def test_icon_sets_and_art_move_with_the_view(self):
         stitch = src("Stitch.lua")
         pinset = re.search(r"\nfunction S\.PinSet\(key, minZoom, level\)\n.*?\nend\n", stitch, re.S).group(0)
-        self.assertIn('CreateFrame("Frame", nil, pinRoot)', pinset)
+        self.assertIn('S.NewFrame("Frame", pinRoot)', pinset)   # (made under pinRoot, in a fight too: S.NewFrame)
         rehost = re.search(r"\nfunction S\.Rehost\(canvas\)\n.*?\nend\n", stitch, re.S).group(0)
         for needle in ("root:SetParent(to)", "chart:SetParent(to)", "pinRoot:SetParent(over)"):
             self.assertIn(needle, rehost)

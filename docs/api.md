@@ -35,6 +35,7 @@ map isn't showing.
 | `OM.CursorPosition()` | (version 3) `u, v` under the cursor, or nil (not stitched, or the cursor's off the map). With `MapAt`: the zone under the cursor at any zoom. The map underneath follows the view, so zoomed in it's a zone and `C_Map.GetMapInfoAtPosition` on it sees no other: a zone-hover tooltip should ask this instead while `OM.IsStitched()` |
 | `OM.GetView()` | the view's centre `u, v` and its zoom (1: the whole world fits) |
 | `OM.ShowWorld(u, v [, zoom])` | glides the stitched map there; false if it isn't showing |
+| `OM.Showing()` | (version 6) which of OpenMap's maps is on screen now: `"stitched"` (its usual map), `"pad"` (its controller view, with the game's Gamepad UI), or `false` (Blizzard's own map, or the map closed) |
 
 ### Frames of your own on the world map's canvas
 
@@ -69,6 +70,7 @@ CallbackHandler-1.0: `OM.RegisterCallback(self, event, method)`, `OM.UnregisterC
 | `OpenMap_ViewChanged` | `u, v, zoom`: the stitched view moved (a few times a second at most, and the last always) |
 | `OpenMap_DungeonMapShown` | `info`: a dungeon's map is up (below) |
 | `OpenMap_DungeonMapHidden` | none |
+| `OpenMap_Showing` | (version 6) `kind`: which of OpenMap's maps is on screen changed: `"stitched"`, `"pad"` or `false` |
 
 `info` is `{ mapID = uiMapID, instances = { { name, minLevel, maxLevel, raid, bosses = { name, ... } }, ... } }`
 (`mapID` is nil when the client has no map of the dungeon: WoW Forever has none, so its card shows over
@@ -134,6 +136,26 @@ It's shown on the card OpenMap puts on a dungeon's map, after OpenMap's own boss
 whenever the card is filled. Keep it quick: it runs on the map's change. Pass `nil` as the function
 to take it off.
 
+### Docking the map in a frame of yours
+
+(version 6) OpenMap keeps the windowed map where it was put and at its scale: whenever anything
+else places, scales or sizes `WorldMapFrame`, it puts the saved place back. An addon that docks the
+map in a frame of its own holds the window first, and lets it go when it undocks:
+
+```lua
+OM.HoldWindow("MyAddon", true)      -- yours to place and scale now
+WorldMapFrame:ClearAllPoints()
+WorldMapFrame:SetPoint("CENTER", myPanel, "CENTER")
+WorldMapFrame:SetScale(0.6)
+-- ...
+OM.HoldWindow("MyAddon", false)     -- back to where the player put it
+```
+
+While held, OpenMap doesn't put back its saved place, scale or size, and its title bar and corner
+grips don't move or size the window. Let go by the last holder, the window goes back to its saved
+place. `OM.IsWindowHeld()` says whether anyone holds it. The maximized map, and the window with
+Move Any or ClassicUI Forever's World map option, are theirs already: holding changes nothing there.
+
 ### Townsfolk from your own NPC database
 
 (version 4) OpenMap's townsfolk and rare mobs (On the map > Townsfolk) come from Questie's NPC
@@ -159,5 +181,11 @@ OM.RegisterTownsfolkProvider("MyNPCs", {
 
 Questie's own `QuestieDB` and `ZoneDB` modules have this shape. Yours is used whenever it's
 registered, Questie or not; pass `nil` to take it off.
+
+Optional, for a dungeon map's Quests tab: `db.QuestPointers` and `db.QueryQuestSingle` (fields read:
+"zoneOrSort", "name", "questLevel", "requiredRaces", "requiredClasses"), with `zones.GetDungeons`,
+`zones.GetAreaIdByUiMapId` and `zones.GetAreaIdByName`, as Questie's have them. The tab is offered
+only when these are there and `QuestPointers` isn't empty. OpenMap registers the standalone
+QuestieDB addon this way when Questie itself isn't loaded (Map/QuestieDB.lua).
 
 Errors in your functions are reported (the game's error handler) and don't break the map.
