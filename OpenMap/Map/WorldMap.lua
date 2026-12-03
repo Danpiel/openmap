@@ -1378,8 +1378,15 @@ local function ResetView(self)
 		u, v, zoom = mod.SavedView(self.mapID)
 	end
 	if not u and mod.ReturnView then u, v, zoom = mod.ReturnView(self.mapID) end   -- (out of a dungeon's map: Dungeons.lua)
+	if u then zoom = Clamp(zoom, LeastZoom(), MaxZoomAt(u, v)) end
+	-- (a quest's details up for this map: a view the map underneath would follow off it closes them, so it
+	-- shows whole, as the details' own hook does. The tracker's click opens the map, and the window grown for
+	-- the quest log a frame later reset it again: the view from before, the quest's map left, the details shut, #600)
+	local details = u and QuestMapFrame and QuestMapFrame.DetailsFrame
+	if details and details:IsShown() and details.questMapID == self.mapID and PickMap(u, v, zoom, self.mapID) ~= self.mapID then
+		u = nil
+	end
 	if u then
-		zoom = Clamp(zoom, LeastZoom(), MaxZoomAt(u, v))
 		local nu, nv, nz = View()
 		if resize or not (nu and math.abs(nu - u) < 1e-4 and math.abs(nv - v) < 1e-4 and math.abs(nz - zoom) < 1e-3) then
 			ShowWorld(u, v, zoom)
