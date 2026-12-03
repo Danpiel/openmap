@@ -624,7 +624,16 @@
  "Click: follow it": "Clic: seguirlo",
  "Ctrl-click or Alt-click: remove it": "Ctrl+clic o Alt+clic: quitarlo",
  "Ctrl-click or Alt-click: delete it": "Ctrl+clic o Alt+clic: eliminarla",
- "At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, however far you zoom.": "Con el zoom máximo, mezcla el minimapa del juego para dar detalle (arboledas, rocas, edificios). Desactivado, solo ves el mapa pintado, por mucho que acerques el zoom.",
- "a right-click for other addons' buttons, and keys in gold in the tooltips": "un clic derecho para los botones de otros addons y las teclas en dorado en los tooltips",
- "%s was blocked. Type /reload here and it works in this battleground.": "%s se ha bloqueado. Escribe /reload aquí y funcionará en este campo de batalla."
+ "%s was blocked. Type /reload here and it works in this battleground.": "%s se ha bloqueado. Escribe /reload aquí y funcionará en este campo de batalla.",
+ "Service icons show only in areas this character has explored.": "Los iconos de servicios solo aparecen en zonas que este personaje ha explorado.",
+ "Nothing to record here: this client's map has no world of its own.": "Aquí no hay nada que grabar: el mapa de este cliente no tiene un mundo propio.",
+ "Recording the zones' highlights: a few seconds.": "Grabando los resaltados de las zonas: unos segundos.",
+ "There's no map of this dungeon to show here.": "Aquí no hay mapa de esta mazmorra que mostrar.",
+ "This dungeon's loot is in the game's Adventure Guide.": "El botín de esta mazmorra está en la Guía de aventura del juego.",
+ "%d highlights recorded: saved (OpenMapDB: worldmap, highlights) once you /reload or log out.": "%d resaltados grabados: se guardan (OpenMapDB: worldmap, highlights) al hacer /reload o cerrar sesión.",
+ "Areas you haven't explored yet: shown as they are, or hidden like Blizzard's own map (blank parchment until you get there).": "Zonas que aún no has explorado: tal como son, u ocultas como en el mapa de Blizzard (pergamino en blanco hasta que llegues).",
+ "Hearthstone": "Piedra de hogar",
+ "Hearthstone bound to %s.": "Piedra de hogar vinculada a: %s.",
+ "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "Piedra de hogar vinculada a: %s. Posición desconocida. Vincúlala allí de nuevo con OpenMap activado para guardarla.",
+ "Your hearthstone's bind location is unavailable.": "La ubicación de tu piedra de hogar no está disponible."
 }

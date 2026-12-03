@@ -624,7 +624,16 @@
  "Click: follow it": "Clic : le suivre",
  "Ctrl-click or Alt-click: remove it": "Ctrl+clic ou Alt+clic : le retirer",
  "Ctrl-click or Alt-click: delete it": "Ctrl+clic ou Alt+clic : le supprimer",
- "At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, however far you zoom.": "Au zoom le plus proche, mêler la minicarte du jeu à la carte pour le détail (arbres, rochers, bâtiments). Désactivé, vous ne voyez que la carte peinte, quel que soit le zoom.",
- "a right-click for other addons' buttons, and keys in gold in the tooltips": "un clic droit pour les boutons des autres addons et les touches en or dans les infobulles",
- "%s was blocked. Type /reload here and it works in this battleground.": "%s a été bloqué. Tapez /reload ici et cela fonctionnera dans ce champ de bataille."
+ "%s was blocked. Type /reload here and it works in this battleground.": "%s a été bloqué. Tapez /reload ici et cela fonctionnera dans ce champ de bataille.",
+ "Service icons show only in areas this character has explored.": "Les icônes de services n'apparaissent que dans les zones explorées par ce personnage.",
+ "Nothing to record here: this client's map has no world of its own.": "Rien à enregistrer ici : la carte de ce client n'a pas de monde à elle.",
+ "Recording the zones' highlights: a few seconds.": "Enregistrement des surbrillances des zones : quelques secondes.",
+ "There's no map of this dungeon to show here.": "Il n'y a pas de carte de ce donjon à afficher ici.",
+ "This dungeon's loot is in the game's Adventure Guide.": "Le butin de ce donjon se trouve dans le Guide de l'aventurier du jeu.",
+ "%d highlights recorded: saved (OpenMapDB: worldmap, highlights) once you /reload or log out.": "%d surbrillances enregistrées : sauvegardées (OpenMapDB: worldmap, highlights) après un /reload ou une déconnexion.",
+ "Areas you haven't explored yet: shown as they are, or hidden like Blizzard's own map (blank parchment until you get there).": "Zones que vous n'avez pas encore explorées : affichées telles quelles, ou masquées comme sur la carte de Blizzard (parchemin vierge jusqu'à ce que vous y alliez).",
+ "Hearthstone": "Pierre de foyer",
+ "Hearthstone bound to %s.": "Pierre de foyer liée à : %s.",
+ "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "Pierre de foyer liée à : %s. Position inconnue. Liez-la de nouveau là-bas avec OpenMap activé pour l'enregistrer.",
+ "Your hearthstone's bind location is unavailable.": "L'emplacement de votre pierre de foyer n'est pas disponible."
 }

@@ -631,8 +631,6 @@
  "Click: follow it": "Klick: verfolgen",
  "Ctrl-click or Alt-click: remove it": "STRG-Klick oder Alt-Klick: entfernen",
  "Ctrl-click or Alt-click: delete it": "STRG-Klick oder Alt-Klick: löschen",
- "At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, however far you zoom.": "Mischt auf der stärksten Zoomstufe die Minikarte des Spiels für Details ein (Bäume, Felsen, Gebäude). Aus: Ihr seht nur die gemalte Karte, egal wie weit Ihr hineinzoomt.",
- "a right-click for other addons' buttons, and keys in gold in the tooltips": "ein Rechtsklick für die Schaltflächen anderer Addons und Tasten in Gold in den Tooltips",
  "%s was blocked. Type /reload here and it works in this battleground.": "%s wurde blockiert. Gebt hier /reload ein, dann funktioniert es auf diesem Schlachtfeld.",
  "Hearthstone": "Ruhestein",
  "Hearthstone bound to %s.": "Ruhestein gebunden an: %s.",

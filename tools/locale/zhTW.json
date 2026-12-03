@@ -624,7 +624,16 @@
  "Click: follow it": "點擊：追蹤",
  "Ctrl-click or Alt-click: remove it": "CTRL+點擊或ALT+點擊：移除",
  "Ctrl-click or Alt-click: delete it": "CTRL+點擊或ALT+點擊：刪除",
- "At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, however far you zoom.": "放到最大時，混入遊戲小地圖來補足細節（樹林、岩石、建築）。關閉時，無論放多大都只會看到手繪地圖。",
- "a right-click for other addons' buttons, and keys in gold in the tooltips": "其他插件按鈕的右鍵點擊，以及提示中的金色按鍵",
- "%s was blocked. Type /reload here and it works in this battleground.": "%s被阻擋了。在這裡輸入 /reload，在本戰場內即可正常使用。"
+ "%s was blocked. Type /reload here and it works in this battleground.": "%s被阻擋了。在這裡輸入 /reload，在本戰場內即可正常使用。",
+ "Service icons show only in areas this character has explored.": "服務圖示只會在這個角色探索過的區域顯示。",
+ "Nothing to record here: this client's map has no world of its own.": "這裡沒有可記錄的：此用戶端的地圖沒有自己的世界。",
+ "Recording the zones' highlights: a few seconds.": "正在記錄區域醒目提示：需要幾秒鐘。",
+ "There's no map of this dungeon to show here.": "這裡沒有此地城的地圖可顯示。",
+ "This dungeon's loot is in the game's Adventure Guide.": "此地城的掉落在遊戲的冒險指南中。",
+ "%d highlights recorded: saved (OpenMapDB: worldmap, highlights) once you /reload or log out.": "已記錄 %d 個醒目提示：在 /reload 或登出後儲存（OpenMapDB: worldmap, highlights）。",
+ "Areas you haven't explored yet: shown as they are, or hidden like Blizzard's own map (blank parchment until you get there).": "尚未探索的區域：照常顯示，或像暴雪自己的地圖一樣隱藏（去過之前是空白羊皮紙）。",
+ "Hearthstone": "爐石",
+ "Hearthstone bound to %s.": "爐石綁定於：%s。",
+ "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "爐石綁定於：%s。位置未知。請在啟用 OpenMap 時到那裡重新綁定以記錄位置。",
+ "Your hearthstone's bind location is unavailable.": "無法取得你的爐石綁定位置。"
 }
