@@ -4,7 +4,7 @@
 local _, ns = ...
 
 ns.MapChangelog = {
-	{ version = "v0.8.16 (unreleased)", date = "", heads = { [1] = "New", [5] = "Improved", [9] = "Fixed", }, items = {
+	{ version = "v0.8.16", date = "2026-12-03", heads = { [1] = "New", [5] = "Improved", [9] = "Fixed", }, items = {
 		"|cff6e2c0aFollow mode|r: right-click Find me (or type /openmap follow) and the map keeps you in the middle as you move, and opens on you at the zoom you last followed at. A drag, a click that zooms or a glide somewhere else stops it; Find me starts it again. It's off until you turn it on, stays out of the way inside instances, and in a fight only moves OpenMap's own view. By Lvcidx0.",
 		"|cff6e2c0aThe map opens on the cave you're in|r: open the map inside a cave and it opens with that cave's map up, centred on you, instead of the whole zone with the cave a speck. By JanitorHead.",
 		"|cff6e2c0a\"Use the game's own map pin\"|r (Options, and the menu's More): Ctrl-click and Blizzard's map pin button set the game's own pin, as without addons. Your OpenMap pins stay, and the menu's Drop a pin still adds them (#505).",

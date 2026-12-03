@@ -4,7 +4,7 @@
 local _, ns = ...
 
 ns.MapChangelog = {
-	{ version = "v0.8.16 (unreleased)", date = "", heads = { [1] = "New", [12] = "Improved", [22] = "Fixed", [39] = "Known issue", }, items = {
+	{ version = "v0.8.16", date = "2026-12-03", heads = { [1] = "New", [12] = "Improved", [22] = "Fixed", [39] = "Known issue", }, items = {
 		"|cff6e2c0aFollow mode|r: right-click Find me (or type /openmap follow) and the map keeps you in the middle as you move, and opens on you at the zoom you last followed at. A drag, a click that zooms or a glide somewhere else stops it; Find me starts it again. It's off until you turn it on, stays out of the way inside instances, and in a fight only moves OpenMap's own view. By Lvcidx0.",
 		"|cff6e2c0aThe map opens on the cave you're in|r: open the map inside a cave, mine or crypt and it opens with that cave's map up, centred on you, instead of the whole zone with the cave a speck. With \"Center on player, keep zoom\", the zoom you had before going in comes back once you're out. By JanitorHead.",
 		"|cff6e2c0aTrainers by profession, and ammo vendors|r: profession trainers have a switch and an icon for each of the twelve professions, under \"Profession trainers\". Pet trainers are their own kind, class trainers show your class's icon, and riding and weapon trainers are under \"Other trainers\". If you had \"Profession trainers\" on, every profession is turned on for you once. They show from a zone's zoom in. New: ammo vendors, everyone who sells arrows or bullets. By mMobiusStrip.",
