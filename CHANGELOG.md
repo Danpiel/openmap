@@ -1,5 +1,13 @@
 # OpenMap changelog
 
+## Unreleased
+
+### New
+
+- **Lock the map window**: "Lock the map window", in the map's menu under "The map" and in Options, hides the
+  windowed map's title bar and corner grips, so a stray drag no longer moves or sizes it (handy with an addon
+  that places the map itself). The size slider still scales it. Off by default (#554). By DocCr0c.
+
 ## v0.8.16 (2026-12-03)
 
 ### New

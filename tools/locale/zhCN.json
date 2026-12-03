@@ -635,5 +635,7 @@
  "Hearthstone": "炉石",
  "Hearthstone bound to %s.": "炉石绑定于：%s。",
  "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "炉石绑定于：%s。位置未知。请在启用 OpenMap 时到那里重新绑定以记录位置。",
- "Your hearthstone's bind location is unavailable.": "无法获取你的炉石绑定位置。"
+ "Your hearthstone's bind location is unavailable.": "无法获取你的炉石绑定位置。",
+ "Lock the map window": "锁定地图窗口",
+ "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "窗口地图的标题栏和下方两角不再能移动或调整地图大小，以免误移。大小滑块仍可缩放地图。"
 }

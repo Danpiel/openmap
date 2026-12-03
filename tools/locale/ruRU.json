@@ -635,5 +635,7 @@
  "Hearthstone": "Камень возвращения",
  "Hearthstone bound to %s.": "Камень возвращения привязан: %s.",
  "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "Камень возвращения привязан: %s. Место неизвестно. Привяжите его там снова с включённым OpenMap, чтобы его запомнить.",
- "Your hearthstone's bind location is unavailable.": "Место привязки камня возвращения недоступно."
+ "Your hearthstone's bind location is unavailable.": "Место привязки камня возвращения недоступно.",
+ "Lock the map window": "Закрепить окно карты",
+ "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "Заголовок и нижние углы оконной карты больше не сдвигают её и не меняют её размер, чтобы она не сдвинулась случайно. Ползунок размера по-прежнему масштабирует её."
 }

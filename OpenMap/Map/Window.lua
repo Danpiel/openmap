@@ -19,6 +19,7 @@ d.windowScale = 1
 d.windowSize = false            -- { width, height } once resized (the map's own width: the quest log is added beside it)
 d.fullWidth = true              -- the maximized map fills the screen's width (the stitched map has no edges to keep)
 d.chatOverMap = false           -- the chat windows over the full-screen map, to keep talking while it's open
+d.lockWindow = false            -- the title bar and corner grips hidden: the window isn't moved or sized by accident (#554)
 local MIN_SCALE, MAX_SCALE = 0.5, 1.6
 local MIN_W, MIN_H = 480, 320
 local TOP_OFF = 0                -- px of the window's top that may go above the screen (68, its title and the bar
@@ -391,6 +392,15 @@ local function Grip(corner)
 	return g
 end
 
+-- the title bar and grips, only while they may move or size the window: not full screen, not locked
+-- (a player's addon centres the map, and a stray drag moved it off centre, #554)
+local function ShowMovers()
+	if not map then return end
+	local on = not Maximized() and not mod.db.lockWindow
+	if handle then handle:SetShown(on) end
+	for _, g in ipairs(grip) do g:SetShown(on) end
+end
+
 function mod:SetupWindow(worldMap)
 	map = worldMap
 	moveAny = MoveAnyOn()
@@ -533,8 +543,7 @@ function mod:SetupWindow(worldMap)
 		local max = Maximized()
 		if not max then maxRefitted = false end
 		mod.ChatOverMap()
-		if handle then handle:SetShown(not max) end
-		for _, g in ipairs(grip) do g:SetShown(not max) end
+		ShowMovers()
 		RefitNative(Laid())
 	end
 	if map.Maximize then hooksecurefunc(map, "Maximize", Mode) end
@@ -811,6 +820,9 @@ function mod:WindowOptions(opts, get, set, off)
 	opts.chatOverMap = { type = "toggle", name = L["Chat over the full-screen map"], order = 27.5, get = get,
 		set = function(info, v) set(info, v) mod.ChatOverMap() end, disabled = off,
 		desc = L["Keeps the chat windows on show over the map while it's full screen, to keep talking while you look."] }
+	opts.lockWindow = { type = "toggle", name = L["Lock the map window"], order = 25.5, get = get,
+		set = function(info, v) set(info, v) ShowMovers() end, disabled = function() return off() or classicMap end,
+		desc = L["The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it."] }
 	opts.resetWindow = { type = "execute", name = L["Reset size and place"], order = 26, disabled = moved,
 		func = function() mod:ResetWindow() end }
 end

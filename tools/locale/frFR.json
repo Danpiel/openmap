@@ -635,5 +635,7 @@
  "Hearthstone": "Pierre de foyer",
  "Hearthstone bound to %s.": "Pierre de foyer liée à : %s.",
  "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "Pierre de foyer liée à : %s. Position inconnue. Liez-la de nouveau là-bas avec OpenMap activé pour l'enregistrer.",
- "Your hearthstone's bind location is unavailable.": "L'emplacement de votre pierre de foyer n'est pas disponible."
+ "Your hearthstone's bind location is unavailable.": "L'emplacement de votre pierre de foyer n'est pas disponible.",
+ "Lock the map window": "Verrouiller la fenêtre de la carte",
+ "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "La barre de titre et les coins inférieurs de la carte fenêtrée ne la déplacent ni ne la redimensionnent plus, pour qu'elle ne bouge pas par accident. Le curseur de taille la met toujours à l'échelle."
 }
