@@ -298,6 +298,7 @@ class ServiceDiscoveryTests(unittest.TestCase):
                 mod:RefreshTownsfolk()
             end
             function Shown(kind) return sets["tf_" .. kind].pins[1]:IsShown() end
+            function Kinds() return mod.TOWNSFOLK end
         """, ns)
         lua.execute((ADDON / "Map" / "Townsfolk.lua").read_text(encoding="utf-8"), "OpenMap", ns)
         return lua
@@ -335,6 +336,22 @@ class ServiceDiscoveryTests(unittest.TestCase):
             RunTimers(0)
             assert(Shown("mailbox") and Shown("vendor"))
             assert(#ERRORS == 0, ERRORS[1])
+        """)
+
+    def test_profession_trainers_use_the_classic_trainer_icon(self):
+        # v0.8.16's per-profession art jarred on the map: each profession keeps its own filter but
+        # shows the trainer icon v0.8.15's single "Profession trainers" filter had
+        self.session().execute(r"""
+            local n = 0
+            for _, k in ipairs(Kinds()) do
+                if k.prof or k.key == "profTrainer" then
+                    n = n + 1
+                    assert(k.look.texture == "Interface\\Minimap\\Tracking\\Profession", k.key)
+                    assert(k.look.fallback == "Interface\\GossipFrame\\TrainerGossipIcon", k.key)
+                    assert(k.look.size == 14 and not k.look.atlas and not k.look.coords, k.key)
+                end
+            end
+            assert(n == 13, n)
         """)
 
     def test_discovery_comes_from_the_current_character_and_is_forever_only(self):

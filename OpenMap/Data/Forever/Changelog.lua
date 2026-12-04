@@ -4,7 +4,8 @@
 local _, ns = ...
 
 ns.MapChangelog = {
-	{ version = "Unreleased", date = "", heads = { [1] = "Fixed", }, items = {
+	{ version = "Unreleased", date = "", heads = { [1] = "Changed", [2] = "Fixed", }, items = {
+		"|cff6e2c0aProfession trainers have the trainer icon again|r: v0.8.16 gave each profession's trainers that profession's own icon, which stood out against the rest of the map. They all show the game's trainer icon again, as in v0.8.15, and each profession keeps its own switch.",
 		"|cff6e2c0aA quest's details stay open|r: since v0.8.16, clicking a quest in the objective tracker or the quest log could open its details for a moment, then the map went back to where it was and the quest list (#600). The window widening for the quest log a frame later put the view from before back, and the map underneath followed it off the quest's map, which closes the details. The quest's map now stays up whole.",
 		"|cff6e2c0aReport from a player's dot in battlegrounds works again|r: since v0.8.16, right-clicking a player on a battleground's map (Alterac Valley) and choosing Report gave \"action blocked because of OpenMap\" (#595). The Ctrl-click pin drop added in v0.8.16 ran ahead of the game's own handlers there; it's off in battlegrounds and arenas now.",
 	} },

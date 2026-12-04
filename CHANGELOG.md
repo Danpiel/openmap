@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- **Profession trainers have the trainer icon again**: v0.8.16 gave each profession's trainers that
+  profession's own icon, which stood out against the rest of the map. They all show the game's trainer icon
+  again, as in v0.8.15, and each profession keeps its own switch.
+
 ### Fixed
 
 - **A quest's details stay open**: since v0.8.16, clicking a quest in the objective tracker or the quest log

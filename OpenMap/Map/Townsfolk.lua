@@ -10,6 +10,12 @@ local S = ns.MapStitch
 local mod = ns:GetModule("worldmap")
 local Safe = ns.Safe
 
+-- every profession's trainers: the game's trainer icon (the minimap's tracking one), as before
+-- they were split by profession; each profession's own art jarred on the map
+local function TrainerLook()
+	return { texture = "Interface\\Minimap\\Tracking\\Profession", fallback = "Interface\\GossipFrame\\TrainerGossipIcon", size = 14 }
+end
+
 -- the game's own icon for a kind: the first of `atlases` this client has, else the first of
 -- `textures` it has (an Interface\Icons one cropped of its dark edge), else the trainer bubble
 local function Pick(atlases, textures, size)
@@ -62,31 +68,31 @@ local KINDS = {
 	-- profession trainers, one kind per profession (picked by subname, PROF_WORDS below); the
 	-- trainers that are neither a class's nor a profession's (riding, weapons, pets ...) after them
 	{ key = "prof_alchemy", name = ns.L["Alchemy"], flag = "TRAINER", prof = "alchemy", zoom = 6,
-		look = Pick({ "Mobile-Alchemy" }, { "Interface\\Icons\\Trade_Alchemy" }, 20) },
+		look = TrainerLook() },
 	{ key = "prof_blacksmithing", name = ns.L["Blacksmithing"], flag = "TRAINER", prof = "blacksmithing", zoom = 6,
-		look = Pick({ "Mobile-Blacksmithing" }, { "Interface\\Icons\\Trade_BlackSmithing" }, 20) },
+		look = TrainerLook() },
 	{ key = "prof_enchanting", name = ns.L["Enchanting"], flag = "TRAINER", prof = "enchanting", zoom = 6,
-		look = Pick({ "Mobile-Enchanting" }, { "Interface\\Icons\\Trade_Engraving" }, 20) },
+		look = TrainerLook() },
 	{ key = "prof_engineering", name = ns.L["Engineering"], flag = "TRAINER", prof = "engineering", zoom = 6,
-		look = Pick({ "Mobile-Enginnering", "Mobile-Engineering" }, { "Interface\\Icons\\Trade_Engineering" }, 20) },
+		look = TrainerLook() },
 	{ key = "prof_herbalism", name = ns.L["Herbalism"], flag = "TRAINER", prof = "herbalism", zoom = 6,
-		look = Pick({ "Mobile-Herbalism" }, { "Interface\\Icons\\Trade_Herbalism" }, 20) },
+		look = TrainerLook() },
 	{ key = "prof_leatherworking", name = ns.L["Leatherworking"], flag = "TRAINER", prof = "leatherworking", zoom = 6,
-		look = Pick({ "Mobile-Leatherworking" }, { "Interface\\Icons\\Trade_LeatherWorking" }, 20) },
+		look = TrainerLook() },
 	{ key = "prof_mining", name = ns.L["Mining"], flag = "TRAINER", prof = "mining", zoom = 6,
-		look = Pick({ "Mobile-Mining" }, { "Interface\\Icons\\Trade_Mining" }, 20) },
+		look = TrainerLook() },
 	{ key = "prof_skinning", name = ns.L["Skinning"], flag = "TRAINER", prof = "skinning", zoom = 6,
-		look = Pick({ "Mobile-Skinning" }, { "Interface\\Icons\\INV_Misc_Pelt_Wolf_01" }, 20) },
+		look = TrainerLook() },
 	{ key = "prof_tailoring", name = ns.L["Tailoring"], flag = "TRAINER", prof = "tailoring", zoom = 6,
-		look = Pick({ "Mobile-Tailoring" }, { "Interface\\Icons\\Trade_Tailoring" }, 20) },
+		look = TrainerLook() },
 	{ key = "prof_cooking", name = ns.L["Cooking"], flag = "TRAINER", prof = "cooking", zoom = 6,
-		look = Pick({ "Mobile-Cooking" }, { "Interface\\Icons\\INV_Misc_Food_15" }, 20) },
+		look = TrainerLook() },
 	{ key = "prof_fishing", name = ns.L["Fishing"], flag = "TRAINER", prof = "fishing", zoom = 6,
-		look = Pick({}, { "Interface\\Icons\\Trade_Fishing" }, 20) },   -- (the game's Mobile-Fishing emblem is faint on the map: the trade icon, cropped)
+		look = TrainerLook() },
 	{ key = "prof_firstaid", name = ns.L["First Aid"], flag = "TRAINER", prof = "firstaid", zoom = 6,
-		look = Pick({ "Mobile-FirstAid" }, { "Interface\\Icons\\Spell_Holy_SealOfSacrifice" }, 20) },
+		look = TrainerLook() },
 	{ key = "profTrainer", name = ns.L["Other trainers"], flag = "TRAINER", profession = true, zoom = 8,
-		look = { texture = "Interface\\Minimap\\Tracking\\Profession", fallback = "Interface\\GossipFrame\\TrainerGossipIcon", size = 14 } },
+		look = TrainerLook() },
 	-- spirit healers: the game ships no graveyard table for this client, so they come from
 	-- Questie's NPC spawns too (the Spirit Healer NPC; both factions use the same ones)
 	{ key = "spirit", name = ns.L["Spirit healers"], ids = { [6491] = true }, zoom = 3, hostile = true,
