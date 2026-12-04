@@ -4,9 +4,10 @@
 
 ### Changed
 
-- **Profession trainers have the trainer icon again**: v0.8.16 gave each profession's trainers that
-  profession's own icon, which stood out against the rest of the map. They all show the game's trainer icon
-  again, as in v0.8.15, and each profession keeps its own switch.
+- **Trainers have the classic trainer icons again**: v0.8.16 gave each profession's trainers that
+  profession's own icon, class trainers your class's icon and pet trainers a beast icon, which stood out
+  against the rest of the map (#626). They show the game's trainer icons again, as in v0.8.15: class trainers
+  the class trainer one, every other trainer the profession trainer one. Each kind keeps its own switch.
 
 ### Fixed
 

@@ -33,8 +33,6 @@ local function Pick(atlases, textures, size)
 	return { texture = "Interface\\GossipFrame\\TrainerGossipIcon", size = size }
 end
 
-local MY_CLASS = select(2, UnitClass("player")) or "WARRIOR"
-
 -- kind -> look, the zoom it shows from, and what picks its NPCs
 local KINDS = {
 	{ key = "vendor", name = ns.L["Vendors"], flag = "VENDOR", zoom = 8,
@@ -58,13 +56,13 @@ local KINDS = {
 		look = { texture = "Interface\\Minimap\\Tracking\\Auctioneer", fallback = "Interface\\GossipFrame\\VendorGossipIcon", size = 16 } },
 	{ key = "stable", name = ns.L["Stable masters"], flag = "STABLEMASTER", zoom = 6,
 		look = { texture = "Interface\\Minimap\\Tracking\\StableMaster", fallback = "Interface\\GossipFrame\\PetitionGossipIcon", size = 16 } },
-	-- (your class's own icon: classicon-warrior ..., ClassIcon_Warrior ...)
+	-- (the minimap's class trainer icon, as in v0.8.15: your class's own icon jarred on the map, as the
+	-- professions' did)
 	{ key = "classTrainer", name = ns.L["Class trainers"], flag = "TRAINER", class = true, zoom = 6,
-		look = Pick({ "classicon-" .. MY_CLASS:lower() },
-			{ "Interface\\Icons\\ClassIcon_" .. MY_CLASS:sub(1, 1) .. MY_CLASS:sub(2):lower(), "Interface\\Minimap\\Tracking\\Class" }, 18) },
-	-- hunters' pet trainers, out of the other trainers
+		look = { texture = "Interface\\Minimap\\Tracking\\Class", fallback = "Interface\\GossipFrame\\TrainerGossipIcon", size = 16 } },
+	-- hunters' pet trainers, out of the other trainers (the trainer icon they had with them in v0.8.15)
 	{ key = "petTrainer", name = ns.L["Pet trainers"], flag = "TRAINER", pet = true, zoom = 6,
-		look = Pick({}, { "Interface\\Icons\\Ability_Hunter_BeastTraining", "Interface\\Icons\\Ability_Hunter_BeastCall" }, 18) },
+		look = TrainerLook() },
 	-- profession trainers, one kind per profession (picked by subname, PROF_WORDS below); the
 	-- trainers that are neither a class's nor a profession's (riding, weapons, pets ...) after them
 	{ key = "prof_alchemy", name = ns.L["Alchemy"], flag = "TRAINER", prof = "alchemy", zoom = 6,

@@ -338,20 +338,24 @@ class ServiceDiscoveryTests(unittest.TestCase):
             assert(#ERRORS == 0, ERRORS[1])
         """)
 
-    def test_profession_trainers_use_the_classic_trainer_icon(self):
-        # v0.8.16's per-profession art jarred on the map: each profession keeps its own filter but
-        # shows the trainer icon v0.8.15's single "Profession trainers" filter had
+    def test_trainers_use_the_classic_trainer_icons(self):
+        # v0.8.16's per-profession, class and pet art jarred on the map: each kind keeps its own filter but
+        # shows the trainer icon v0.8.15 had for it (pet trainers were among the profession trainers then)
         self.session().execute(r"""
+            local class
+            for _, k in ipairs(Kinds()) do if k.key == "classTrainer" then class = k.look end end
+            assert(class.texture == "Interface\\Minimap\\Tracking\\Class" and class.size == 16, "class")
+            assert(class.fallback == "Interface\\GossipFrame\\TrainerGossipIcon" and not class.atlas and not class.coords, "class")
             local n = 0
             for _, k in ipairs(Kinds()) do
-                if k.prof or k.key == "profTrainer" then
+                if k.prof or k.key == "profTrainer" or k.key == "petTrainer" then
                     n = n + 1
                     assert(k.look.texture == "Interface\\Minimap\\Tracking\\Profession", k.key)
                     assert(k.look.fallback == "Interface\\GossipFrame\\TrainerGossipIcon", k.key)
                     assert(k.look.size == 14 and not k.look.atlas and not k.look.coords, k.key)
                 end
             end
-            assert(n == 13, n)
+            assert(n == 14, n)
         """)
 
     def test_discovery_comes_from_the_current_character_and_is_forever_only(self):
