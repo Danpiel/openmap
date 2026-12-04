@@ -360,6 +360,89 @@ class ServiceDiscoveryTests(unittest.TestCase):
         self.session("Retail").execute('Start() assert(Shown("vendor") and queries == 0)')
 
 
+class AchievedTests(unittest.TestCase):
+    """A piece the game doesn't list as explored is when this character has its place in the zone's Explore
+    achievement (S.Achieved, Data/Forever/Reveal.lua's MapRevealCriteria): WoW Forever's newer art left
+    Splintertree Post off Ashenvale's Night Run piece, so exploring it left the piece dark (#627 #629 #635)."""
+    NIGHT_RUN = "256:256:597:258"           # Ashenvale's (art 2167), once Night Run and Splintertree Post
+
+    def session(self):
+        lua = LuaRuntime(unpack_returned_tuples=True)
+        ns = lua.table()
+        reveal = ADDON / "Data" / "Forever" / "Reveal.lua"
+        lua.execute(reveal.read_text(encoding="utf-8"), "OpenMap", ns)
+        lua.execute("""
+            NS = ...
+            ns = NS
+            function strsplit(sep, s) local t = {} for p in s:gmatch("[^" .. sep .. "]+") do t[#t + 1] = p end return unpack(t) end
+            S, pieces, explored, earned, crit, asked = {}, {}, {}, {}, {}, 0
+            C_Map = { GetMapArtID = function(id) return id == 1440 and 2167 or nil end }
+            C_MapExplorationInfo = { GetExploredMapTextures = function(id) return explored[id] or {} end }
+            function GetAchievementInfo(id)
+                asked = asked + 1
+                local e = earned[id]
+                return id, "Explore", 10, e ~= nil, 1, 1, 1, "", 0, 0, "", false, e == "mine"
+            end
+            function GetAchievementCriteriaInfoByID(ach, id) return "place", 43, crit[id] == true end
+            cities = { Refresh = function() return false end }
+            Shade = { Places = { Refresh = function() end } }
+            lastGrade = nil
+            S.exploredHooks = {}
+            function S.RefreshFound() end
+        """, ns)
+        lua.execute(chunk("S.Achieved"))
+        lua.execute(chunk("S.RefreshExplored"))
+        return lua
+
+    def test_the_data(self):
+        lua = self.session()
+        # (Night Run's piece is the achievement's Splintertree Post place; Fallen Sky Lake's, the Shining Strand's
+        # and Lordamere Internment Camp's their own)
+        self.assertEqual(list(lua.eval('NS.MapRevealCriteria[2167]["%s"]' % self.NIGHT_RUN).values()), [845, 1336])
+        self.assertEqual(list(lua.eval('NS.MapRevealCriteria[2167]["256:242:547:426"]').values()), [845, 1335])
+        self.assertEqual(list(lua.eval('NS.MapRevealCriteria[2158]["256:256:459:13"]').values()), [769, 1054])
+        self.assertEqual(list(lua.eval('NS.MapRevealCriteria[2133]["454:221:0:447"]').values()), [760, 955])
+        # (every one a piece the map draws)
+        self.assertTrue(lua.eval('''(function()
+            for art, list in pairs(NS.MapRevealCriteria) do
+                for key in pairs(list) do if not (NS.MapReveal[art] and NS.MapReveal[art][key]) then return false end end
+            end
+            return true end)()'''))
+
+    def test_the_achievements_place_explores_the_piece(self):
+        lua = self.session()
+        lua.execute('pieces[1440] = { ["%s"] = { key = "%s", unexplored = true } }' % (self.NIGHT_RUN, self.NIGHT_RUN))
+        lua.execute('S.RefreshExplored()')
+        self.assertTrue(lua.eval('pieces[1440]["%s"].unexplored' % self.NIGHT_RUN))
+        lua.execute('crit[1336] = true  S.RefreshExplored()')          # (Splintertree Post explored)
+        self.assertFalse(lua.eval('pieces[1440]["%s"].unexplored' % self.NIGHT_RUN))
+        lua.execute('crit[1336] = nil  S.RefreshExplored()')
+        self.assertTrue(lua.eval('pieces[1440]["%s"].unexplored' % self.NIGHT_RUN))
+        # (the game's own list still counts, as before)
+        lua.execute('explored[1440] = { { textureWidth = 256, textureHeight = 256, offsetX = 597, offsetY = 258 } }  S.RefreshExplored()')
+        self.assertFalse(lua.eval('pieces[1440]["%s"].unexplored' % self.NIGHT_RUN))
+
+    def test_earned_by_this_character_or_another(self):
+        lua = self.session()
+        lua.execute('pieces[1440] = { ["%s"] = { key = "%s", unexplored = true } }' % (self.NIGHT_RUN, self.NIGHT_RUN))
+        lua.execute('earned[845] = "mine"  S.RefreshExplored()')
+        self.assertFalse(lua.eval('pieces[1440]["%s"].unexplored' % self.NIGHT_RUN))
+        # (another character's: the account's achievement, its criteria all done, says nothing of this map)
+        lua.execute('earned[845], crit[1336] = "other", true  S.RefreshExplored()')
+        self.assertTrue(lua.eval('pieces[1440]["%s"].unexplored' % self.NIGHT_RUN))
+
+    def test_each_achievement_asked_once_a_pass_and_none_elsewhere(self):
+        lua = self.session()
+        lua.execute('''pieces[1440] = {}
+            for key in pairs(NS.MapRevealCriteria[2167]) do pieces[1440][key] = { key = key, unexplored = true } end
+            pieces[947] = { ["1:1:0:0"] = { key = "1:1:0:0", unexplored = true } }
+            S.RefreshExplored()''')
+        self.assertEqual(lua.eval('asked'), 1)
+        self.assertTrue(lua.eval('pieces[947]["1:1:0:0"].unexplored'))
+        lua.execute('GetAchievementInfo = function() error("no achievements here") end  pieces[1440]["%s"].unexplored = true  S.RefreshExplored()' % self.NIGHT_RUN)
+        self.assertTrue(lua.eval('pieces[1440]["%s"].unexplored' % self.NIGHT_RUN))
+
+
 class DimTilesTests(unittest.TestCase):
     """Darkened up close (Stitch.lua's Shade.Hide.Tiles): the shade drawn through each unexplored piece's
     own art (its alpha the shade's shape, soft-edged as at normal zoom: in rectangles it was hard-edged,

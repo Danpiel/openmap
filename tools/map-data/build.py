@@ -46,13 +46,67 @@ _world_zones = (uimap.read_world(os.path.join(DATA, "World.lua")) or {}).get("zo
 if _world_zones:
     _arts = {int(r["UiMapArtID"]) for r in table("UiMapXMapArt") if int(r["UiMapID"]) in _world_zones}
     reveal = {a: v for a, v in reveal.items() if a in _arts}
+# Each piece of a zone's art the map draws (UiMapXMapArt) that isn't itself one of an "Explore <zone>"
+# achievement's places, with the place that is: a piece of the zone's other art (the achievement's)
+# exploring an area of it, the nearest. WoW Forever's newer art lists fewer areas on some pieces than the
+# art its achievements were made for (Ashenvale's Night Run piece once explored by Splintertree Post too,
+# Westfall's by Westbrook Garrison): there, only the achievement knows the place is explored.
+def _areas(o):
+    return {o["AreaID_%d" % i] for i in range(4)} - {"0"}
+_overlays = table("WorldMapOverlay")
+_places = {}                                    # overlay ID -> criteria (an achievement's explored place)
+for c in table("Criteria"):
+    if c["Type"] == "43":
+        _places.setdefault(c["Asset"], []).append(c["ID"])
+_nodes = table("CriteriaTree")
+_parent = {r["ID"]: r["Parent"] for r in _nodes}
+_node_of = {}
+for r in _nodes:
+    if r["CriteriaID"] != "0":
+        _node_of.setdefault(r["CriteriaID"], []).append(r["ID"])
+_ach_of_root = {r["Criteria_tree"]: int(r["ID"]) for r in table("Achievement") if r["Criteria_tree"] != "0"}
+def _achievement(crit):
+    for node in _node_of.get(crit, []):
+        seen = set()
+        while node and node != "0" and node not in seen:
+            if node in _ach_of_root: return _ach_of_root[node]
+            seen.add(node)
+            node = _parent.get(node)
+    return None
+_drawn = {int(r["UiMapArtID"]) for r in table("UiMapXMapArt") if r["PhaseID"] == "0"}
+criteria = {}
+for o in _overlays:
+    art = int(o["UiMapArtID"])
+    if art not in _drawn or art not in reveal or o["ID"] in _places: continue
+    key = "%s:%s:%s:%s" % (o["TextureWidth"], o["TextureHeight"], o["OffsetX"], o["OffsetY"])
+    if key not in reveal[art]: continue
+    best = None
+    for q in _overlays:
+        if q["UiMapArtID"] == o["UiMapArtID"] or q["ID"] not in _places or not (_areas(q) & _areas(o)): continue
+        for crit in _places[q["ID"]]:
+            ach = _achievement(crit)
+            if not ach: continue
+            d = abs(int(q["OffsetX"]) - int(o["OffsetX"])) + abs(int(q["OffsetY"]) - int(o["OffsetY"]))
+            if best is None or (d, ach, int(crit)) < best[0]:
+                best = ((d, ach, int(crit)), ach, int(crit))
+    if best:
+        criteria.setdefault(art, {})[key] = (best[1], best[2])
 with open(os.path.join(DATA, "Reveal.lua"), "w", encoding="utf-8", newline="\n") as f:
     f.write("-- Explored-area pieces per zone art: [UiMapArtID] = { [\"w:h:x:y\"] = \"fileIDs, row-major\" }.\n")
+    if criteria:
+        f.write("-- MapRevealCriteria: [UiMapArtID] = { [\"w:h:x:y\"] = { achievementID, criteriaID } }: the \"Explore <zone>\"\n"
+                "-- achievement's place a piece is, where the art's own pieces aren't its places (Stitch.lua's S.Achieved).\n")
     f.write(HEADER + "ns.MapReveal = {\n")
     for art in sorted(reveal):
         f.write("\t[%d] = {" % art + ", ".join("[%s] = %s" % (lua_str(k), lua_str(v)) for k, v in sorted(reveal[art].items())) + "},\n")
     f.write("}\n")
-print("reveal:", len(reveal), "zone arts,", sum(len(v) for v in reveal.values()), "pieces")
+    if criteria:
+        f.write("\nns.MapRevealCriteria = {\n")
+        for art in sorted(criteria):
+            f.write("\t[%d] = {" % art + ", ".join("[%s] = { %d, %d }" % (lua_str(k), a, c) for k, (a, c) in sorted(criteria[art].items())) + "},\n")
+        f.write("}\n")
+print("reveal:", len(reveal), "zone arts,", sum(len(v) for v in reveal.values()), "pieces;",
+      sum(len(v) for v in criteria.values()), "by an achievement's place")
 
 # ------------------------------------------------------------------ instances
 # Each dungeon's level range, from the game's Group Finder (GroupFinderActivity: MinLevel to

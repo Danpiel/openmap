@@ -10,6 +10,12 @@
 
 ### Fixed
 
+- **Explored places stay explored on the map**: in some zones, places you'd explored stayed dark (#627, #629,
+  #631, #635), for example around Splintertree Post in Ashenvale and the Shining Strand in Silverpine. WoW
+  Forever's newer zone maps reveal some pieces only for one of the places they used to cover, so exploring
+  the other (Splintertree Post, Silverwind Refuge, Westbrook Garrison, Cenarion Hold and others) didn't light
+  up the map. A piece now also counts as explored once your character has that place in the zone's "Explore"
+  achievement.
 - **The map window can be dragged again with BlizzMove installed**: since v0.8.16, OpenMap left moving the
   window to BlizzMove whenever BlizzMove was on, and made no drag of its own. Where BlizzMove doesn't move
   the map window (its window turned off in BlizzMove's options, or not in its list for your client), the
