@@ -43,15 +43,20 @@ local function Held() return next(held) ~= nil end
 -- At PLAYER_LOGIN, enabled addons have finished loading. An installed but disabled
 -- Move Any must not affect OpenMap's layout (GetAddOnEnableState can misreport it).
 -- BlizzMove moves and scales the window too, and keeps its place: stood aside for as Move Any is (the
--- two put the window back in their own places, and it opened off the screen, #452)
+-- two put the window back in their own places, and it opened off the screen, #452). But only where
+-- BlizzMove has the map window: its frame list leaves it out on some builds, and it can be turned off
+-- in its options; stood aside for then, the window had no drag at all (v0.8.16's "can't drag the map")
 local function MoveAnyOn()
 	local loaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
 	if not loaded then return false end
-	for _, name in ipairs({ "MoveAny", "BlizzMove" }) do
-		local ok, on = pcall(loaded, name)
-		if ok and on then return true end
-	end
-	return false
+	local ok, on = pcall(loaded, "MoveAny")
+	if ok and on then return true end
+	ok, on = pcall(loaded, "BlizzMove")
+	local api = ok and on and _G.BlizzMoveAPI
+	if not (api and api.GetRegisteredFrames and api.IsFrameDisabled) then return false end
+	local okF, frames = pcall(api.GetRegisteredFrames, api)
+	local okD, off = pcall(api.IsFrameDisabled, api, nil, "WorldMapFrame")
+	return okF and type(frames) == "table" and frames.WorldMapFrame ~= nil and okD and not off or false
 end
 
 -- ClassicUI Forever's World map option lays the map window out itself, every frame: a corner or the

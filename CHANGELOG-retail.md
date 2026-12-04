@@ -4,6 +4,10 @@
 
 ### Fixed
 
+- **The map window can be dragged again with BlizzMove installed**: since v0.8.16, OpenMap left moving the
+  window to BlizzMove whenever BlizzMove was on, and made no drag of its own. Where BlizzMove doesn't move
+  the map window (its window turned off in BlizzMove's options, or not in its list for your client), the
+  window couldn't be dragged at all. OpenMap now stands aside only when BlizzMove has the map window.
 - **A quest's details stay open**: since v0.8.16, clicking a quest in the objective tracker or the quest log
   could open its details for a moment, then the map went back to where it was and the quest list (#600). The
   window widening for the quest log a frame later put the view from before back, and the map underneath

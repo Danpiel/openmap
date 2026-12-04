@@ -5,6 +5,7 @@ local _, ns = ...
 
 ns.MapChangelog = {
 	{ version = "Unreleased", date = "", heads = { [1] = "Fixed", }, items = {
+		"|cff6e2c0aThe map window can be dragged again with BlizzMove installed|r: since v0.8.16, OpenMap left moving the window to BlizzMove whenever BlizzMove was on, and made no drag of its own. Where BlizzMove doesn't move the map window (its window turned off in BlizzMove's options, or not in its list for your client), the window couldn't be dragged at all. OpenMap now stands aside only when BlizzMove has the map window.",
 		"|cff6e2c0aA quest's details stay open|r: since v0.8.16, clicking a quest in the objective tracker or the quest log could open its details for a moment, then the map went back to where it was and the quest list (#600). The window widening for the quest log a frame later put the view from before back, and the map underneath followed it off the quest's map, which closes the details. The quest's map now stays up whole.",
 	} },
 	{ version = "v0.8.16", date = "2026-12-03", heads = { [1] = "New", [5] = "Improved", [9] = "Fixed", }, items = {
