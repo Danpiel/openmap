@@ -39,6 +39,11 @@
   earned shows no places left to explore. Alterac's Lordamere Internment Camp stayed marked with the
   achievement done (#572, #575, #577). By DocCr0c.
 
+### Improved
+
+- **German reads as the game does**: every text addresses you as "Ihr", as the German client does (a few
+  said "du" or wrote "eure" in lower case), and pet trainers are "Tierausbilder", their title in game.
+
 ## v0.8.16 (2026-12-03)
 
 ### New
