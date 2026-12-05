@@ -10,6 +10,10 @@
 
 ### Fixed
 
+- **No more "Scale must be > 0" errors opening the quest log**: since v0.8.16, opening the quest log with the
+  map window sized could give that error dozens of times, with OpenMap named for it (#647). OpenMap laid
+  the map out again from inside the game's own widening of the window, when the map had no width yet; it
+  does that a frame later now.
 - **The map window can be dragged again with BlizzMove installed**: since v0.8.16, OpenMap left moving the
   window to BlizzMove whenever BlizzMove was on, and made no drag of its own. Where BlizzMove doesn't move
   the map window (its window turned off in BlizzMove's options, or not in its list for your client), the

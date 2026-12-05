@@ -249,6 +249,35 @@ class WindowTests(unittest.TestCase):
         self.assertIn("Spacer,Refit", bg[2])
         self.assertEqual(bg[3], 1200)                         # (the saved map's 900, the log's 300 beside it)
 
+    def test_no_canvas_layout_inside_blizzards_own_sizing(self):
+        # (Blizzard's quest log widening the window, SetQuestLogPanelShown's SetWidth: the size put back at once,
+        # the canvas laid out a frame later. Laid out inside it, it could be at no width, and its zoom reset to
+        # a scale of 0: "Scale must be > 0" 37 times, with OpenMap's taint, #647)
+        lua = load_window()
+        inside, after, size = lua.execute('''
+        queued = {}
+        C_Timer = { After = function(_, fn) table.insert(queued, fn) end }
+        mod:SetupWindow(testMap)
+        testMap.scripts.OnShow(testMap)
+        for _, fn in ipairs(queued) do fn() end
+        queued = {}
+        testLog:Show()
+        testMap.calls = {}
+        testMap:SetWidth(702 + 300)                 -- (Blizzard's SetQuestLogPanelShown, the log shown)
+        testMap:SetWidth(702 + 300)                 -- (again in the same frame: one layout still)
+        local inside = table.concat(testMap.calls, ",")
+        local size = testMap.width
+        testMap.calls = {}
+        local run = queued
+        queued = {}
+        for _, fn in ipairs(run) do fn() end
+        return inside, table.concat(testMap.calls, ","), size
+        ''')
+        self.assertNotIn("Spacer", inside)
+        self.assertNotIn("Refit", inside)
+        self.assertEqual(1200, size)                          # (the size put back at once: the map's 900, the log's 300)
+        self.assertEqual("Spacer,Refit", after)
+
     def test_right_grip_and_quest_toggle_share_the_corner(self):
         for move_any in (False, True):
             with self.subTest(move_any=move_any):

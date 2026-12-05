@@ -153,7 +153,25 @@ local function OffScreen()
 	return r < 40 or l > w - 40 or t < 30 or t > h + 10 or b > h - 30
 end
 
-local function Apply()
+-- the canvas laid out again for the window's new size, on the next frame: from inside Blizzard's own sizing of
+-- the window (its quest log's SetWidth) the canvas could be laid out mid-change at no width, and its zoom
+-- reset to a scale of 0 ("Scale must be > 0" over and over, the map's state left OpenMap's: #647)
+local fitQueued = false
+local function FitSoon()
+	if fitQueued then return end
+	fitQueued = true
+	C_Timer.After(0, function()
+		fitQueued = false
+		if map and map:IsShown() and not Maximized() and not InCombatLockdown() then
+			UpdateSpacer()
+			Refit()
+		end
+	end)
+end
+
+-- inside: from Blizzard's own call (a hook on its SetSize, SetWidth ...): the window's size is put back at
+-- once, the canvas laid out for it a frame later (FitSoon)
+local function Apply(inside)
 	if not map or Maximized() or ours or sizing or classicMap or Held() or LaidByBlizzard() then return end
 	if Locked() then return end
 	-- (a place or size saved that isn't one, NaN or infinite, or no size at all: forgotten, or the map would
@@ -182,8 +200,12 @@ local function Apply()
 	local extra = LogWidth()
 	if size and not InCombatLockdown() and (math.abs(map:GetWidth() - (size[1] + extra)) > 0.5 or math.abs(map:GetHeight() - size[2]) > 0.5) then
 		map:SetSize(size[1] + extra, size[2])
-		UpdateSpacer()
-		Refit()
+		if inside then
+			FitSoon()
+		else
+			UpdateSpacer()
+			Refit()
+		end
 		refitted = true
 		afterCombatRefit = false
 	end
@@ -512,7 +534,7 @@ function mod:SetupWindow(worldMap)
 		local dragging = false
 		local function Hold()
 			if ours or dragging or not map:IsShown() then return end
-			Apply()
+			Apply(true)
 		end
 		for _, method in ipairs({ "SetSize", "SetWidth", "SetHeight", "SetScale", "SetPoint" }) do
 			if map[method] then hooksecurefunc(map, method, Hold) end
@@ -536,7 +558,7 @@ function mod:SetupWindow(worldMap)
 		if ShowUIPanel then hooksecurefunc("ShowUIPanel", function(frame) if frame == map then Apply() end end) end
 		if UpdateUIPanelPositions then hooksecurefunc("UpdateUIPanelPositions", function() if map:IsShown() then Apply() end end) end
 		local function RestoreSize()
-			if not ours and not sizing and map:IsShown() then Apply() end
+			if not ours and not sizing and map:IsShown() then Apply(true) end
 		end
 		for _, method in ipairs({ "SetSize", "SetWidth", "SetHeight" }) do
 			if map[method] then hooksecurefunc(map, method, RestoreSize) end

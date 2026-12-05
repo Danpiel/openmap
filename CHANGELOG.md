@@ -17,6 +17,10 @@
 
 ### Fixed
 
+- **No more "Scale must be > 0" errors opening the quest log**: since v0.8.16, opening the quest log with the
+  map window sized could give that error dozens of times, with OpenMap named for it (#647). OpenMap laid
+  the map out again from inside the game's own widening of the window, when the map had no width yet; it
+  does that a frame later now.
 - **Explored places stay explored on the map**: in some zones, places you'd explored stayed dark (#627, #629,
   #631, #635), for example around Splintertree Post in Ashenvale and the Shining Strand in Silverpine. WoW
   Forever's newer zone maps reveal some pieces only for one of the places they used to cover, so exploring
