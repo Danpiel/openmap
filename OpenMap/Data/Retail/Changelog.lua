@@ -4,7 +4,7 @@
 local _, ns = ...
 
 ns.MapChangelog = {
-	{ version = "Unreleased", date = "", heads = { [1] = "New", [2] = "Fixed", }, items = {
+	{ version = "v0.8.17", date = "2026-12-05", heads = { [1] = "New", [2] = "Fixed", }, items = {
 		"|cff6e2c0aLock the map window|r: \"Lock the map window\", in the map's menu under \"The map\" and in Options, hides the windowed map's title bar and corner grips, so a stray drag no longer moves or sizes it (handy with an addon that places the map itself). The size slider still scales it. Off by default (#554). By DocCr0c.",
 		"|cff6e2c0aTrainers side by side all stay on the map|r: since v0.8.16, townsfolk icons close together (the trainers in Orgrimmar's Valley of Honor) went one by one as the map zoomed out, and showed for a moment after each zoom before going. A townsfolk icon is no longer hidden for another townsfolk icon: where there's no room, it stays on its place over the other, as on the game's own map. They still make room for quests, dungeons, flight masters, your pins and Questie's icons.",
 		"|cff6e2c0a\"Center on player, keep zoom\" keeps your zoom again|r: since v0.8.16 the map could open at another zoom than the one you closed it at. With Follow mode on it could open on the game's whole map; a zoom chosen in a cave or mine was dropped for the one from before it; and with the controller view the view it closed at wasn't kept at all.",

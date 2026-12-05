@@ -1,6 +1,6 @@
 # OpenMap changelog
 
-## Unreleased
+## v0.8.17 (2026-12-05)
 
 ### New
 

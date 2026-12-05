@@ -1,6 +1,6 @@
 # OpenMap changelog
 
-## Unreleased
+## v0.8.17 (2026-12-05)
 
 ### New
 
@@ -14,6 +14,11 @@
   profession's own icon, class trainers your class's icon and pet trainers a beast icon, which stood out
   against the rest of the map (#626). They show the game's trainer icons again, as in v0.8.15: class trainers
   the class trainer one, every other trainer the profession trainer one. Each kind keeps its own switch.
+
+### Improved
+
+- **German reads as the game does**: every text addresses you as "Ihr", as the German client does (a few
+  said "du" or wrote "eure" in lower case), and pet trainers are "Tierausbilder", their title in game.
 
 ### Fixed
 
@@ -55,11 +60,6 @@
   already open turned into the world as a fight began; it came back once the fight was over. OpenMap's map in a
   fight was drawn over its own dungeon map. It's put away while a dungeon's map is up now, and comes back when you
   go from the dungeon to the world in the fight.
-
-### Improved
-
-- **German reads as the game does**: every text addresses you as "Ihr", as the German client does (a few
-  said "du" or wrote "eure" in lower case), and pet trainers are "Tierausbilder", their title in game.
 
 ## v0.8.16 (2026-12-03)
 
