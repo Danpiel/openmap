@@ -17,6 +17,11 @@
 
 ### Fixed
 
+- **Trainers side by side all stay on the map**: since v0.8.16, townsfolk icons close together (the trainers
+  in Orgrimmar's Valley of Honor) went one by one as the map zoomed out, and showed for a moment after each
+  zoom before going. A townsfolk icon is no longer hidden for another townsfolk icon: where there's no room,
+  it stays on its place over the other, as on the game's own map. They still make room for quests, dungeons,
+  flight masters, your pins and Questie's icons.
 - **"Center on player, keep zoom" keeps your zoom again**: since v0.8.16 the map could open at another
   zoom than the one you closed it at. With Follow mode on it could open on the game's whole map; a zoom
   chosen in a cave or mine was dropped for the one from before it; and with the controller view the view
