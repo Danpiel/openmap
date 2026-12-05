@@ -635,5 +635,7 @@
  "Hearthstone": "Ruhestein",
  "Hearthstone bound to %s.": "Ruhestein gebunden an: %s.",
  "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "Ruhestein gebunden an: %s. Die Position ist unbekannt. Legt dort mit aktiviertem OpenMap erneut Euren Heimatort fest, um sie zu speichern.",
- "Your hearthstone's bind location is unavailable.": "Der Bindungsort Eures Ruhesteins ist nicht verfügbar."
+ "Your hearthstone's bind location is unavailable.": "Der Bindungsort Eures Ruhesteins ist nicht verfügbar.",
+ "Lock the map window": "Kartenfenster sperren",
+ "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "Titelleiste und untere Ecken verschieben die Fensterkarte nicht mehr und ändern ihre Größe nicht mehr, damit sie nicht versehentlich verschoben wird. Der Regler „Kartengröße“ skaliert sie weiterhin."
 }

@@ -635,5 +635,7 @@
  "Hearthstone": "귀환석",
  "Hearthstone bound to %s.": "귀환석 귀환 지점: %s.",
  "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "귀환석 귀환 지점: %s. 위치를 알 수 없습니다. OpenMap을 켠 채로 그곳에서 다시 귀환 지점을 설정하면 기록됩니다.",
- "Your hearthstone's bind location is unavailable.": "귀환석 귀환 지점을 알 수 없습니다."
+ "Your hearthstone's bind location is unavailable.": "귀환석 귀환 지점을 알 수 없습니다.",
+ "Lock the map window": "지도 창 잠금",
+ "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "창 모드 지도의 제목 표시줄과 아래 모서리로 더 이상 지도를 이동하거나 크기를 조절할 수 없어, 실수로 옮겨지지 않습니다. 크기 슬라이더로는 여전히 크기를 바꿀 수 있습니다."
 }

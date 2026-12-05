@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### New
+
+- **Lock the map window**: "Lock the map window", in the map's menu under "The map" and in Options, hides the
+  windowed map's title bar and corner grips, so a stray drag no longer moves or sizes it (handy with an addon
+  that places the map itself). The size slider still scales it. Off by default (#554). By DocCr0c.
+
 ### Fixed
 
 - **The map window can be dragged again with BlizzMove installed**: since v0.8.16, OpenMap left moving the

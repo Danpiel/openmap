@@ -635,5 +635,7 @@
  "Hearthstone": "Pietra del Ritorno",
  "Hearthstone bound to %s.": "Pietra del Ritorno vincolata a: %s.",
  "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "Pietra del Ritorno vincolata a: %s. Posizione sconosciuta. Vincolala di nuovo lì con OpenMap attivo per registrarla.",
- "Your hearthstone's bind location is unavailable.": "La posizione della tua Pietra del Ritorno non è disponibile."
+ "Your hearthstone's bind location is unavailable.": "La posizione della tua Pietra del Ritorno non è disponibile.",
+ "Lock the map window": "Blocca la finestra della mappa",
+ "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "La barra del titolo e gli angoli inferiori della mappa in finestra non la spostano né la ridimensionano più, così non si sposta per sbaglio. Il cursore delle dimensioni la ridimensiona ancora."
 }

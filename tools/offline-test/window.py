@@ -411,6 +411,38 @@ class BisectTests(unittest.TestCase):
         self.assertTrue(held_flag)
         self.assertFalse(released_flag)
 
+    def test_locked_window_hides_title_bar_and_grips(self):
+        # (an addon of the player's centres the map, and a stray drag of the title bar moved it, #554)
+        lua = load_window()
+        shown_off, shown_on, shown_after, shown_reopened = lua.execute('''
+        mod.db.lockWindow = false
+        mod:SetupWindow(testMap)
+        local opts = {}
+        mod:WindowOptions(opts, function(info) return mod.db[info[#info]] end,
+            function(info, v) mod.db[info[#info]] = v end, function() return false end)
+        local movers = {}
+        for _, f in ipairs(created) do
+            if (f.scripts.OnDragStart) or (f.scripts.OnMouseDown and f.scripts.OnMouseUp) then movers[#movers + 1] = f end
+        end
+        local function Shown()
+            local n = 0
+            for _, f in ipairs(movers) do if f:IsShown() then n = n + 1 end end
+            return n
+        end
+        local off = Shown()
+        opts.lockWindow.set({ "lockWindow" }, true)
+        local on = Shown()
+        -- reopened locked: they stay hidden
+        testMap.scripts.OnShow(testMap)
+        local reopened = Shown()
+        opts.lockWindow.set({ "lockWindow" }, false)
+        return off, on, Shown(), reopened
+        ''')
+        self.assertEqual(3, shown_off)        # (the title bar and both corners' grips)
+        self.assertEqual(0, shown_on)
+        self.assertEqual(0, shown_reopened)
+        self.assertEqual(3, shown_after)
+
 
 if __name__ == "__main__":
     unittest.main()
