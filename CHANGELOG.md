@@ -29,6 +29,9 @@
   battleground's map (Alterac Valley) and choosing Report gave "action blocked because of OpenMap" (#595).
   The Ctrl-click pin drop added in v0.8.16 ran ahead of the game's own handlers there; it's off in
   battlegrounds and arenas now.
+- **Places to explore once you have the achievement**: a zone whose "Explore" achievement this character has
+  earned shows no places left to explore. Alterac's Lordamere Internment Camp stayed marked with the
+  achievement done (#572, #575, #577). By DocCr0c.
 
 ## v0.8.16 (2026-12-03)
 
