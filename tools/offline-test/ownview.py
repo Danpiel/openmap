@@ -7,7 +7,8 @@ itself; Blizzard's map is left as it is (nothing written: #345 #347 #368). Check
 - the canvas is placed so the host map's point (x, y) is at the view's centre at the scale asked for;
 - HereBeDragons' icons (Questie's ...) land at their world point on the view, and go back to their pin;
 - the switch up and down keeps OpenMap's frames' levels and gives them back;
-- S.Rehost moves the art and icon layer onto OpenMap's frames and back, anchored as Layout has them.
+- S.Rehost moves the art and icon layer onto OpenMap's frames and back, anchored as Layout has them;
+- it's never up over OpenMap's own map of a dungeon (Dungeons.lua's view), which sits under it.
 """
 from pathlib import Path
 import re
@@ -149,6 +150,15 @@ class OwnViewTests(unittest.TestCase):
         self.lua.execute("fight = false")
         self.assertFalse(self.lua.eval("mod.OwnViewStart()"))
         self.lua.execute("fight = true")
+        self.assertTrue(self.lua.eval("mod.OwnViewStart()"))
+
+    def test_not_up_over_openmaps_own_dungeon_map(self):
+        # (Dungeons.lua's view of a dungeon sits under this view's level: the world's art drawn here covered the
+        # dungeon's map opened in a fight)
+        self.lua.execute("dungeonShown = true function mod.DungeonViewShown() return dungeonShown end")
+        self.assertFalse(self.lua.eval("mod.OwnViewStart()"))
+        self.assertFalse(self.lua.eval("mod.own.on"))
+        self.lua.execute("dungeonShown = false")
         self.assertTrue(self.lua.eval("mod.OwnViewStart()"))
 
     def test_up_at_the_view_blizzards_canvas_has(self):
@@ -372,6 +382,24 @@ class IconMirrorTests(unittest.TestCase):
         self.assert_let_go("near")
         self.assertEqual(self.lua.eval("near.level"), 2101)
         self.assertTrue(self.lua.eval("near.fixed"))
+
+
+class DungeonViewTests(unittest.TestCase):
+    """OpenMap's own map of a dungeon (Dungeons.lua's view) and the own view are never up together in a fight"""
+
+    DUNGEONS = (ROOT / "Map" / "Dungeons.lua").read_text(encoding="utf-8")
+
+    def test_a_dungeons_map_opened_in_a_fight_puts_the_own_view_away(self):
+        fn = re.search(r"\nlocal function OpenView\(.*?\nend\n", self.DUNGEONS, re.S)
+        self.assertIsNotNone(fn)
+        stop, show = fn.group(0).find("mod.OwnViewStop(false)"), fn.group(0).find("view:Show()")
+        self.assertGreater(stop, -1)
+        self.assertLess(stop, show)
+
+    def test_back_to_the_world_in_a_fight_the_own_view_comes_up(self):
+        m = re.search(r'\tview:SetScript\("OnHide", function\(\)\n(.*?)\n\tend\)', self.DUNGEONS, re.S)
+        self.assertIsNotNone(m)
+        self.assertIn("if InCombatLockdown() and map:IsShown() and mod.OwnViewStart then", m.group(1))
 
 
 class RehostTests(unittest.TestCase):

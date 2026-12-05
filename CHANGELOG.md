@@ -38,6 +38,10 @@
 - **Places to explore once you have the achievement**: a zone whose "Explore" achievement this character has
   earned shows no places left to explore. Alterac's Lordamere Internment Camp stayed marked with the
   achievement done (#572, #575, #577). By DocCr0c.
+- **A dungeon's map in a fight**: inside a dungeon, the map opened in combat showed the world, and a dungeon's map
+  already open turned into the world as a fight began; it came back once the fight was over. OpenMap's map in a
+  fight was drawn over its own dungeon map. It's put away while a dungeon's map is up now, and comes back when you
+  go from the dungeon to the world in the fight.
 
 ### Improved
 

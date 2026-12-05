@@ -691,6 +691,10 @@ local function BuildView()
 		if view.list then view.list:Hide() end
 		Dock()                                      -- (out of the quest log, if it was in it)
 		if card and card:IsShown() then C_Timer.After(0, RefreshCard) end
+		-- (back to the world in a fight, the map still open: its own view up again, as when it opens in one)
+		if InCombatLockdown() and map:IsShown() and mod.OwnViewStart then
+			C_Timer.After(0, function() mod.OwnViewStart() end)
+		end
 	end)
 	-- Escape: back to the world, as a right-click. Escape's own list (UISpecialFrames) closes the game's
 	-- panels in the same go, the map window among them: the whole map shut, and inside a dungeon it then
@@ -1241,6 +1245,9 @@ local function OpenView(inst, pin)
 	view.gameMap:SetShown(mod.InsideThisDungeon(inst) and not PadView())
 	view.leaving = nil
 	view:SetAlpha(1)
+	-- (in a fight the world map is on OpenMap's own view, WorldMap.lua / OwnView.lua, drawn over this one:
+	-- put away, as for another addon's dungeon map; the view's OnHide puts it back up)
+	if mod.OwnViewOn and mod.OwnViewOn() and mod.OwnViewStop then mod.OwnViewStop(false) end
 	view:Show()
 	-- (beside the quest log, always your quests first: the dungeon's panel only when you pick its tab, for this
 	-- map. It covered the quest log every time, the tab once picked being kept: players' reports)
