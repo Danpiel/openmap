@@ -251,10 +251,11 @@ class ServiceDiscoveryTests(unittest.TestCase):
                 return sets[key]
             end
             function S.GetPinSet(key) return sets[key] end
+            function S.ClearPinSet(set) set.pins = {} end
             function S.SetPinSetOn(set, on) set.on = not not on end
             function S.AddPin(set, u, v, look, data)
                 local pin = CreateFrame("Frame")
-                pin.data = data
+                pin.data, pin.look = data, look
                 set.pins[#set.pins + 1] = pin
                 return pin
             end
@@ -273,9 +274,10 @@ class ServiceDiscoveryTests(unittest.TestCase):
                 { name = "Vendor", npcFlags = 1, friendlyToFaction = "A", spawns = { [12] = { { 40, 50 } } } },
                 { name = "Unknown inn", npcFlags = 2, friendlyToFaction = "A", spawns = { [12] = { { 80, 50 } } } },
                 { name = "Rare", rank = 4, spawns = { [12] = { { 60, 50 } } } },
+                { name = "Alchemist", subName = "Expert Alchemist", npcFlags = 4, friendlyToFaction = "A", spawns = { [12] = { { 20, 50 } } } },
             }
             provider = {
-                db = { NPCPointers = npc, npcFlags = { VENDOR = 1, INNKEEPER = 2 },
+                db = { NPCPointers = npc, npcFlags = { VENDOR = 1, INNKEEPER = 2, TRAINER = 4 },
                     QueryNPCSingle = function(id, field) return npc[id][field] end,
                     QueryObjectSingle = function() return { [12] = { { 30, 50 } } } end },
                 zones = { GetUiMapIdByAreaId = function(_, id) if id == 12 then return 1429 end end },
@@ -299,6 +301,7 @@ class ServiceDiscoveryTests(unittest.TestCase):
             end
             function Shown(kind) return sets["tf_" .. kind].pins[1]:IsShown() end
             function Kinds() return mod.TOWNSFOLK end
+            function Mod() return mod end
         """, ns)
         lua.execute((ADDON / "Map" / "Townsfolk.lua").read_text(encoding="utf-8"), "OpenMap", ns)
         return lua
@@ -356,6 +359,36 @@ class ServiceDiscoveryTests(unittest.TestCase):
                 end
             end
             assert(n == 14, n)
+        """)
+
+    def test_modern_trainer_icons_an_option_off_by_default(self):
+        # (Tom: "an option to swap to modern icons, and by default it's the books")
+        self.session().execute(r"""
+            Start()
+            local mod = Mod()
+            assert(mod.db.modernTrainers == false, "off by default")
+            mod.db.townsfolk.prof_alchemy = true
+            mod:RefreshTownsfolk() RunTimers(0)
+            local vendor = sets.tf_vendor.pins[1]
+            local pin = sets.tf_prof_alchemy.pins[1]
+            assert(pin and pin.look.texture == "Interface\\Minimap\\Tracking\\Profession", "the classic book")
+            mod.db.modernTrainers = true
+            mod:RefreshTownsfolk() RunTimers(0)
+            pin = sets.tf_prof_alchemy.pins[1]
+            assert(#sets.tf_prof_alchemy.pins == 1, "made again, not added to")
+            local alchemy
+            for _, k in ipairs(Kinds()) do if k.key == "prof_alchemy" then alchemy = k.modern end end
+            assert(pin.look == alchemy and alchemy.size == 20 and alchemy.texture ~= "Interface\\Minimap\\Tracking\\Profession", "alchemy's own icon")
+            for _, k in ipairs(Kinds()) do
+                local trainer = k.prof or k.key == "petTrainer" or k.key == "classTrainer"
+                assert((k.modern ~= nil) == (trainer and true or false), k.key)
+                assert(mod.TownsfolkLook(k) == (k.modern or k.look), k.key)
+            end
+            mod.db.modernTrainers = false
+            mod:RefreshTownsfolk() RunTimers(0)
+            assert(sets.tf_prof_alchemy.pins[1].look.texture == "Interface\\Minimap\\Tracking\\Profession", "back")
+            assert(sets.tf_vendor.pins[1] == vendor, "the other townsfolk left as they were")
+            assert(#ERRORS == 0, ERRORS[1])
         """)
 
     def test_discovery_comes_from_the_current_character_and_is_forever_only(self):

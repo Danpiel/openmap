@@ -33,7 +33,10 @@ local function Pick(atlases, textures, size)
 	return { texture = "Interface\\GossipFrame\\TrainerGossipIcon", size = size }
 end
 
--- kind -> look, the zoom it shows from, and what picks its NPCs
+local MY_CLASS = select(2, UnitClass("player")) or "WARRIOR"
+
+-- kind -> look, the zoom it shows from, and what picks its NPCs. `modern`: its look with Modern trainer
+-- icons on (v0.8.16's: each profession's own icon, your class's, a beast for pet trainers)
 local KINDS = {
 	{ key = "vendor", name = ns.L["Vendors"], flag = "VENDOR", zoom = 8,
 		look = { texture = "Interface\\GossipFrame\\VendorGossipIcon", size = 14 } },
@@ -59,36 +62,38 @@ local KINDS = {
 	-- (the minimap's class trainer icon, as in v0.8.15: your class's own icon jarred on the map, as the
 	-- professions' did)
 	{ key = "classTrainer", name = ns.L["Class trainers"], flag = "TRAINER", class = true, zoom = 6,
-		look = { texture = "Interface\\Minimap\\Tracking\\Class", fallback = "Interface\\GossipFrame\\TrainerGossipIcon", size = 16 } },
+		look = { texture = "Interface\\Minimap\\Tracking\\Class", fallback = "Interface\\GossipFrame\\TrainerGossipIcon", size = 16 },
+		modern = Pick({ "classicon-" .. MY_CLASS:lower() },
+			{ "Interface\\Icons\\ClassIcon_" .. MY_CLASS:sub(1, 1) .. MY_CLASS:sub(2):lower(), "Interface\\Minimap\\Tracking\\Class" }, 18) },
 	-- hunters' pet trainers, out of the other trainers (the trainer icon they had with them in v0.8.15)
 	{ key = "petTrainer", name = ns.L["Pet trainers"], flag = "TRAINER", pet = true, zoom = 6,
-		look = TrainerLook() },
+		look = TrainerLook(), modern = Pick({}, { "Interface\\Icons\\Ability_Hunter_BeastTraining", "Interface\\Icons\\Ability_Hunter_BeastCall" }, 18) },
 	-- profession trainers, one kind per profession (picked by subname, PROF_WORDS below); the
 	-- trainers that are neither a class's nor a profession's (riding, weapons, pets ...) after them
 	{ key = "prof_alchemy", name = ns.L["Alchemy"], flag = "TRAINER", prof = "alchemy", zoom = 6,
-		look = TrainerLook() },
+		look = TrainerLook(), modern = Pick({ "Mobile-Alchemy" }, { "Interface\\Icons\\Trade_Alchemy" }, 20) },
 	{ key = "prof_blacksmithing", name = ns.L["Blacksmithing"], flag = "TRAINER", prof = "blacksmithing", zoom = 6,
-		look = TrainerLook() },
+		look = TrainerLook(), modern = Pick({ "Mobile-Blacksmithing" }, { "Interface\\Icons\\Trade_BlackSmithing" }, 20) },
 	{ key = "prof_enchanting", name = ns.L["Enchanting"], flag = "TRAINER", prof = "enchanting", zoom = 6,
-		look = TrainerLook() },
+		look = TrainerLook(), modern = Pick({ "Mobile-Enchanting" }, { "Interface\\Icons\\Trade_Engraving" }, 20) },
 	{ key = "prof_engineering", name = ns.L["Engineering"], flag = "TRAINER", prof = "engineering", zoom = 6,
-		look = TrainerLook() },
+		look = TrainerLook(), modern = Pick({ "Mobile-Enginnering", "Mobile-Engineering" }, { "Interface\\Icons\\Trade_Engineering" }, 20) },
 	{ key = "prof_herbalism", name = ns.L["Herbalism"], flag = "TRAINER", prof = "herbalism", zoom = 6,
-		look = TrainerLook() },
+		look = TrainerLook(), modern = Pick({ "Mobile-Herbalism" }, { "Interface\\Icons\\Trade_Herbalism" }, 20) },
 	{ key = "prof_leatherworking", name = ns.L["Leatherworking"], flag = "TRAINER", prof = "leatherworking", zoom = 6,
-		look = TrainerLook() },
+		look = TrainerLook(), modern = Pick({ "Mobile-Leatherworking" }, { "Interface\\Icons\\Trade_LeatherWorking" }, 20) },
 	{ key = "prof_mining", name = ns.L["Mining"], flag = "TRAINER", prof = "mining", zoom = 6,
-		look = TrainerLook() },
+		look = TrainerLook(), modern = Pick({ "Mobile-Mining" }, { "Interface\\Icons\\Trade_Mining" }, 20) },
 	{ key = "prof_skinning", name = ns.L["Skinning"], flag = "TRAINER", prof = "skinning", zoom = 6,
-		look = TrainerLook() },
+		look = TrainerLook(), modern = Pick({ "Mobile-Skinning" }, { "Interface\\Icons\\INV_Misc_Pelt_Wolf_01" }, 20) },
 	{ key = "prof_tailoring", name = ns.L["Tailoring"], flag = "TRAINER", prof = "tailoring", zoom = 6,
-		look = TrainerLook() },
+		look = TrainerLook(), modern = Pick({ "Mobile-Tailoring" }, { "Interface\\Icons\\Trade_Tailoring" }, 20) },
 	{ key = "prof_cooking", name = ns.L["Cooking"], flag = "TRAINER", prof = "cooking", zoom = 6,
-		look = TrainerLook() },
+		look = TrainerLook(), modern = Pick({ "Mobile-Cooking" }, { "Interface\\Icons\\INV_Misc_Food_15" }, 20) },
 	{ key = "prof_fishing", name = ns.L["Fishing"], flag = "TRAINER", prof = "fishing", zoom = 6,
-		look = TrainerLook() },
+		look = TrainerLook(), modern = Pick({}, { "Interface\\Icons\\Trade_Fishing" }, 20) },
 	{ key = "prof_firstaid", name = ns.L["First Aid"], flag = "TRAINER", prof = "firstaid", zoom = 6,
-		look = TrainerLook() },
+		look = TrainerLook(), modern = Pick({ "Mobile-FirstAid" }, { "Interface\\Icons\\Spell_Holy_SealOfSacrifice" }, 20) },
 	{ key = "profTrainer", name = ns.L["Other trainers"], flag = "TRAINER", profession = true, zoom = 8,
 		look = TrainerLook() },
 	-- spirit healers: the game ships no graveyard table for this client, so they come from
@@ -105,8 +110,15 @@ for _, k in ipairs(KINDS) do if k.key == "ammo" then k.look.glow = 0.7 end end
 local d = mod.defaults
 d.townsfolk = {}
 for _, k in ipairs(KINDS) do d.townsfolk[k.key] = false end
+d.modernTrainers = false        -- Modern trainer icons (the kinds' `modern` look): off, the classic trainer icons (#626)
+
+-- a kind's look as the setting has it
+function mod.TownsfolkLook(k)
+	return mod.db and mod.db.modernTrainers and k.modern or k.look
+end
 
 local built = {}                -- kind key -> true once its pins exist
+local builtModern              -- Modern trainer icons as the built pins have it
 local building = false
 local tries = 0                 -- retries while Questie's database loads
 local RANK = { [2] = ns.L["Rare Elite"], [4] = ns.L["Rare"] }
@@ -296,7 +308,7 @@ local function Build(kinds, done)
 				for _, c in ipairs(coords) do
 					if c[1] and c[1] >= 0 then
 						local x, y = c[1] / 100, c[2] / 100
-						local pin = S.AddPin(set, l + x * (r - l), t + y * (b - t), k.look, info)
+						local pin = S.AddPin(set, l + x * (r - l), t + y * (b - t), mod.TownsfolkLook(k), info)
 						if service then
 							pin.serviceMap, pin.serviceX, pin.serviceY, pin.serviceFound = uiMapID, x, y, nil
 							if onlyFound then ShowService(pin, true) end
@@ -445,6 +457,18 @@ function mod:RefreshTownsfolk()
 		for _, k in ipairs(KINDS) do if k.prof then tf[k.key] = true end end
 	end
 	tf.profSplit = true
+	-- (Modern trainer icons switched: the trainers' pins made again in the other look)
+	local modern = self.db.modernTrainers and true or false
+	if modern ~= builtModern and not building then
+		for _, k in ipairs(KINDS) do
+			if k.modern and built[k.key] then
+				built[k.key] = nil
+				local set = S.GetPinSet("tf_" .. k.key)
+				if set then S.ClearPinSet(set) end
+			end
+		end
+		builtModern = modern
+	end
 	local todo = {}
 	local onlyFound = FoundOnly()
 	for _, k in ipairs(KINDS) do

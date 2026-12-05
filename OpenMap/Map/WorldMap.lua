@@ -2834,6 +2834,9 @@ function mod:Options()
 		playerArrowScale = { type = "range", name = ns.L["Arrow size"], order = 33.65, min = ARROW_SCALE[1], max = ARROW_SCALE[2], step = ARROW_SCALE[3],
 			isPercent = true, get = get, set = set, disabled = off,
 			desc = ns.L["Your own arrow on the world map at this size."] },
+		modernTrainers = { type = "toggle", name = ns.L["Modern trainer icons"], order = 33.62, get = get, set = set, disabled = off,
+			hidden = function() return (ns.ClientMaps or {}).townsfolk == false end,
+			desc = ns.L["Trainers on the map with each profession's own icon, your class's icon and a beast for pet trainers. Off: the game's classic trainer icons."] },
 		allQuests = { type = "toggle", name = ns.L["Quests from every zone"], order = 33.7, get = get, set = set, disabled = off,
 			hidden = function() return mod.defaults.allQuests == nil end,   -- (Quests.lua: not in retail's toc)
 			desc = ns.L["The quests in your log on the map from every zone and at any zoom. Blizzard's map shows a zone's quests only once you've zoomed in on that zone."] },

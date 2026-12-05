@@ -14,6 +14,7 @@
   profession's own icon, class trainers your class's icon and pet trainers a beast icon, which stood out
   against the rest of the map (#626). They show the game's trainer icons again, as in v0.8.15: class trainers
   the class trainer one, every other trainer the profession trainer one. Each kind keeps its own switch.
+  "Modern trainer icons", in the map's menu under Townsfolk and in Options, brings back v0.8.16's icons.
 
 ### Improved
 
