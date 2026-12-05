@@ -635,5 +635,7 @@
  "Hearthstone": "Pedra de Regresso",
  "Hearthstone bound to %s.": "Pedra de Regresso vinculada a: %s.",
  "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "Pedra de Regresso vinculada a: %s. Posição desconhecida. Vincule-a lá de novo com o OpenMap ativado para registrá-la.",
- "Your hearthstone's bind location is unavailable.": "O local de vínculo da sua Pedra de Regresso não está disponível."
+ "Your hearthstone's bind location is unavailable.": "O local de vínculo da sua Pedra de Regresso não está disponível.",
+ "Lock the map window": "Travar a janela do mapa",
+ "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "A barra de título e os cantos inferiores do mapa em janela não o movem nem o redimensionam mais, para que ele não seja movido sem querer. O controle de tamanho ainda o redimensiona."
 }

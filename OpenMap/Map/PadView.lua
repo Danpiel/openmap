@@ -1078,7 +1078,9 @@ end
 
 local function Hide()
 	-- (the view it closed at, for "When reopening the map": Nav.lua keeps it)
-	if built and view:IsShown() and mod.OnMapHidden then pcall(mod.OnMapHidden, mod) end
+	-- (this view's own: WorldMap.lua's OnMapHidden saves OpenMap's mouse view only, and the controller's
+	-- was never kept)
+	if built and view:IsShown() and mod.RememberView then pcall(mod.RememberView, u, v, zoom) end
 	Enter(nil)
 	if mod.PadQuestiePaths then pcall(mod.PadQuestiePaths, false) end
 	if mod.DungeonViewShown and mod.DungeonViewShown() and mod.CloseDungeonView then pcall(mod.CloseDungeonView) end

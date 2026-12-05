@@ -9,7 +9,7 @@
  {
   "en": "%.1f km",
   "where": [
-   "Map/Nav.lua:1518"
+   "Map/Nav.lua:1552"
   ]
  },
  {
@@ -21,7 +21,7 @@
  {
   "en": "%d bosses",
   "where": [
-   "Map/Dungeons.lua:1414"
+   "Map/Dungeons.lua:1423"
   ]
  },
  {
@@ -45,7 +45,7 @@
  {
   "en": "%d m",
   "where": [
-   "Map/Nav.lua:1519"
+   "Map/Nav.lua:1553"
   ]
  },
  {
@@ -63,7 +63,7 @@
  {
   "en": "%d stops",
   "where": [
-   "Map/Flights.lua:257"
+   "Map/Flights.lua:266"
   ]
  },
  {
@@ -99,7 +99,7 @@
  {
   "en": "(placed: click to move it)",
   "where": [
-   "Map/Dungeons.lua:2246"
+   "Map/Dungeons.lua:2297"
   ]
  },
  {
@@ -111,7 +111,7 @@
  {
   "en": "(the stars in the OpenMap menu put buttons here)",
   "where": [
-   "Map/Panel.lua:664"
+   "Map/Panel.lua:677"
   ]
  },
  {
@@ -130,7 +130,7 @@
  {
   "en": "1 stop",
   "where": [
-   "Map/Flights.lua:257"
+   "Map/Flights.lua:266"
   ]
  },
  {
@@ -148,7 +148,7 @@
  {
   "en": "A bar along the map's foot: your position, and the zone and position under the cursor.",
   "where": [
-   "Map/Extras.lua:1346"
+   "Map/Extras.lua:1357"
   ]
  },
  {
@@ -184,19 +184,19 @@
  {
   "en": "A dungeon's map has a Quests tab: with Questie, the quests for it that you can take, marked done or in your log; with Dungeon Journal or NeedRoll, a button that opens them there.",
   "where": [
-   "Map/Dungeons.lua:2396"
+   "Map/Dungeons.lua:2447"
   ]
  },
  {
   "en": "A dungeon's map lists its bosses, in the game's order, and pins where they are.",
   "where": [
-   "Map/Dungeons.lua:2389"
+   "Map/Dungeons.lua:2440"
   ]
  },
  {
   "en": "A map addon brings its own HereBeDragons (%s), which OpenMap doesn't know: its pins keep the game's own placement.",
   "where": [
-   "Map/Extras.lua:744"
+   "Map/Extras.lua:755"
   ]
  },
  {
@@ -214,7 +214,7 @@
  {
   "en": "A pin you follow on the map sets TomTom's waypoint and arrow as well as Blizzard's.",
   "where": [
-   "Map/Nav.lua:1550"
+   "Map/Nav.lua:1584"
   ]
  },
  {
@@ -232,7 +232,7 @@
  {
   "en": "A star puts that action or setting on the map as a button of its own.",
   "where": [
-   "Map/Panel.lua:1695"
+   "Map/Panel.lua:1720"
   ]
  },
  {
@@ -269,15 +269,15 @@
  {
   "en": "Airship",
   "where": [
-   "Map/Nav.lua:574",
-   "Map/Nav.lua:596",
-   "Map/Stitch.lua:1300"
+   "Map/Nav.lua:564",
+   "Map/Nav.lua:586",
+   "Map/Stitch.lua:1331"
   ]
  },
  {
   "en": "Alchemy",
   "where": [
-   "Map/Townsfolk.lua:63"
+   "Map/Townsfolk.lua:73"
   ]
  },
  {
@@ -295,20 +295,20 @@
  {
   "en": "Always",
   "where": [
-   "Map/Panel.lua:1590"
+   "Map/Panel.lua:1615"
   ]
  },
  {
   "en": "Always remember",
   "where": [
-   "Map/Nav.lua:1543",
-   "Map/Panel.lua:417"
+   "Map/Nav.lua:1577",
+   "Map/Panel.lua:426"
   ]
  },
  {
   "en": "Ammo",
   "where": [
-   "Map/Townsfolk.lua:37"
+   "Map/Townsfolk.lua:45"
   ]
  },
  {
@@ -320,22 +320,22 @@
  {
   "en": "Area",
   "where": [
-   "Map/Nav.lua:573",
-   "Map/Nav.lua:606",
-   "Map/Nav.lua:623",
-   "Map/Nav.lua:629"
+   "Map/Nav.lua:563",
+   "Map/Nav.lua:596",
+   "Map/Nav.lua:613",
+   "Map/Nav.lua:619"
   ]
  },
  {
   "en": "Areas you haven't explored yet: shown as they are, darkened and cooled (and a zone you haven't found at all darkened from every zoom, the continents' too), or hidden like Blizzard's own map (blank parchment until you get there).",
   "where": [
-   "Map/WorldMap.lua:2689"
+   "Map/WorldMap.lua:2793"
   ]
  },
  {
   "en": "Areas you haven't explored yet: shown as they are, or hidden like Blizzard's own map (blank parchment until you get there).",
   "where": [
-   "Map/WorldMap.lua:2766"
+   "Map/WorldMap.lua:2874"
   ]
  },
  {
@@ -347,8 +347,8 @@
  {
   "en": "Arrow size",
   "where": [
-   "Map/Panel.lua:1615",
-   "Map/WorldMap.lua:2729"
+   "Map/Panel.lua:1640",
+   "Map/WorldMap.lua:2834"
   ]
  },
  {
@@ -360,45 +360,45 @@
  {
   "en": "At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom).",
   "where": [
-   "Map/Close.lua:991"
+   "Map/Close.lua:1002"
   ]
  },
  {
   "en": "At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, unless Terrain view is on.",
   "where": [
-   "Map/Close.lua:986"
+   "Map/Close.lua:997"
   ]
  },
  {
   "en": "Auctioneers",
   "where": [
-   "Map/Townsfolk.lua:50"
+   "Map/Townsfolk.lua:58"
   ]
  },
  {
   "en": "Auto",
   "where": [
-   "Map/Panel.lua:1606"
+   "Map/Panel.lua:1631"
   ]
  },
  {
   "en": "Auto-add group's pins",
   "where": [
-   "Map/Panel.lua:427",
+   "Map/Panel.lua:436",
    "Map/Pins.lua:859"
   ]
  },
  {
   "en": "Back",
   "where": [
-   "Map/Dungeons.lua:1236",
-   "Map/Dungeons.lua:1720"
+   "Map/Dungeons.lua:1242",
+   "Map/Dungeons.lua:1729"
   ]
  },
  {
   "en": "Back to %s",
   "where": [
-   "Map/Dungeons.lua:1236"
+   "Map/Dungeons.lua:1242"
   ]
  },
  {
@@ -410,27 +410,27 @@
  {
   "en": "Back to the world map, where you were (or right-click the map, or scroll out)",
   "where": [
-   "Map/Dungeons.lua:1724"
+   "Map/Dungeons.lua:1733"
   ]
  },
  {
   "en": "Bankers",
   "where": [
-   "Map/Townsfolk.lua:45"
+   "Map/Townsfolk.lua:53"
   ]
  },
  {
   "en": "Battleground",
   "where": [
-   "Map/Nav.lua:573",
-   "Map/Nav.lua:633"
+   "Map/Nav.lua:563",
+   "Map/Nav.lua:623"
   ]
  },
  {
   "en": "Battleground maps",
   "where": [
    "Map/Battlegrounds.lua:230",
-   "Map/Panel.lua:280"
+   "Map/Panel.lua:284"
   ]
  },
  {
@@ -466,13 +466,13 @@
  {
   "en": "Blacksmithing",
   "where": [
-   "Map/Townsfolk.lua:65"
+   "Map/Townsfolk.lua:75"
   ]
  },
  {
   "en": "Blizzard's glow on the zone you're pointing at.",
   "where": [
-   "Map/WorldMap.lua:2664"
+   "Map/WorldMap.lua:2768"
   ]
  },
  {
@@ -491,61 +491,61 @@
  {
   "en": "Boat",
   "where": [
-   "Map/Nav.lua:574",
-   "Map/Nav.lua:596",
+   "Map/Nav.lua:564",
+   "Map/Nav.lua:586",
    "Map/Routes.lua:208",
-   "Map/Stitch.lua:1300"
+   "Map/Stitch.lua:1331"
   ]
  },
  {
   "en": "Boat and zeppelin routes",
   "where": [
-   "Map/Panel.lua:247",
-   "Map/WorldMap.lua:2712"
+   "Map/Panel.lua:251",
+   "Map/WorldMap.lua:2816"
   ]
  },
  {
   "en": "Boat docks (click one: the other end), and boats' routes when routes are shown.",
   "where": [
-   "Map/WorldMap.lua:2716"
+   "Map/WorldMap.lua:2820"
   ]
  },
  {
   "en": "Boats",
   "where": [
-   "Map/Panel.lua:242",
-   "Map/WorldMap.lua:2715"
+   "Map/Panel.lua:246",
+   "Map/WorldMap.lua:2819"
   ]
  },
  {
   "en": "Boss places saved in OpenMapDB (worldmap, bossPlaced) once you /reload or log out; tools/map-dungeons/bosses.py --import adds them to OpenMap's data.",
   "where": [
-   "Map/Dungeons.lua:2303"
+   "Map/Dungeons.lua:2354"
   ]
  },
  {
   "en": "Bosses",
   "where": [
    "Map/Dungeons.lua:554",
-   "Map/Dungeons.lua:1821"
+   "Map/Dungeons.lua:1830"
   ]
  },
  {
   "en": "Bosses, quests and loot are in the tabs at the map's edge",
   "where": [
-   "Map/Dungeons.lua:1254"
+   "Map/Dungeons.lua:1263"
   ]
  },
  {
   "en": "Brightness of the entire OpenMap map, including explored areas and the sea. Player and quest icons stay bright. 100% restores the original brightness.",
   "where": [
-   "Map/WorldMap.lua:2675"
+   "Map/WorldMap.lua:2779"
   ]
  },
  {
   "en": "Broad",
   "where": [
-   "Map/Dungeons.lua:967",
+   "Map/Dungeons.lua:971",
    "Map/Sketch.lua:500"
   ]
  },
@@ -558,67 +558,67 @@
  {
   "en": "Buttons as edge tabs",
   "where": [
-   "Map/Panel.lua:351"
+   "Map/Panel.lua:359"
   ]
  },
  {
   "en": "Cancel",
   "where": [
-   "Map/Dungeons.lua:883",
+   "Map/Dungeons.lua:887",
    "Map/Paint.lua:206"
   ]
  },
  {
   "en": "Cave",
   "where": [
-   "Map/Nav.lua:573",
-   "Map/Nav.lua:610"
+   "Map/Nav.lua:563",
+   "Map/Nav.lua:600"
   ]
  },
  {
   "en": "Caves and dungeon entrances",
   "where": [
-   "Map/Close.lua:1005"
+   "Map/Close.lua:1016"
   ]
  },
  {
   "en": "Caves underground",
   "where": [
-   "Map/Panel.lua:404"
+   "Map/Panel.lua:413"
   ]
  },
  {
   "en": "Center on player",
   "where": [
-   "Map/Nav.lua:1542",
-   "Map/Panel.lua:417"
+   "Map/Nav.lua:1576",
+   "Map/Panel.lua:426"
   ]
  },
  {
   "en": "Center on player, keep zoom",
   "where": [
-   "Map/Nav.lua:1542",
-   "Map/Panel.lua:417"
+   "Map/Nav.lua:1576",
+   "Map/Panel.lua:426"
   ]
  },
  {
   "en": "Center on your zone",
   "where": [
-   "Map/Nav.lua:1542",
-   "Map/Panel.lua:417"
+   "Map/Nav.lua:1576",
+   "Map/Panel.lua:426"
   ]
  },
  {
   "en": "Chat over the full-screen map",
   "where": [
-   "Map/Panel.lua:384",
-   "Map/Window.lua:796"
+   "Map/Panel.lua:392",
+   "Map/Window.lua:847"
   ]
  },
  {
   "en": "Choose one behavior. Center on player: always open on you. Center on player, keep zoom: open on you, at the zoom you closed the map at. Center on your zone: open on the whole zone you're in, wherever you are in it. Always remember: restore your previous position and zoom, even after changing zones. Remember while visible: restore only if your current location is inside the previous view, even across zone boundaries. Otherwise, open on you. Maps opened for a quest still show the quest's area.",
   "where": [
-   "Map/Nav.lua:1544"
+   "Map/Nav.lua:1578"
   ]
  },
  {
@@ -636,13 +636,13 @@
  {
   "en": "Class trainers",
   "where": [
-   "Map/Townsfolk.lua:55"
+   "Map/Townsfolk.lua:64"
   ]
  },
  {
   "en": "Class-coloured dots for your group anywhere on the stitched map.",
   "where": [
-   "Map/Nav.lua:1546"
+   "Map/Nav.lua:1580"
   ]
  },
  {
@@ -654,13 +654,13 @@
  {
   "en": "ClassicUI Forever's World map option is on. It lays out the world map window itself, which is known to cause problems with OpenMap: the window can't be resized or moved, and in combat parts of the map can go missing.\n\nTurn that option off? Your interface will reload.",
   "where": [
-   "Map/Window.lua:74"
+   "Map/Window.lua:79"
   ]
  },
  {
   "en": "Clear",
   "where": [
-   "Map/Dungeons.lua:915",
+   "Map/Dungeons.lua:919",
    "Map/Paint.lua:531",
    "Map/Paint.lua:536",
    "Map/Paint.lua:540",
@@ -679,7 +679,7 @@
  {
   "en": "Click the map...",
   "where": [
-   "Map/Panel.lua:952"
+   "Map/Panel.lua:976"
   ]
  },
  {
@@ -697,7 +697,7 @@
  {
   "en": "Click: follow it",
   "where": [
-   "Map/Nav.lua:458"
+   "Map/Nav.lua:448"
   ]
  },
  {
@@ -710,69 +710,69 @@
  {
   "en": "Click: go to the other end",
   "where": [
-   "Map/Stitch.lua:1310"
+   "Map/Stitch.lua:1341"
   ]
  },
  {
   "en": "Click: open its map",
   "where": [
-   "Map/Dungeons.lua:1418",
-   "Map/Stitch.lua:1304"
+   "Map/Dungeons.lua:1427",
+   "Map/Stitch.lua:1335"
   ]
  },
  {
   "en": "Click: pick it, then click another flight master for the route and its time",
   "where": [
-   "Map/Flights.lua:289"
+   "Map/Flights.lua:298"
   ]
  },
  {
   "en": "Click: pick one",
   "where": [
-   "Map/Dungeons.lua:1416"
+   "Map/Dungeons.lua:1425"
   ]
  },
  {
   "en": "Click: pick one and open its map",
   "where": [
-   "Map/Dungeons.lua:1420"
+   "Map/Dungeons.lua:1429"
   ]
  },
  {
   "en": "Click: see it in NeedRoll",
   "where": [
-   "Map/Dungeons.lua:1975"
+   "Map/Dungeons.lua:1984"
   ]
  },
  {
   "en": "Click: see its loot in NeedRoll",
   "where": [
-   "Map/Dungeons.lua:1921",
-   "Map/Dungeons.lua:2151"
+   "Map/Dungeons.lua:1930",
+   "Map/Dungeons.lua:2160"
   ]
  },
  {
   "en": "Click: see what's inside",
   "where": [
-   "Map/Dungeons.lua:1416"
+   "Map/Dungeons.lua:1425"
   ]
  },
  {
   "en": "Click: see what's inside (no map of it yet)",
   "where": [
-   "Map/Dungeons.lua:1418"
+   "Map/Dungeons.lua:1427"
   ]
  },
  {
   "en": "Click: show the route",
   "where": [
-   "Map/Flights.lua:287"
+   "Map/Flights.lua:296"
   ]
  },
  {
   "en": "Click: stop following it",
   "where": [
-   "Map/Nav.lua:458"
+   "Map/Nav.lua:448"
   ]
  },
  {
@@ -790,7 +790,7 @@
  {
   "en": "Clicking a dungeon entrance opens",
   "where": [
-   "Map/Dungeons.lua:2401"
+   "Map/Dungeons.lua:2452"
   ]
  },
  {
@@ -814,8 +814,8 @@
  {
   "en": "Colour matching",
   "where": [
-   "Map/Panel.lua:1624",
-   "Map/WorldMap.lua:2676"
+   "Map/Panel.lua:1649",
+   "Map/WorldMap.lua:2780"
   ]
  },
  {
@@ -827,28 +827,28 @@
  {
   "en": "Completed",
   "where": [
-   "Map/Dungeons.lua:1974",
+   "Map/Dungeons.lua:1983",
    "Map/Quests.lua:78"
   ]
  },
  {
   "en": "Continent",
   "where": [
-   "Map/Nav.lua:573",
-   "Map/Nav.lua:580"
+   "Map/Nav.lua:563",
+   "Map/Nav.lua:570"
   ]
  },
  {
   "en": "Cooking",
   "where": [
-   "Map/Townsfolk.lua:81"
+   "Map/Townsfolk.lua:91"
   ]
  },
  {
   "en": "Coordinates",
   "where": [
-   "Map/Extras.lua:1345",
-   "Map/Panel.lua:350"
+   "Map/Extras.lua:1356",
+   "Map/Panel.lua:358"
   ]
  },
  {
@@ -867,7 +867,7 @@
  {
   "en": "Ctrl-click drops a pin",
   "where": [
-   "Map/Panel.lua:408",
+   "Map/Panel.lua:417",
    "Map/Pins.lua:863"
   ]
  },
@@ -886,58 +886,58 @@
  {
   "en": "Ctrl-click or Alt-click: remove it",
   "where": [
-   "Map/Nav.lua:460"
+   "Map/Nav.lua:450"
   ]
  },
  {
   "en": "Darken",
   "where": [
-   "Map/WorldMap.lua:2688"
+   "Map/WorldMap.lua:2792"
   ]
  },
  {
   "en": "Darken unexplored areas",
   "where": [
-   "Map/Panel.lua:332"
+   "Map/Panel.lua:340"
   ]
  },
  {
   "en": "Darkening",
   "where": [
-   "Map/Panel.lua:1626",
-   "Map/WorldMap.lua:2690"
+   "Map/Panel.lua:1651",
+   "Map/WorldMap.lua:2794"
   ]
  },
  {
   "en": "Darkening colour",
   "where": [
-   "Map/WorldMap.lua:2693"
+   "Map/WorldMap.lua:2797"
   ]
  },
  {
   "en": "Debug overlay (FPS)",
   "where": [
-   "Map/Panel.lua:436"
+   "Map/Panel.lua:445"
   ]
  },
  {
   "en": "Deepest zoom",
   "where": [
-   "Map/Panel.lua:1581",
-   "Map/WorldMap.lua:2708"
+   "Map/Panel.lua:1606",
+   "Map/WorldMap.lua:2812"
   ]
  },
  {
   "en": "Default colour",
   "where": [
-   "Map/WorldMap.lua:2702"
+   "Map/WorldMap.lua:2806"
   ]
  },
  {
   "en": "Defaults",
   "where": [
-   "Map/Panel.lua:1682",
-   "Map/Panel.lua:1685"
+   "Map/Panel.lua:1707",
+   "Map/Panel.lua:1710"
   ]
  },
  {
@@ -963,14 +963,14 @@
  {
   "en": "Detail",
   "where": [
-   "Map/Panel.lua:1579"
+   "Map/Panel.lua:1604"
   ]
  },
  {
   "en": "Done",
   "where": [
-   "Map/Dungeons.lua:914",
-   "Map/Dungeons.lua:2232",
+   "Map/Dungeons.lua:918",
+   "Map/Dungeons.lua:2283",
    "Map/Paint.lua:544",
    "Map/Pins.lua:611",
    "Map/Sketch.lua:531",
@@ -980,13 +980,13 @@
  {
   "en": "Drag: change its width and height. The settings scroll when needed.",
   "where": [
-   "Map/Panel.lua:1781"
+   "Map/Panel.lua:1806"
   ]
  },
  {
   "en": "Drag: move it anywhere round the map's edge",
   "where": [
-   "Map/Panel.lua:785"
+   "Map/Panel.lua:797"
   ]
  },
  {
@@ -998,13 +998,13 @@
  {
   "en": "Drag: move the map",
   "where": [
-   "Map/Window.lua:448"
+   "Map/Window.lua:521"
   ]
  },
  {
   "en": "Drag: resize the map",
   "where": [
-   "Map/Window.lua:352"
+   "Map/Window.lua:415"
   ]
  },
  {
@@ -1043,13 +1043,13 @@
  {
   "en": "Draw on this dungeon's map (right-drag pans)",
   "where": [
-   "Map/Dungeons.lua:905"
+   "Map/Dungeons.lua:909"
   ]
  },
  {
   "en": "Draw your own arrow above every other addon's icons and pins on the map.",
   "where": [
-   "Map/WorldMap.lua:2741"
+   "Map/WorldMap.lua:2849"
   ]
  },
  {
@@ -1086,120 +1086,120 @@
   "en": "Drop a pin",
   "where": [
    "Map/Panel.lua:181",
-   "Map/Panel.lua:1826"
+   "Map/Panel.lua:1851"
   ]
  },
  {
   "en": "Dungeon",
   "where": [
    "Map/Dungeons.lua:606",
-   "Map/Nav.lua:573",
-   "Map/Nav.lua:588"
+   "Map/Nav.lua:563",
+   "Map/Nav.lua:578"
   ]
  },
  {
   "en": "Dungeon Journal",
   "where": [
-   "Map/Dungeons.lua:2398"
+   "Map/Dungeons.lua:2449"
   ]
  },
  {
   "en": "Dungeon Journal has no page for this dungeon.",
   "where": [
-   "Map/Dungeons.lua:1947"
+   "Map/Dungeons.lua:1956"
   ]
  },
  {
   "en": "Dungeon Journal has this dungeon's quests: where each one starts, what it asks and what it gives.",
   "where": [
-   "Map/Dungeons.lua:1944"
+   "Map/Dungeons.lua:1953"
   ]
  },
  {
   "en": "Dungeon and raid entrances, with their levels (click one: its map).",
   "where": [
-   "Map/WorldMap.lua:2714"
+   "Map/WorldMap.lua:2818"
   ]
  },
  {
   "en": "Dungeon bosses",
   "where": [
-   "Map/Panel.lua:284"
+   "Map/Panel.lua:288"
   ]
  },
  {
   "en": "Dungeon level ranges",
   "where": [
-   "Map/Dungeons.lua:2393"
+   "Map/Dungeons.lua:2444"
   ]
  },
  {
   "en": "Dungeon maps",
   "where": [
-   "Map/Dungeons.lua:2383",
-   "Map/Panel.lua:277"
+   "Map/Dungeons.lua:2434",
+   "Map/Panel.lua:281"
   ]
  },
  {
   "en": "Dungeon maps from the minimap",
   "where": [
-   "Map/Dungeons.lua:2390"
+   "Map/Dungeons.lua:2441"
   ]
  },
  {
   "en": "Dungeon maps inside dungeons",
   "where": [
-   "Map/Dungeons.lua:2386",
-   "Map/Panel.lua:278"
+   "Map/Dungeons.lua:2437",
+   "Map/Panel.lua:282"
   ]
  },
  {
   "en": "Dungeon maps: bosses",
   "where": [
-   "Map/Dungeons.lua:2388"
+   "Map/Dungeons.lua:2439"
   ]
  },
  {
   "en": "Dungeon maps: quests",
   "where": [
-   "Map/Dungeons.lua:2395"
+   "Map/Dungeons.lua:2446"
   ]
  },
  {
   "en": "Dungeon quests",
   "where": [
-   "Map/Panel.lua:287"
+   "Map/Panel.lua:291"
   ]
  },
  {
   "en": "Dungeon quests from",
   "where": [
-   "Map/Dungeons.lua:2397"
+   "Map/Dungeons.lua:2448"
   ]
  },
  {
   "en": "Dungeons",
   "where": [
-   "Map/Panel.lua:276"
+   "Map/Panel.lua:280"
   ]
  },
  {
   "en": "Dungeons and raids",
   "where": [
-   "Map/Panel.lua:241",
-   "Map/WorldMap.lua:2713"
+   "Map/Panel.lua:245",
+   "Map/WorldMap.lua:2817"
   ]
  },
  {
   "en": "Dungeons, boats and zeppelins only once you've explored where they are, and flight masters only once you've learned them.",
   "where": [
-   "Map/WorldMap.lua:2722"
+   "Map/WorldMap.lua:2826"
   ]
  },
  {
   "en": "Each dungeon entrance's level range under its icon, coloured for your level.",
   "where": [
-   "Map/Dungeons.lua:2394"
+   "Map/Dungeons.lua:2445"
   ]
  },
  {
@@ -1211,19 +1211,19 @@
  {
   "en": "Enchanting",
   "where": [
-   "Map/Townsfolk.lua:67"
+   "Map/Townsfolk.lua:77"
   ]
  },
  {
   "en": "Engineering",
   "where": [
-   "Map/Townsfolk.lua:69"
+   "Map/Townsfolk.lua:79"
   ]
  },
  {
   "en": "Enhance QoL: if its Mover > World Map is on, turn it off. It and OpenMap both size the map, and the map's scale goes wrong.",
   "where": [
-   "Map/Window.lua:399"
+   "Map/Window.lua:472"
   ]
  },
  {
@@ -1235,7 +1235,7 @@
  {
   "en": "Entrances open Dungeon Journal",
   "where": [
-   "Map/Panel.lua:290"
+   "Map/Panel.lua:294"
   ]
  },
  {
@@ -1247,7 +1247,7 @@
  {
   "en": "Every boss gone through: Done, or Undo",
   "where": [
-   "Map/Dungeons.lua:2250"
+   "Map/Dungeons.lua:2301"
   ]
  },
  {
@@ -1289,19 +1289,19 @@
  {
   "en": "Every slider back to how OpenMap comes: the deepest zoom, the minimap's detail and opacity, and those in Options.",
   "where": [
-   "Map/Panel.lua:1685"
+   "Map/Panel.lua:1710"
   ]
  },
  {
   "en": "Every slider here (and the OpenMap menu's) back to how OpenMap comes.",
   "where": [
-   "Map/WorldMap.lua:2756"
+   "Map/WorldMap.lua:2864"
   ]
  },
  {
   "en": "Everyone who reports problems and ideas on CurseForge.",
   "where": [
-   "Credits.lua:67"
+   "Credits.lua:72"
   ]
  },
  {
@@ -1313,52 +1313,52 @@
  {
   "en": "Fade icons while zooming",
   "where": [
-   "Map/Panel.lua:274"
+   "Map/Panel.lua:278"
   ]
  },
  {
   "en": "Fade while moving",
   "where": [
-   "Map/Extras.lua:1355",
-   "Map/Panel.lua:1628"
+   "Map/Extras.lua:1366",
+   "Map/Panel.lua:1653"
   ]
  },
  {
   "en": "Favourites are tabs at the window's edge, above the OpenMap tab.",
   "where": [
-   "Map/Panel.lua:581"
+   "Map/Panel.lua:590"
   ]
  },
  {
   "en": "Favourites sit in a row beside the OpenMap button, in the map's bottom-left corner.",
   "where": [
-   "Map/Panel.lua:582"
+   "Map/Panel.lua:591"
   ]
  },
  {
   "en": "Filled gaps",
   "where": [
-   "Map/WorldMap.lua:2684"
+   "Map/WorldMap.lua:2788"
   ]
  },
  {
   "en": "Find a place",
   "where": [
-   "Map/Nav.lua:903",
-   "Map/Panel.lua:1826"
+   "Map/Nav.lua:937",
+   "Map/Panel.lua:1851"
   ]
  },
  {
   "en": "Find me",
   "where": [
    "Map/Panel.lua:171",
-   "Map/Panel.lua:1826"
+   "Map/Panel.lua:1851"
   ]
  },
  {
   "en": "Fine",
   "where": [
-   "Map/Dungeons.lua:967",
+   "Map/Dungeons.lua:971",
    "Map/Sketch.lua:500"
   ]
  },
@@ -1372,13 +1372,13 @@
  {
   "en": "First Aid",
   "where": [
-   "Map/Townsfolk.lua:85"
+   "Map/Townsfolk.lua:95"
   ]
  },
  {
   "en": "Fishing",
   "where": [
-   "Map/Townsfolk.lua:83"
+   "Map/Townsfolk.lua:93"
   ]
  },
  {
@@ -1390,15 +1390,15 @@
  {
   "en": "Flight master",
   "where": [
-   "Map/Nav.lua:574",
-   "Map/Nav.lua:593"
+   "Map/Nav.lua:564",
+   "Map/Nav.lua:583"
   ]
  },
  {
   "en": "Flight masters",
   "where": [
-   "Map/Panel.lua:244",
-   "Map/WorldMap.lua:2719"
+   "Map/Panel.lua:248",
+   "Map/WorldMap.lua:2823"
   ]
  },
  {
@@ -1416,8 +1416,8 @@
  {
   "en": "Fold your buttons away",
   "where": [
-   "Map/Panel.lua:801",
-   "Map/Panel.lua:1380"
+   "Map/Panel.lua:813",
+   "Map/Panel.lua:1404"
   ]
  },
  {
@@ -1431,19 +1431,19 @@
  {
   "en": "Follow mode",
   "where": [
-   "Map/WorldMap.lua:2288"
+   "Map/WorldMap.lua:2390"
   ]
  },
  {
   "en": "Follow mode can't be changed inside an instance.",
   "where": [
-   "Map/WorldMap.lua:2282"
+   "Map/WorldMap.lua:2384"
   ]
  },
  {
   "en": "Follow new pins",
   "where": [
-   "Map/Panel.lua:410",
+   "Map/Panel.lua:419",
    "Map/Pins.lua:855"
   ]
  },
@@ -1456,7 +1456,7 @@
  {
   "en": "For loot, we recommend |cffffd100NeedRoll|r, by mikebvs: what every boss drops, what you've collected, and a wishlist, made for WoW Forever.",
   "where": [
-   "Map/Dungeons.lua:1990"
+   "Map/Dungeons.lua:1999"
   ]
  },
  {
@@ -1481,26 +1481,26 @@
   "en": "Friends on the map",
   "where": [
    "Map/Friends.lua:784",
-   "Map/Panel.lua:251"
+   "Map/Panel.lua:255"
   ]
  },
  {
   "en": "From %s: about %s",
   "where": [
-   "Map/Flights.lua:285"
+   "Map/Flights.lua:294"
   ]
  },
  {
   "en": "Full-screen map fills the width",
   "where": [
-   "Map/Panel.lua:383",
-   "Map/Window.lua:789"
+   "Map/Panel.lua:391",
+   "Map/Window.lua:840"
   ]
  },
  {
   "en": "Get it from CurseForge (click, then Ctrl-C):",
   "where": [
-   "Map/Dungeons.lua:1991"
+   "Map/Dungeons.lua:2000"
   ]
  },
  {
@@ -1526,7 +1526,7 @@
  {
   "en": "Group",
   "where": [
-   "Map/Nav.lua:1238",
+   "Map/Nav.lua:1272",
    "Map/Pins.lua:588"
   ]
  },
@@ -1541,7 +1541,7 @@
   "en": "Guild members on the map",
   "where": [
    "Map/Friends.lua:786",
-   "Map/Panel.lua:252"
+   "Map/Panel.lua:256"
   ]
  },
  {
@@ -1551,103 +1551,121 @@
   ]
  },
  {
+  "en": "Hearthstone",
+  "where": [
+   "Map/Panel.lua:204"
+  ]
+ },
+ {
+  "en": "Hearthstone bound to %s.",
+  "where": [
+   "Map/Nav.lua:817"
+  ]
+ },
+ {
+  "en": "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.",
+  "where": [
+   "Map/Nav.lua:827"
+  ]
+ },
+ {
   "en": "Herbalism",
   "where": [
-   "Map/Townsfolk.lua:71"
+   "Map/Townsfolk.lua:81"
   ]
  },
  {
   "en": "Hide",
   "where": [
-   "Map/WorldMap.lua:2688",
-   "Map/WorldMap.lua:2765"
+   "Map/WorldMap.lua:2792",
+   "Map/WorldMap.lua:2873"
   ]
  },
  {
   "en": "Hide unexplored areas",
   "where": [
-   "Map/Panel.lua:332"
+   "Map/Panel.lua:340"
   ]
  },
  {
   "en": "Hide world markers in instances",
   "where": [
-   "Map/Panel.lua:253",
-   "Map/WorldMap.lua:2735"
+   "Map/Panel.lua:257",
+   "Map/WorldMap.lua:2843"
   ]
  },
  {
   "en": "Highlight the zone under the cursor",
   "where": [
-   "Map/WorldMap.lua:2663"
+   "Map/WorldMap.lua:2767"
   ]
  },
  {
   "en": "Hovering a zone shows its level range, coloured for your level, and if you know Fishing, the skill at which every cast there lands.",
   "where": [
-   "Map/Extras.lua:1348"
+   "Map/Extras.lua:1359"
   ]
  },
  {
   "en": "How dark unexplored areas are when they're darkened.",
   "where": [
-   "Map/WorldMap.lua:2692"
+   "Map/WorldMap.lua:2796"
   ]
  },
  {
   "en": "How far each zone's borders move toward a shared palette, so mountains and borders hand over smoothly between zones. Zone interiors keep their own colours. Below 100%, the ready-made zone tiles aren't used and every zone is drawn from its own art, which costs more while zooming.",
   "where": [
-   "Map/WorldMap.lua:2678"
+   "Map/WorldMap.lua:2782"
   ]
  },
  {
   "en": "How far in (in times the whole-world view) the minimap's detail starts to mix in: lower comes in sooner, higher later; at 1x it's there from the whole world. Further out than its own tiles can be drawn, smaller copies of it show.",
   "where": [
-   "Map/Close.lua:994"
+   "Map/Close.lua:1005"
   ]
  },
  {
   "en": "How far in the map zooms, in times the whole-world view (cities go half as far again). Past about 48 the art is only enlarged.",
   "where": [
-   "Map/Panel.lua:1583",
-   "Map/WorldMap.lua:2710"
+   "Map/Panel.lua:1608",
+   "Map/WorldMap.lua:2814"
   ]
  },
  {
   "en": "How much the map fades while you walk or ride, so you can see where you're going. 0% keeps it solid. It never fades while the mouse is over it.",
   "where": [
-   "Map/Extras.lua:1357"
+   "Map/Extras.lua:1368"
   ]
  },
  {
   "en": "How soon the minimap's detail mixes in as you zoom in: further right, sooner. At the far right, Always: from the whole world, at every zoom.",
   "where": [
-   "Map/Panel.lua:1592"
+   "Map/Panel.lua:1617"
   ]
  },
  {
   "en": "Icon size",
   "where": [
-   "Map/Panel.lua:1609",
-   "Map/WorldMap.lua:2726"
+   "Map/Panel.lua:1634",
+   "Map/WorldMap.lua:2831"
   ]
  },
  {
   "en": "Icons",
   "where": [
-   "Map/WorldMap.lua:2711"
+   "Map/WorldMap.lua:2815"
   ]
  },
  {
   "en": "Icons from",
   "where": [
-   "Map/Panel.lua:1603"
+   "Map/Panel.lua:1628"
   ]
  },
  {
   "en": "Icons from zoom",
   "where": [
-   "Map/WorldMap.lua:2723"
+   "Map/WorldMap.lua:2828"
   ]
  },
  {
@@ -1659,7 +1677,7 @@
  {
   "en": "If a word reads wrong in your language, say so on CurseForge: it's fixed for the next version.",
   "where": [
-   "Credits.lua:64"
+   "Credits.lua:69"
   ]
  },
  {
@@ -1677,19 +1695,19 @@
  {
   "en": "Improves performance",
   "where": [
-   "Map/Panel.lua:275"
+   "Map/Panel.lua:279"
   ]
  },
  {
   "en": "In dungeons, raids and battlegrounds, temporarily hide OpenMap's friends, guild, transport and world quest markers. Party and raid members and other addons' maps and markers stay visible. Your marker settings are kept.",
   "where": [
-   "Map/WorldMap.lua:2737"
+   "Map/WorldMap.lua:2845"
   ]
  },
  {
   "en": "In your quest log",
   "where": [
-   "Map/Dungeons.lua:1974"
+   "Map/Dungeons.lua:1983"
   ]
  },
  {
@@ -1701,7 +1719,7 @@
  {
   "en": "Innkeepers",
   "where": [
-   "Map/Townsfolk.lua:43"
+   "Map/Townsfolk.lua:51"
   ]
  },
  {
@@ -1713,13 +1731,13 @@
  {
   "en": "Its Dungeon Journal page",
   "where": [
-   "Map/Dungeons.lua:2402"
+   "Map/Dungeons.lua:2453"
   ]
  },
  {
   "en": "Its map",
   "where": [
-   "Map/Dungeons.lua:2402"
+   "Map/Dungeons.lua:2453"
   ]
  },
  {
@@ -1731,43 +1749,43 @@
  {
   "en": "Keeps the chat windows on show over the map while it's full screen, to keep talking while you look.",
   "where": [
-   "Map/Window.lua:798"
+   "Map/Window.lua:849"
   ]
  },
  {
   "en": "Kept as it is. You can turn it off any time in ClassicUI Forever's options (World map).",
   "where": [
-   "Map/Window.lua:86"
+   "Map/Window.lua:91"
   ]
  },
  {
   "en": "Land no zone map covers (west of Searing Gorge, Mount Hyjal ...) shows the game's minimap of it, tinted like the zones around it, instead of blank paper.",
   "where": [
-   "Map/Close.lua:1002"
+   "Map/Close.lua:1013"
   ]
  },
  {
   "en": "Land no zone map covers, painted by hand in the zone maps' style from Blizzard's own art (by Santiago Reyes, used with his permission). Off: blank map paper there.",
   "where": [
-   "Map/WorldMap.lua:2685"
+   "Map/WorldMap.lua:2789"
   ]
  },
  {
   "en": "Learned",
   "where": [
-   "Map/Flights.lua:279"
+   "Map/Flights.lua:288"
   ]
  },
  {
   "en": "Learned flight paths forgotten for this character: talk to a flight master to learn the ones you have again.",
   "where": [
-   "Map/Flights.lua:348"
+   "Map/Flights.lua:357"
   ]
  },
  {
   "en": "Leatherworking",
   "where": [
-   "Map/Townsfolk.lua:73"
+   "Map/Townsfolk.lua:83"
   ]
  },
  {
@@ -1779,13 +1797,13 @@
  {
   "en": "Level ranges",
   "where": [
-   "Map/Panel.lua:283"
+   "Map/Panel.lua:287"
   ]
  },
  {
   "en": "Libraries",
   "where": [
-   "Credits.lua:59"
+   "Credits.lua:64"
   ]
  },
  {
@@ -1803,15 +1821,22 @@
  {
   "en": "Load the zone in view",
   "where": [
-   "Map/Panel.lua:407",
-   "Map/WorldMap.lua:2661"
+   "Map/Panel.lua:416",
+   "Map/WorldMap.lua:2765"
+  ]
+ },
+ {
+  "en": "Lock the map window",
+  "where": [
+   "Map/Panel.lua:393",
+   "Map/Window.lua:850"
   ]
  },
  {
   "en": "Look",
   "where": [
-   "Map/Panel.lua:224",
-   "Map/WorldMap.lua:2672"
+   "Map/Panel.lua:228",
+   "Map/WorldMap.lua:2776"
   ]
  },
  {
@@ -1841,20 +1866,20 @@
  {
   "en": "Mailboxes",
   "where": [
-   "Map/Townsfolk.lua:48"
+   "Map/Townsfolk.lua:56"
   ]
  },
  {
   "en": "Map art",
   "where": [
-   "Credits.lua:56"
+   "Credits.lua:61"
   ]
  },
  {
   "en": "Map brightness",
   "where": [
-   "Map/Panel.lua:1623",
-   "Map/WorldMap.lua:2673"
+   "Map/Panel.lua:1648",
+   "Map/WorldMap.lua:2777"
   ]
  },
  {
@@ -1866,14 +1891,14 @@
  {
   "en": "Map frame rate cap",
   "where": [
-   "Map/Extras.lua:1352",
-   "Map/Panel.lua:1629"
+   "Map/Extras.lua:1363",
+   "Map/Panel.lua:1654"
   ]
  },
  {
   "en": "Map notes",
   "where": [
-   "Map/Panel.lua:432"
+   "Map/Panel.lua:441"
   ]
  },
  {
@@ -1891,8 +1916,8 @@
  {
   "en": "Map pin",
   "where": [
-   "Map/Nav.lua:574",
-   "Map/Nav.lua:649",
+   "Map/Nav.lua:564",
+   "Map/Nav.lua:639",
    "Map/Pins.lua:138",
    "Map/Pins.lua:508",
    "Map/Pins.lua:631",
@@ -1933,14 +1958,14 @@
  {
   "en": "Map size",
   "where": [
-   "Map/Panel.lua:1622",
-   "Map/Window.lua:786"
+   "Map/Panel.lua:1647",
+   "Map/Window.lua:837"
   ]
  },
  {
   "en": "MapUtils also changes the world map's zoom and scale: with it and OpenMap both on, the map and Blizzard's quest areas can jump while zooming. Turn one of them off if you see that.",
   "where": [
-   "Map/Window.lua:406"
+   "Map/Window.lua:479"
   ]
  },
  {
@@ -1958,115 +1983,122 @@
  {
   "en": "Medium",
   "where": [
-   "Map/Dungeons.lua:967",
+   "Map/Dungeons.lua:971",
    "Map/Sketch.lua:500"
   ]
  },
  {
   "en": "Minimap",
   "where": [
-   "Map/Panel.lua:1580"
+   "Map/Panel.lua:1605"
   ]
  },
  {
   "en": "Minimap button",
   "where": [
    "Map/Launcher.lua:123",
-   "Map/Panel.lua:369"
+   "Map/Panel.lua:377"
   ]
  },
  {
   "en": "Minimap detail",
   "where": [
-   "Map/Close.lua:985",
-   "Map/Panel.lua:398",
-   "Map/Panel.lua:1587"
+   "Map/Close.lua:996",
+   "Map/Panel.lua:407",
+   "Map/Panel.lua:1612"
   ]
  },
  {
   "en": "Minimap detail from zoom",
   "where": [
-   "Map/Close.lua:992"
+   "Map/Close.lua:1003"
   ]
  },
  {
   "en": "Minimap detail in major cities",
   "where": [
-   "Map/Close.lua:998",
-   "Map/Panel.lua:399"
+   "Map/Close.lua:1009",
+   "Map/Panel.lua:408"
   ]
  },
  {
   "en": "Minimap detail, most opacity",
   "where": [
-   "Map/Close.lua:995"
+   "Map/Close.lua:1006"
   ]
  },
  {
   "en": "Minimap in the gaps",
   "where": [
-   "Map/Panel.lua:401"
+   "Map/Panel.lua:410"
   ]
  },
  {
   "en": "Minimap in the gaps (experimental)",
   "where": [
-   "Map/Close.lua:1000"
+   "Map/Close.lua:1011"
   ]
  },
  {
   "en": "Minimap opacity",
   "where": [
-   "Map/Panel.lua:1593"
+   "Map/Panel.lua:1618"
   ]
  },
  {
   "en": "Minimap strength",
   "where": [
-   "Map/Close.lua:989",
-   "Map/Panel.lua:1627"
+   "Map/Close.lua:1000",
+   "Map/Panel.lua:1652"
   ]
  },
  {
   "en": "Mining",
   "where": [
-   "Map/Townsfolk.lua:75"
+   "Map/Townsfolk.lua:85"
+  ]
+ },
+ {
+  "en": "Modern trainer icons",
+  "where": [
+   "Map/Panel.lua:323",
+   "Map/WorldMap.lua:2837"
   ]
  },
  {
   "en": "More",
   "where": [
-   "Map/Panel.lua:225"
+   "Map/Panel.lua:229"
   ]
  },
  {
   "en": "Move them beside it instead of hiding them",
   "where": [
-   "Map/Panel.lua:328"
+   "Map/Panel.lua:336"
   ]
  },
  {
   "en": "Moving about",
   "where": [
-   "Map/Panel.lua:406"
+   "Map/Panel.lua:415"
   ]
  },
  {
   "en": "NPC",
   "where": [
-   "Map/Nav.lua:574"
+   "Map/Nav.lua:564"
   ]
  },
  {
   "en": "NeedRoll lists dungeon quests too: open it and pick this dungeon.",
   "where": [
-   "Map/Dungeons.lua:1950"
+   "Map/Dungeons.lua:1959"
   ]
  },
  {
   "en": "NeedRoll lists this dungeon's loot: what every boss drops, what you've collected, and a wishlist.",
   "where": [
-   "Map/Dungeons.lua:1985"
+   "Map/Dungeons.lua:1994"
   ]
  },
  {
@@ -2090,14 +2122,14 @@
  {
   "en": "Next",
   "where": [
-   "Map/Dungeons.lua:869",
+   "Map/Dungeons.lua:873",
    "Map/Report.lua:223"
   ]
  },
  {
   "en": "No flight route from %s to %s.",
   "where": [
-   "Map/Flights.lua:215"
+   "Map/Flights.lua:224"
   ]
  },
  {
@@ -2116,13 +2148,13 @@
   "en": "Not in combat.",
   "where": [
    "Map/Bench.lua:348",
-   "Map/Window.lua:79"
+   "Map/Window.lua:84"
   ]
  },
  {
   "en": "Not learned",
   "where": [
-   "Map/Flights.lua:279"
+   "Map/Flights.lua:288"
   ]
  },
  {
@@ -2134,7 +2166,8 @@
  {
   "en": "Not on the map: %s",
   "where": [
-   "Map/Nav.lua:814"
+   "Map/Nav.lua:829",
+   "Map/Nav.lua:848"
   ]
  },
  {
@@ -2164,13 +2197,13 @@
  {
   "en": "Object",
   "where": [
-   "Map/Nav.lua:574"
+   "Map/Nav.lua:564"
   ]
  },
  {
   "en": "Off: click to turn it on",
   "where": [
-   "Map/Panel.lua:662"
+   "Map/Panel.lua:675"
   ]
  },
  {
@@ -2182,8 +2215,8 @@
  {
   "en": "On the map",
   "where": [
-   "Map/Extras.lua:1344",
-   "Map/Panel.lua:223"
+   "Map/Extras.lua:1355",
+   "Map/Panel.lua:227"
   ]
  },
  {
@@ -2195,26 +2228,26 @@
  {
   "en": "On: click to turn it off",
   "where": [
-   "Map/Panel.lua:662"
+   "Map/Panel.lua:675"
   ]
  },
  {
   "en": "Once the map stops moving, it loads the zone or continent you're looking at: its quest areas, coordinates and name, and other addons' icons for it (Questie's, GatherLite's ...). Off, the map keeps the zone it opened on.",
   "where": [
-   "Map/WorldMap.lua:2662"
+   "Map/WorldMap.lua:2766"
   ]
  },
  {
   "en": "Only for this character",
   "where": [
-   "Map/Panel.lua:339"
+   "Map/Panel.lua:347"
   ]
  },
  {
   "en": "Only places you've found",
   "where": [
-   "Map/Panel.lua:246",
-   "Map/WorldMap.lua:2721"
+   "Map/Panel.lua:250",
+   "Map/WorldMap.lua:2825"
   ]
  },
  {
@@ -2226,8 +2259,8 @@
  {
   "en": "Open NeedRoll",
   "where": [
-   "Map/Dungeons.lua:1951",
-   "Map/Dungeons.lua:1986"
+   "Map/Dungeons.lua:1960",
+   "Map/Dungeons.lua:1995"
   ]
  },
  {
@@ -2239,19 +2272,20 @@
  {
   "en": "Open a dungeon's map first: /openmap bosses places its bosses on it.",
   "where": [
-   "Map/Dungeons.lua:2307"
+   "Map/Dungeons.lua:2358"
   ]
  },
  {
   "en": "Open in Dungeon Journal",
   "where": [
-   "Map/Dungeons.lua:1928",
-   "Map/Dungeons.lua:1945"
+   "Map/Dungeons.lua:1937",
+   "Map/Dungeons.lua:1954"
   ]
  },
  {
   "en": "Open the world map first.",
   "where": [
+   "Map/Nav.lua:831",
    "Map/Paint.lua:600"
   ]
  },
@@ -2283,7 +2317,7 @@
   "en": "OpenMap button on the map",
   "where": [
    "Map/Launcher.lua:125",
-   "Map/Panel.lua:352"
+   "Map/Panel.lua:360"
   ]
  },
  {
@@ -2295,7 +2329,7 @@
  {
   "en": "OpenMap is in beta: draw on the map where something looks wrong (a dungeon's map too) and tell us about it.",
   "where": [
-   "Map/Panel.lua:209"
+   "Map/Panel.lua:213"
   ]
  },
  {
@@ -2313,13 +2347,13 @@
  {
   "en": "OpenMap's icons on the map (dungeons, flight masters, boats, townsfolk, your pins ...) at this size. Questie's icons have their own size, in Questie's options.",
   "where": [
-   "Map/WorldMap.lua:2728"
+   "Map/WorldMap.lua:2833"
   ]
  },
  {
   "en": "OpenMap's icons on the map at this size: dungeons, flight masters, boats, townsfolk, your pins. Questie's icons have their own size, in Questie's options.",
   "where": [
-   "Map/Panel.lua:1613"
+   "Map/Panel.lua:1638"
   ]
  },
  {
@@ -2331,20 +2365,20 @@
  {
   "en": "OpenMap's map with the Gamepad UI (test)",
   "where": [
-   "Map/Panel.lua:386",
-   "Map/WorldMap.lua:2669"
+   "Map/Panel.lua:395",
+   "Map/WorldMap.lua:2773"
   ]
  },
  {
   "en": "OpenMap's map with the controller (test)",
   "where": [
-   "Map/WorldMap.lua:2666"
+   "Map/WorldMap.lua:2770"
   ]
  },
  {
   "en": "OpenMap's maps of dungeons and raids: Blizzard's where the client has one, the ones drawn for WoW Forever's where it has none. Off: inside a dungeon the map stays the world map, and an entrance's card opens over it instead.",
   "where": [
-   "Map/Dungeons.lua:2385"
+   "Map/Dungeons.lua:2436"
   ]
  },
  {
@@ -2356,13 +2390,13 @@
  {
   "en": "Opening the map in a dungeon shows OpenMap's map of it. To turn that off: OpenMap's menu > Dungeons > Dungeon maps inside dungeons.",
   "where": [
-   "Map/Dungeons.lua:2583"
+   "Map/Dungeons.lua:2634"
   ]
  },
  {
   "en": "Opening the map inside a dungeon or raid shows that dungeon's map. Off: the map opens there as the game's own would, and a dungeon's map still opens from its entrance on the world map. With Dungeon Journal installed, its map is left to it inside a dungeon it has a page for.",
   "where": [
-   "Map/Dungeons.lua:2387"
+   "Map/Dungeons.lua:2438"
   ]
  },
  {
@@ -2380,32 +2414,32 @@
  {
   "en": "Other addons' icons rest while zooming",
   "where": [
-   "Map/Extras.lua:1349"
+   "Map/Extras.lua:1360"
   ]
  },
  {
   "en": "Other trainers",
   "where": [
-   "Map/Townsfolk.lua:87"
+   "Map/Townsfolk.lua:97"
   ]
  },
  {
   "en": "Outlines and pins where you still need to go to explore each zone, for its Explore achievement; further out, how many places each zone has left.",
   "where": [
-   "Map/WorldMap.lua:2707"
+   "Map/WorldMap.lua:2811"
   ]
  },
  {
   "en": "Overlapping icons",
   "where": [
-   "Map/Panel.lua:324"
+   "Map/Panel.lua:332"
   ]
  },
  {
   "en": "Party and raid members",
   "where": [
-   "Map/Nav.lua:1545",
-   "Map/Panel.lua:250"
+   "Map/Nav.lua:1579",
+   "Map/Panel.lua:254"
   ]
  },
  {
@@ -2429,39 +2463,39 @@
  {
   "en": "Pet trainers",
   "where": [
-   "Map/Townsfolk.lua:59"
+   "Map/Townsfolk.lua:69"
   ]
  },
  {
   "en": "Pins",
   "where": [
    "Map/Panel.lua:192",
-   "Map/Panel.lua:1826"
+   "Map/Panel.lua:1851"
   ]
  },
  {
   "en": "Pins others share with you",
   "where": [
-   "Map/Panel.lua:425",
+   "Map/Panel.lua:434",
    "Map/Pins.lua:853"
   ]
  },
  {
   "en": "Placed by you (/openmap bosses)",
   "where": [
-   "Map/Dungeons.lua:2150"
+   "Map/Dungeons.lua:2159"
   ]
  },
  {
   "en": "Places",
   "where": [
-   "Map/Panel.lua:240"
+   "Map/Panel.lua:244"
   ]
  },
  {
   "en": "Profession trainers",
   "where": [
-   "Map/Panel.lua:312"
+   "Map/Panel.lua:316"
   ]
  },
  {
@@ -2479,26 +2513,26 @@
  {
   "en": "Put every slider back to its default?",
   "where": [
-   "Map/WorldMap.lua:2757"
+   "Map/WorldMap.lua:2865"
   ]
  },
  {
   "en": "Put this on the map as a button",
   "where": [
-   "Map/Panel.lua:580"
+   "Map/Panel.lua:589"
   ]
  },
  {
   "en": "Quest",
   "where": [
-   "Map/Nav.lua:574"
+   "Map/Nav.lua:564"
   ]
  },
  {
   "en": "Quest log",
   "where": [
-   "Map/Panel.lua:204",
-   "Map/Panel.lua:1827"
+   "Map/Panel.lua:208",
+   "Map/Panel.lua:1852"
   ]
  },
  {
@@ -2510,19 +2544,19 @@
  {
   "en": "Questie icons",
   "where": [
-   "Map/Panel.lua:262"
+   "Map/Panel.lua:266"
   ]
  },
  {
   "en": "Questie lists no quests for it that you can take.",
   "where": [
-   "Map/Dungeons.lua:1958"
+   "Map/Dungeons.lua:1967"
   ]
  },
  {
   "en": "Questie's icons (and other addons' map icons) are hidden while the map zooms and back as soon as it stops. Each one is laid out again on every frame of a zoom, and with Questie's hundreds that costs a lot of frame rate.",
   "where": [
-   "Map/Extras.lua:1351"
+   "Map/Extras.lua:1362"
   ]
  },
  {
@@ -2530,57 +2564,57 @@
   "where": [
    "Map/Dungeons.lua:554",
    "Map/Dungeons.lua:605",
-   "Map/Dungeons.lua:1830"
+   "Map/Dungeons.lua:1839"
   ]
  },
  {
   "en": "Quests from every zone",
   "where": [
-   "Map/Panel.lua:257",
-   "Map/WorldMap.lua:2732"
+   "Map/Panel.lua:261",
+   "Map/WorldMap.lua:2840"
   ]
  },
  {
   "en": "Quill",
   "where": [
    "Map/Panel.lua:199",
-   "Map/Panel.lua:1826"
+   "Map/Panel.lua:1851"
   ]
  },
  {
   "en": "Raid",
   "where": [
-   "Map/Dungeons.lua:1410",
-   "Map/Dungeons.lua:1458",
-   "Map/Dungeons.lua:1895",
-   "Map/Nav.lua:573",
-   "Map/Nav.lua:588"
+   "Map/Dungeons.lua:1419",
+   "Map/Dungeons.lua:1467",
+   "Map/Dungeons.lua:1904",
+   "Map/Nav.lua:563",
+   "Map/Nav.lua:578"
   ]
  },
  {
   "en": "Rare",
   "where": [
-   "Map/Townsfolk.lua:107"
+   "Map/Townsfolk.lua:124"
   ]
  },
  {
   "en": "Rare Elite",
   "where": [
-   "Map/Townsfolk.lua:107"
+   "Map/Townsfolk.lua:124"
   ]
  },
  {
   "en": "Rare mobs",
   "where": [
-   "Map/Panel.lua:317",
-   "Map/Townsfolk.lua:93"
+   "Map/Panel.lua:321",
+   "Map/Townsfolk.lua:103"
   ]
  },
  {
   "en": "Reading Questie's quests...",
   "where": [
-   "Map/Dungeons.lua:1833",
-   "Map/Dungeons.lua:1957"
+   "Map/Dungeons.lua:1842",
+   "Map/Dungeons.lua:1966"
   ]
  },
  {
@@ -2605,8 +2639,8 @@
  {
   "en": "Remember while visible",
   "where": [
-   "Map/Nav.lua:1543",
-   "Map/Panel.lua:418"
+   "Map/Nav.lua:1577",
+   "Map/Panel.lua:427"
   ]
  },
  {
@@ -2618,19 +2652,19 @@
  {
   "en": "Reopen map (choose one)",
   "where": [
-   "Map/Panel.lua:416"
+   "Map/Panel.lua:425"
   ]
  },
  {
   "en": "Repair",
   "where": [
-   "Map/Townsfolk.lua:41"
+   "Map/Townsfolk.lua:49"
   ]
  },
  {
   "en": "Report a problem",
   "where": [
-   "Map/Panel.lua:208",
+   "Map/Panel.lua:212",
    "Map/Report.lua:147",
    "Map/Report.lua:221"
   ]
@@ -2644,33 +2678,33 @@
  {
   "en": "Reports and ideas",
   "where": [
-   "Credits.lua:66"
+   "Credits.lua:71"
   ]
  },
  {
   "en": "Reset size and place",
   "where": [
-   "Map/Panel.lua:1680",
-   "Map/Window.lua:799"
+   "Map/Panel.lua:1705",
+   "Map/Window.lua:853"
   ]
  },
  {
   "en": "Reset sliders to defaults",
   "where": [
-   "Map/WorldMap.lua:2755"
+   "Map/WorldMap.lua:2863"
   ]
  },
  {
   "en": "Resize the OpenMap menu",
   "where": [
-   "Map/Panel.lua:1780"
+   "Map/Panel.lua:1805"
   ]
  },
  {
   "en": "Responsive ocean & border",
   "where": [
-   "Map/Panel.lua:346",
-   "Map/WorldMap.lua:2681"
+   "Map/Panel.lua:354",
+   "Map/WorldMap.lua:2785"
   ]
  },
  {
@@ -2718,7 +2752,7 @@
  {
   "en": "Saved too (OpenMapDB: worldmap, entrances) once you /reload or log out.",
   "where": [
-   "Map/Dungeons.lua:2377"
+   "Map/Dungeons.lua:2428"
   ]
  },
  {
@@ -2730,27 +2764,33 @@
  {
   "en": "Scales the whole windowed map. Drag either of its bottom corners to change its width and height, and its title bar to move it.",
   "where": [
-   "Map/Window.lua:788"
+   "Map/Window.lua:839"
   ]
  },
  {
   "en": "Search, find me, map pins, the quest log, report a problem, options, and what the map shows.",
   "where": [
-   "Map/Panel.lua:784",
-   "Map/Panel.lua:1351"
+   "Map/Panel.lua:796",
+   "Map/Panel.lua:1375"
   ]
  },
  {
   "en": "See the Loot tab for loot",
   "where": [
-   "Map/Dungeons.lua:1921"
+   "Map/Dungeons.lua:1930"
   ]
  },
  {
   "en": "Send new pins to group",
   "where": [
-   "Map/Panel.lua:426",
+   "Map/Panel.lua:435",
    "Map/Pins.lua:857"
+  ]
+ },
+ {
+  "en": "Service icons show only in areas this character has explored.",
+  "where": [
+   "Map/WorldMap.lua:2827"
   ]
  },
  {
@@ -2769,7 +2809,7 @@
   "en": "Share where you are",
   "where": [
    "Map/Friends.lua:790",
-   "Map/Panel.lua:428"
+   "Map/Panel.lua:437"
   ]
  },
  {
@@ -2789,7 +2829,7 @@
  {
   "en": "Sharing",
   "where": [
-   "Map/Panel.lua:424"
+   "Map/Panel.lua:433"
   ]
  },
  {
@@ -2801,7 +2841,7 @@
  {
   "en": "Shift-click: share in chat",
   "where": [
-   "Map/Nav.lua:461",
+   "Map/Nav.lua:451",
    "Map/Pins.lua:143",
    "Map/Pins.lua:748"
   ]
@@ -2809,45 +2849,45 @@
  {
   "en": "Shift-click: where it is, on NeedRoll's map",
   "where": [
-   "Map/Dungeons.lua:1922"
+   "Map/Dungeons.lua:1931"
   ]
  },
  {
   "en": "Shift-right-click: take it off the map",
   "where": [
-   "Map/Panel.lua:660"
+   "Map/Panel.lua:673"
   ]
  },
  {
   "en": "Show",
   "where": [
-   "Map/WorldMap.lua:2688",
-   "Map/WorldMap.lua:2765"
+   "Map/WorldMap.lua:2792",
+   "Map/WorldMap.lua:2873"
   ]
  },
  {
   "en": "Show or hide the quest log beside the map, for more room for the map.",
   "where": [
-   "Map/Panel.lua:205"
+   "Map/Panel.lua:209"
   ]
  },
  {
   "en": "Show places to explore",
   "where": [
-   "Map/Panel.lua:342",
-   "Map/WorldMap.lua:2705"
+   "Map/Panel.lua:350",
+   "Map/WorldMap.lua:2809"
   ]
  },
  {
   "en": "Show the game's real terrain imagery up close, instead of the painted map. Off: the painted map leads, with the minimap detail mixing in as you zoom in.",
   "where": [
-   "Map/Close.lua:980"
+   "Map/Close.lua:991"
   ]
  },
  {
   "en": "Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on.",
   "where": [
-   "Map/Close.lua:984"
+   "Map/Close.lua:995"
   ]
  },
  {
@@ -2859,50 +2899,50 @@
  {
   "en": "Skinning",
   "where": [
-   "Map/Townsfolk.lua:77"
+   "Map/Townsfolk.lua:87"
   ]
  },
  {
   "en": "Skip",
   "where": [
-   "Map/Dungeons.lua:2234"
+   "Map/Dungeons.lua:2285"
   ]
  },
  {
   "en": "Soften and add paper grain",
   "where": [
-   "Map/Close.lua:1003"
+   "Map/Close.lua:1014"
   ]
  },
  {
   "en": "Soften and paper grain",
   "where": [
-   "Map/Panel.lua:403"
+   "Map/Panel.lua:412"
   ]
  },
  {
   "en": "Somewhere in %s",
   "where": [
-   "Map/Nav.lua:1240"
+   "Map/Nav.lua:1274"
   ]
  },
  {
   "en": "Spirit healers",
   "where": [
-   "Map/Panel.lua:316",
-   "Map/Townsfolk.lua:91"
+   "Map/Panel.lua:320",
+   "Map/Townsfolk.lua:101"
   ]
  },
  {
   "en": "Stable masters",
   "where": [
-   "Map/Townsfolk.lua:52"
+   "Map/Townsfolk.lua:60"
   ]
  },
  {
   "en": "Stand in the portal and say which: /openmap entrance Dire Maul - East (the name as OpenMap lists it).",
   "where": [
-   "Map/Dungeons.lua:2349"
+   "Map/Dungeons.lua:2400"
   ]
  },
  {
@@ -2928,7 +2968,7 @@
  {
   "en": "Tailoring",
   "where": [
-   "Map/Townsfolk.lua:79"
+   "Map/Townsfolk.lua:89"
   ]
  },
  {
@@ -2946,8 +2986,8 @@
  {
   "en": "Take colour out",
   "where": [
-   "Map/Panel.lua:1625",
-   "Map/WorldMap.lua:2679"
+   "Map/Panel.lua:1650",
+   "Map/WorldMap.lua:2783"
   ]
  },
  {
@@ -2959,14 +2999,14 @@
  {
   "en": "Take this button off the map",
   "where": [
-   "Map/Panel.lua:580"
+   "Map/Panel.lua:589"
   ]
  },
  {
   "en": "Takes effect after a /reload.",
   "where": [
    "Init.lua:27",
-   "Map/WorldMap.lua:2394"
+   "Map/WorldMap.lua:2496"
   ]
  },
  {
@@ -2979,15 +3019,15 @@
   "en": "Terrain view",
   "where": [
    "Credits.lua:46",
-   "Map/Close.lua:977",
-   "Map/Panel.lua:389"
+   "Map/Close.lua:988",
+   "Map/Panel.lua:398"
   ]
  },
  {
   "en": "Terrain view from the whole world",
   "where": [
-   "Map/Close.lua:981",
-   "Map/Panel.lua:360"
+   "Map/Close.lua:992",
+   "Map/Panel.lua:368"
   ]
  },
  {
@@ -3023,20 +3063,20 @@
  {
   "en": "The Gamepad UI is off: OpenMap's map is back.",
   "where": [
-   "Map/WorldMap.lua:2364"
+   "Map/WorldMap.lua:2466"
   ]
  },
  {
   "en": "The Gamepad UI is on, so OpenMap leaves the world map to Blizzard: with OpenMap's map the game blocks the controller's buttons (B to close the map). Turn the Gamepad UI off for OpenMap's map.",
   "where": [
-   "Map/WorldMap.lua:2344"
+   "Map/WorldMap.lua:2446"
   ]
  },
  {
   "en": "The Gamepad UI is on: /reload so OpenMap leaves the world map to Blizzard (until then the game may block closing the map with the controller).",
   "where": [
-   "Map/WorldMap.lua:2350",
-   "Map/WorldMap.lua:2383"
+   "Map/WorldMap.lua:2452",
+   "Map/WorldMap.lua:2485"
   ]
  },
  {
@@ -3048,38 +3088,38 @@
  {
   "en": "The OpenMap button is hidden. Its menu opens with /openmap, the minimap button or the minimap's AddOns list.",
   "where": [
-   "Map/Panel.lua:355"
+   "Map/Panel.lua:363"
   ]
  },
  {
   "en": "The colour unexplored areas are darkened with.",
   "where": [
-   "Map/WorldMap.lua:2701"
+   "Map/WorldMap.lua:2805"
   ]
  },
  {
   "en": "The distance under the game's waypoint arrow on your screen, in meters (km from 1000) instead of yards.",
   "where": [
-   "Map/Nav.lua:1553"
+   "Map/Nav.lua:1587"
   ]
  },
  {
   "en": "The first installed",
   "where": [
-   "Map/Dungeons.lua:2398"
+   "Map/Dungeons.lua:2449"
   ]
  },
  {
   "en": "The frame rate at most while the map is open (0: off). A big map draws many layers over the whole screen every frame; 60 halves the graphics card's work at 120 fps, for a smooth enough map. The game's own frame rate setting comes back as the map closes.",
   "where": [
-   "Map/Extras.lua:1354"
+   "Map/Extras.lua:1365"
   ]
  },
  {
   "en": "The game lists no bosses for it.",
   "where": [
-   "Map/Dungeons.lua:1926",
-   "Map/Dungeons.lua:2313"
+   "Map/Dungeons.lua:1935",
+   "Map/Dungeons.lua:2364"
   ]
  },
  {
@@ -3092,7 +3132,7 @@
  {
   "en": "The map",
   "where": [
-   "Map/Panel.lua:344"
+   "Map/Panel.lua:352"
   ]
  },
  {
@@ -3104,25 +3144,25 @@
  {
   "en": "The map's menu",
   "where": [
-   "Map/Panel.lua:1827"
+   "Map/Panel.lua:1852"
   ]
  },
  {
   "en": "The minimap's detail over the six major cities' own maps, at half strength at most so the city's plan leads. Off: their own maps alone.",
   "where": [
-   "Map/Close.lua:999"
+   "Map/Close.lua:1010"
   ]
  },
  {
   "en": "The most the minimap's detail ever shows, at any zoom.",
   "where": [
-   "Map/Panel.lua:1598"
+   "Map/Panel.lua:1623"
   ]
  },
  {
   "en": "The most the minimap's detail ever shows, at any zoom: zooming in past where the painted map has any detail left, it takes over toward this.",
   "where": [
-   "Map/Close.lua:997"
+   "Map/Close.lua:1008"
   ]
  },
  {
@@ -3130,13 +3170,13 @@
   "where": [
    "Map/Dungeons.lua:629",
    "Map/Panel.lua:154",
-   "Map/Window.lua:625"
+   "Map/Window.lua:673"
   ]
  },
  {
   "en": "The quests in your log on the map from every zone and at any zoom. Blizzard's map shows a zone's quests only once you've zoomed in on that zone.",
   "where": [
-   "Map/WorldMap.lua:2734"
+   "Map/WorldMap.lua:2842"
   ]
  },
  {
@@ -3148,20 +3188,26 @@
  {
   "en": "The stars in the OpenMap menu put buttons here; Shift-right-click one to take it off.",
   "where": [
-   "Map/Panel.lua:802",
-   "Map/Panel.lua:1381"
+   "Map/Panel.lua:814",
+   "Map/Panel.lua:1405"
+  ]
+ },
+ {
+  "en": "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.",
+  "where": [
+   "Map/Window.lua:852"
   ]
  },
  {
   "en": "The zoom (in times the whole-world view) the map's icons for places show from: dungeons, boats, zeppelins and flight masters (1: from the whole world; higher: only further in). 0 is Auto: each from its own zoom, as it comes. Townsfolk never show further out than their own; your pins, drawings and party always show.",
   "where": [
-   "Map/WorldMap.lua:2725"
+   "Map/WorldMap.lua:2830"
   ]
  },
  {
   "en": "The zoom the icons for places show from: dungeons, boats, zeppelins and flight masters. 1x: from the whole world; higher: only further in. Auto: each from its own zoom. Townsfolk never show further out than their own; your pins, drawings and party always show.",
   "where": [
-   "Map/Panel.lua:1607"
+   "Map/Panel.lua:1632"
   ]
  },
  {
@@ -3179,26 +3225,26 @@
  {
   "en": "This dungeon's loot is in the game's Adventure Guide.",
   "where": [
-   "Map/Dungeons.lua:1988"
+   "Map/Dungeons.lua:1997"
   ]
  },
  {
   "en": "This version's changes (it glows after an update until you've looked).",
   "where": [
-   "Map/Panel.lua:212"
+   "Map/Panel.lua:216"
   ]
  },
  {
   "en": "This version's changes, and the versions before.",
   "where": [
-   "Map/WorldMap.lua:2754"
+   "Map/WorldMap.lua:2862"
   ]
  },
  {
   "en": "To",
   "where": [
-   "Map/Stitch.lua:1303",
-   "Map/Stitch.lua:1309"
+   "Map/Stitch.lua:1334",
+   "Map/Stitch.lua:1340"
   ]
  },
  {
@@ -3216,8 +3262,8 @@
  {
   "en": "TomTom waypoint too",
   "where": [
-   "Map/Nav.lua:1547",
-   "Map/Panel.lua:412"
+   "Map/Nav.lua:1581",
+   "Map/Panel.lua:421"
   ]
  },
  {
@@ -3229,33 +3275,39 @@
  {
   "en": "Tools",
   "where": [
-   "Map/Panel.lua:430"
+   "Map/Panel.lua:439"
   ]
  },
  {
   "en": "Townsfolk",
   "where": [
-   "Map/Nav.lua:574",
-   "Map/Nav.lua:637",
-   "Map/Panel.lua:299"
+   "Map/Nav.lua:564",
+   "Map/Nav.lua:627",
+   "Map/Panel.lua:303"
   ]
  },
  {
   "en": "Townsfolk (needs Questie)",
   "where": [
-   "Map/Panel.lua:299"
+   "Map/Panel.lua:303"
   ]
  },
  {
   "en": "Townsfolk icons never cover another icon",
   "where": [
-   "Map/Panel.lua:325"
+   "Map/Panel.lua:333"
+  ]
+ },
+ {
+  "en": "Trainers on the map with each profession's own icon, your class's icon and a beast for pet trainers. Off: the game's classic trainer icons.",
+  "where": [
+   "Map/WorldMap.lua:2839"
   ]
  },
  {
   "en": "Translations",
   "where": [
-   "Credits.lua:63"
+   "Credits.lua:68"
   ]
  },
  {
@@ -3267,9 +3319,9 @@
  {
   "en": "Undo",
   "where": [
-   "Map/Dungeons.lua:884",
-   "Map/Dungeons.lua:921",
-   "Map/Dungeons.lua:2233",
+   "Map/Dungeons.lua:888",
+   "Map/Dungeons.lua:925",
+   "Map/Dungeons.lua:2284",
    "Map/Paint.lua:529",
    "Map/Sketch.lua:512"
   ]
@@ -3277,8 +3329,8 @@
  {
   "en": "Unexplored areas",
   "where": [
-   "Map/Panel.lua:331",
-   "Map/WorldMap.lua:2686"
+   "Map/Panel.lua:339",
+   "Map/WorldMap.lua:2790"
   ]
  },
  {
@@ -3297,8 +3349,8 @@
  {
   "en": "Up close",
   "where": [
-   "Map/Close.lua:976",
-   "Map/Panel.lua:387"
+   "Map/Close.lua:987",
+   "Map/Panel.lua:396"
   ]
  },
  {
@@ -3322,14 +3374,14 @@
  {
   "en": "Use the game's own map pin",
   "where": [
-   "Map/Panel.lua:409",
+   "Map/Panel.lua:418",
    "Map/Pins.lua:866"
   ]
  },
  {
   "en": "Vendors",
   "where": [
-   "Map/Townsfolk.lua:33"
+   "Map/Townsfolk.lua:41"
   ]
  },
  {
@@ -3341,14 +3393,14 @@
  {
   "en": "Waypoint",
   "where": [
-   "Map/Nav.lua:456"
+   "Map/Nav.lua:446"
   ]
  },
  {
   "en": "Waypoint distance in meters",
   "where": [
-   "Map/Nav.lua:1551",
-   "Map/Panel.lua:415"
+   "Map/Nav.lua:1585",
+   "Map/Panel.lua:424"
   ]
  },
  {
@@ -3366,8 +3418,8 @@
  {
   "en": "What's new",
   "where": [
-   "Map/Panel.lua:211",
-   "Map/WorldMap.lua:2753"
+   "Map/Panel.lua:215",
+   "Map/WorldMap.lua:2861"
   ]
  },
  {
@@ -3385,32 +3437,32 @@
  {
   "en": "When maximized, the map takes the screen's whole width instead of keeping Blizzard's shape with bars at the sides.",
   "where": [
-   "Map/Window.lua:795"
+   "Map/Window.lua:846"
   ]
  },
  {
   "en": "When reopening the map",
   "where": [
-   "Map/Nav.lua:1540"
+   "Map/Nav.lua:1574"
   ]
  },
  {
   "en": "Where OpenMap has one, a dungeon's map built from the game's own minimap pictures (what the minimap draws inside) instead of its drawn map. Dungeons with no other map use it anyway.",
   "where": [
-   "Map/Dungeons.lua:2392"
+   "Map/Dungeons.lua:2443"
   ]
  },
  {
   "en": "Where the Quests tab's quests come from, when you have more than one of these addons. The first installed: Questie, then Dungeon Journal, then NeedRoll.",
   "where": [
-   "Map/Dungeons.lua:2400"
+   "Map/Dungeons.lua:2451"
   ]
  },
  {
   "en": "Where you are isn't on the world map here.",
   "where": [
-   "Map/Dungeons.lua:2359",
-   "Map/Dungeons.lua:2371"
+   "Map/Dungeons.lua:2410",
+   "Map/Dungeons.lua:2422"
   ]
  },
  {
@@ -3434,19 +3486,19 @@
  {
   "en": "With Dungeon Journal installed, an entrance can open that dungeon's page in it instead of its map (its map still opens where Dungeon Journal has no page for it).",
   "where": [
-   "Map/Dungeons.lua:2403"
+   "Map/Dungeons.lua:2454"
   ]
  },
  {
   "en": "With Questie, Dungeon Journal or NeedRoll, this dungeon's quests are here.",
   "where": [
-   "Map/Dungeons.lua:1953"
+   "Map/Dungeons.lua:1962"
   ]
  },
  {
   "en": "With a gamepad, that map opens once you're out of combat.",
   "where": [
-   "Map/Dungeons.lua:1286"
+   "Map/Dungeons.lua:1295"
   ]
  },
  {
@@ -3464,13 +3516,13 @@
  {
   "en": "With the game's Gamepad UI on, OpenMap draws its map over Blizzard's and leaves Blizzard's map as it is, so the controller's buttons keep working. Off: Blizzard's map while the Gamepad UI is on. Still being tried out: if something doesn't work, turn this off and /reload.",
   "where": [
-   "Map/WorldMap.lua:2671"
+   "Map/WorldMap.lua:2775"
   ]
  },
  {
   "en": "With the game's Gamepad UI on, OpenMap's map instead of Blizzard's. The controller's B and full-screen buttons on the map are OpenMap's then, so the game doesn't block them. Still being tried out: if the game blocks something, turn this off and /reload.",
   "where": [
-   "Map/WorldMap.lua:2668"
+   "Map/WorldMap.lua:2772"
   ]
  },
  {
@@ -3482,31 +3534,31 @@
  {
   "en": "World map: Blizzard's map isn't the expected kind; the seamless map is off.",
   "where": [
-   "Map/WorldMap.lua:1889"
+   "Map/WorldMap.lua:1985"
   ]
  },
  {
   "en": "World map: Blizzard's map layers aren't the expected ones; the stitched art may cover some map icons.",
   "where": [
-   "Map/WorldMap.lua:1905"
+   "Map/WorldMap.lua:2001"
   ]
  },
  {
   "en": "World map: townsfolk and rare mobs come from Questie's database. Install and enable Questie to see them.",
   "where": [
-   "Map/Townsfolk.lua:398"
+   "Map/Townsfolk.lua:491"
   ]
  },
  {
   "en": "World map: townsfolk and rares need Questie's database, which isn't available.",
   "where": [
-   "Map/Townsfolk.lua:415"
+   "Map/Townsfolk.lua:508"
   ]
  },
  {
   "en": "You aren't on the world map here (an instance or a place it doesn't cover).",
   "where": [
-   "Map/Nav.lua:72"
+   "Map/Nav.lua:73"
   ]
  },
  {
@@ -3518,28 +3570,28 @@
  {
   "en": "Your arrow",
   "where": [
-   "Map/Panel.lua:248",
-   "Map/WorldMap.lua:2738"
+   "Map/Panel.lua:252",
+   "Map/WorldMap.lua:2846"
   ]
  },
  {
   "en": "Your arrow over everything",
   "where": [
-   "Map/Panel.lua:249",
-   "Map/WorldMap.lua:2740"
+   "Map/Panel.lua:253",
+   "Map/WorldMap.lua:2848"
   ]
  },
  {
   "en": "Your buttons",
   "where": [
-   "Map/Panel.lua:801",
-   "Map/Panel.lua:1380"
+   "Map/Panel.lua:813",
+   "Map/Panel.lua:1404"
   ]
  },
  {
   "en": "Your drawings",
   "where": [
-   "Map/Panel.lua:254",
+   "Map/Panel.lua:258",
    "Map/Sketch.lua:677"
   ]
  },
@@ -3564,7 +3616,7 @@
  {
   "en": "Your guild and friends see you",
   "where": [
-   "Map/Panel.lua:429"
+   "Map/Panel.lua:438"
   ]
  },
  {
@@ -3580,16 +3632,23 @@
   ]
  },
  {
+  "en": "Your hearthstone's bind location is unavailable.",
+  "where": [
+   "Map/Nav.lua:817",
+   "Map/Nav.lua:824"
+  ]
+ },
+ {
   "en": "Your own arrow on the world map at this size.",
   "where": [
-   "Map/Panel.lua:1619",
-   "Map/WorldMap.lua:2731"
+   "Map/Panel.lua:1644",
+   "Map/WorldMap.lua:2836"
   ]
  },
  {
   "en": "Your own arrow on the world map. Off, you find your way old-school, by the land around you; your party still shows, and so does the minimap.",
   "where": [
-   "Map/WorldMap.lua:2739"
+   "Map/WorldMap.lua:2847"
   ]
  },
  {
@@ -3601,61 +3660,61 @@
  {
   "en": "Zeppelin",
   "where": [
-   "Map/Nav.lua:574",
-   "Map/Nav.lua:596",
+   "Map/Nav.lua:564",
+   "Map/Nav.lua:586",
    "Map/Routes.lua:208",
-   "Map/Stitch.lua:1300"
+   "Map/Stitch.lua:1331"
   ]
  },
  {
   "en": "Zeppelin towers (click one: the other end), and zeppelins' routes when routes are shown.",
   "where": [
-   "Map/WorldMap.lua:2718"
+   "Map/WorldMap.lua:2822"
   ]
  },
  {
   "en": "Zeppelins",
   "where": [
-   "Map/Panel.lua:243",
-   "Map/WorldMap.lua:2717"
+   "Map/Panel.lua:247",
+   "Map/WorldMap.lua:2821"
   ]
  },
  {
   "en": "Zone",
   "where": [
-   "Map/Nav.lua:573",
-   "Map/Nav.lua:580"
+   "Map/Nav.lua:563",
+   "Map/Nav.lua:570"
   ]
  },
  {
   "en": "Zone highlight on hover",
   "where": [
-   "Map/Panel.lua:348"
+   "Map/Panel.lua:356"
   ]
  },
  {
   "en": "Zone levels",
   "where": [
-   "Map/Extras.lua:1347",
-   "Map/Panel.lua:349"
+   "Map/Extras.lua:1358",
+   "Map/Panel.lua:357"
   ]
  },
  {
   "en": "Zoom right in on a cave, mine or crypt, or a dungeon's entrance area, and its map surfaces from underground: Blizzard's own where it drew one, else the game's minimap of it. Over one, the zoom goes on past the deepest zoom.",
   "where": [
-   "Map/Close.lua:1006"
+   "Map/Close.lua:1017"
   ]
  },
  {
   "en": "Zoomed in, the painted map runs out of pixels: this softens it and lays paper grain over it. The softening rests while the map moves, so the map is sharp while you zoom or pan and softens a moment after it stops. Off (the default): always sharp.",
   "where": [
-   "Map/Close.lua:1004"
+   "Map/Close.lua:1015"
   ]
  },
  {
   "en": "Zoomed right out, the world map lies on an ocean that fills the window, in a border: the sea, compass roses, sea creatures, ships and the frame round it painted by Santiago Reyes (used with his permission), laid out for the window's shape, wide or tall. The game's own map stays in the middle. Off: no border.",
   "where": [
-   "Map/WorldMap.lua:2683"
+   "Map/WorldMap.lua:2787"
   ]
  },
  {
@@ -3673,7 +3732,7 @@
  {
   "en": "about %s",
   "where": [
-   "Map/Flights.lua:256"
+   "Map/Flights.lua:265"
   ]
  },
  {
@@ -3691,7 +3750,7 @@
  {
   "en": "click where it is; right-click skips",
   "where": [
-   "Map/Dungeons.lua:2248"
+   "Map/Dungeons.lua:2299"
   ]
  },
  {
@@ -3710,8 +3769,8 @@
  {
   "en": "done",
   "where": [
-   "Map/Dungeons.lua:1698",
-   "Map/Dungeons.lua:1963"
+   "Map/Dungeons.lua:1707",
+   "Map/Dungeons.lua:1972"
   ]
  },
  {
@@ -3753,7 +3812,7 @@
  {
   "en": "from %d",
   "where": [
-   "Map/Dungeons.lua:1973"
+   "Map/Dungeons.lua:1982"
   ]
  },
  {
@@ -3777,8 +3836,8 @@
  {
   "en": "in your log",
   "where": [
-   "Map/Dungeons.lua:1698",
-   "Map/Dungeons.lua:1963"
+   "Map/Dungeons.lua:1707",
+   "Map/Dungeons.lua:1972"
   ]
  },
  {
@@ -3790,7 +3849,7 @@
  {
   "en": "needs flight masters you haven't learned",
   "where": [
-   "Map/Flights.lua:258"
+   "Map/Flights.lua:267"
   ]
  },
  {
@@ -3802,13 +3861,13 @@
  {
   "en": "off",
   "where": [
-   "Map/WorldMap.lua:2288"
+   "Map/WorldMap.lua:2390"
   ]
  },
  {
   "en": "on",
   "where": [
-   "Map/WorldMap.lua:2288"
+   "Map/WorldMap.lua:2390"
   ]
  },
  {
@@ -3844,7 +3903,7 @@
  {
   "en": "the map art is the game's own",
   "where": [
-   "Credits.lua:57"
+   "Credits.lua:62"
   ]
  },
  {
@@ -3958,7 +4017,7 @@
  {
   "en": "|cffffd100Right-click|r or |cffffd100Esc|r to go back to the world map",
   "where": [
-   "Map/Dungeons.lua:1252"
+   "Map/Dungeons.lua:1261"
   ]
  },
  {
@@ -3970,7 +4029,7 @@
  {
   "en": "|cffffd100Step 1 of 2:|r draw where it's wrong (right-drag pans)",
   "where": [
-   "Map/Dungeons.lua:860"
+   "Map/Dungeons.lua:864"
   ]
  }
 ]

@@ -251,10 +251,11 @@ class ServiceDiscoveryTests(unittest.TestCase):
                 return sets[key]
             end
             function S.GetPinSet(key) return sets[key] end
+            function S.ClearPinSet(set) set.pins = {} end
             function S.SetPinSetOn(set, on) set.on = not not on end
             function S.AddPin(set, u, v, look, data)
                 local pin = CreateFrame("Frame")
-                pin.data = data
+                pin.data, pin.look = data, look
                 set.pins[#set.pins + 1] = pin
                 return pin
             end
@@ -273,9 +274,10 @@ class ServiceDiscoveryTests(unittest.TestCase):
                 { name = "Vendor", npcFlags = 1, friendlyToFaction = "A", spawns = { [12] = { { 40, 50 } } } },
                 { name = "Unknown inn", npcFlags = 2, friendlyToFaction = "A", spawns = { [12] = { { 80, 50 } } } },
                 { name = "Rare", rank = 4, spawns = { [12] = { { 60, 50 } } } },
+                { name = "Alchemist", subName = "Expert Alchemist", npcFlags = 4, friendlyToFaction = "A", spawns = { [12] = { { 20, 50 } } } },
             }
             provider = {
-                db = { NPCPointers = npc, npcFlags = { VENDOR = 1, INNKEEPER = 2 },
+                db = { NPCPointers = npc, npcFlags = { VENDOR = 1, INNKEEPER = 2, TRAINER = 4 },
                     QueryNPCSingle = function(id, field) return npc[id][field] end,
                     QueryObjectSingle = function() return { [12] = { { 30, 50 } } } end },
                 zones = { GetUiMapIdByAreaId = function(_, id) if id == 12 then return 1429 end end },
@@ -298,6 +300,8 @@ class ServiceDiscoveryTests(unittest.TestCase):
                 mod:RefreshTownsfolk()
             end
             function Shown(kind) return sets["tf_" .. kind].pins[1]:IsShown() end
+            function Kinds() return mod.TOWNSFOLK end
+            function Mod() return mod end
         """, ns)
         lua.execute((ADDON / "Map" / "Townsfolk.lua").read_text(encoding="utf-8"), "OpenMap", ns)
         return lua
@@ -337,10 +341,143 @@ class ServiceDiscoveryTests(unittest.TestCase):
             assert(#ERRORS == 0, ERRORS[1])
         """)
 
+    def test_trainers_use_the_classic_trainer_icons(self):
+        # v0.8.16's per-profession, class and pet art jarred on the map: each kind keeps its own filter but
+        # shows the trainer icon v0.8.15 had for it (pet trainers were among the profession trainers then)
+        self.session().execute(r"""
+            local class
+            for _, k in ipairs(Kinds()) do if k.key == "classTrainer" then class = k.look end end
+            assert(class.texture == "Interface\\Minimap\\Tracking\\Class" and class.size == 16, "class")
+            assert(class.fallback == "Interface\\GossipFrame\\TrainerGossipIcon" and not class.atlas and not class.coords, "class")
+            local n = 0
+            for _, k in ipairs(Kinds()) do
+                if k.prof or k.key == "profTrainer" or k.key == "petTrainer" then
+                    n = n + 1
+                    assert(k.look.texture == "Interface\\Minimap\\Tracking\\Profession", k.key)
+                    assert(k.look.fallback == "Interface\\GossipFrame\\TrainerGossipIcon", k.key)
+                    assert(k.look.size == 14 and not k.look.atlas and not k.look.coords, k.key)
+                end
+            end
+            assert(n == 14, n)
+        """)
+
+    def test_modern_trainer_icons_an_option_off_by_default(self):
+        # (Tom: "an option to swap to modern icons, and by default it's the books")
+        self.session().execute(r"""
+            Start()
+            local mod = Mod()
+            assert(mod.db.modernTrainers == false, "off by default")
+            mod.db.townsfolk.prof_alchemy = true
+            mod:RefreshTownsfolk() RunTimers(0)
+            local vendor = sets.tf_vendor.pins[1]
+            local pin = sets.tf_prof_alchemy.pins[1]
+            assert(pin and pin.look.texture == "Interface\\Minimap\\Tracking\\Profession", "the classic book")
+            mod.db.modernTrainers = true
+            mod:RefreshTownsfolk() RunTimers(0)
+            pin = sets.tf_prof_alchemy.pins[1]
+            assert(#sets.tf_prof_alchemy.pins == 1, "made again, not added to")
+            local alchemy
+            for _, k in ipairs(Kinds()) do if k.key == "prof_alchemy" then alchemy = k.modern end end
+            assert(pin.look == alchemy and alchemy.size == 20 and alchemy.texture ~= "Interface\\Minimap\\Tracking\\Profession", "alchemy's own icon")
+            for _, k in ipairs(Kinds()) do
+                local trainer = k.prof or k.key == "petTrainer" or k.key == "classTrainer"
+                assert((k.modern ~= nil) == (trainer and true or false), k.key)
+                assert(mod.TownsfolkLook(k) == (k.modern or k.look), k.key)
+            end
+            mod.db.modernTrainers = false
+            mod:RefreshTownsfolk() RunTimers(0)
+            assert(sets.tf_prof_alchemy.pins[1].look.texture == "Interface\\Minimap\\Tracking\\Profession", "back")
+            assert(sets.tf_vendor.pins[1] == vendor, "the other townsfolk left as they were")
+            assert(#ERRORS == 0, ERRORS[1])
+        """)
+
     def test_discovery_comes_from_the_current_character_and_is_forever_only(self):
         self.session().execute('discovered[.4] = true Start() assert(Shown("vendor"))')
         self.session().execute('Start() assert(not Shown("vendor"))')
         self.session("Retail").execute('Start() assert(Shown("vendor") and queries == 0)')
+
+
+class AchievedTests(unittest.TestCase):
+    """A piece the game doesn't list as explored is when this character has its place in the zone's Explore
+    achievement (S.Achieved, Data/Forever/Reveal.lua's MapRevealCriteria): WoW Forever's newer art left
+    Splintertree Post off Ashenvale's Night Run piece, so exploring it left the piece dark (#627 #629 #635)."""
+    NIGHT_RUN = "256:256:597:258"           # Ashenvale's (art 2167), once Night Run and Splintertree Post
+
+    def session(self):
+        lua = LuaRuntime(unpack_returned_tuples=True)
+        ns = lua.table()
+        reveal = ADDON / "Data" / "Forever" / "Reveal.lua"
+        lua.execute(reveal.read_text(encoding="utf-8"), "OpenMap", ns)
+        lua.execute("""
+            NS = ...
+            ns = NS
+            function strsplit(sep, s) local t = {} for p in s:gmatch("[^" .. sep .. "]+") do t[#t + 1] = p end return unpack(t) end
+            S, pieces, explored, earned, crit, asked = {}, {}, {}, {}, {}, 0
+            C_Map = { GetMapArtID = function(id) return id == 1440 and 2167 or nil end }
+            C_MapExplorationInfo = { GetExploredMapTextures = function(id) return explored[id] or {} end }
+            function GetAchievementInfo(id)
+                asked = asked + 1
+                local e = earned[id]
+                return id, "Explore", 10, e ~= nil, 1, 1, 1, "", 0, 0, "", false, e == "mine"
+            end
+            function GetAchievementCriteriaInfoByID(ach, id) return "place", 43, crit[id] == true end
+            cities = { Refresh = function() return false end }
+            Shade = { Places = { Refresh = function() end } }
+            lastGrade = nil
+            S.exploredHooks = {}
+            function S.RefreshFound() end
+        """, ns)
+        lua.execute(chunk("S.Achieved"))
+        lua.execute(chunk("S.RefreshExplored"))
+        return lua
+
+    def test_the_data(self):
+        lua = self.session()
+        # (Night Run's piece is the achievement's Splintertree Post place; Fallen Sky Lake's, the Shining Strand's
+        # and Lordamere Internment Camp's their own)
+        self.assertEqual(list(lua.eval('NS.MapRevealCriteria[2167]["%s"]' % self.NIGHT_RUN).values()), [845, 1336])
+        self.assertEqual(list(lua.eval('NS.MapRevealCriteria[2167]["256:242:547:426"]').values()), [845, 1335])
+        self.assertEqual(list(lua.eval('NS.MapRevealCriteria[2158]["256:256:459:13"]').values()), [769, 1054])
+        self.assertEqual(list(lua.eval('NS.MapRevealCriteria[2133]["454:221:0:447"]').values()), [760, 955])
+        # (every one a piece the map draws)
+        self.assertTrue(lua.eval('''(function()
+            for art, list in pairs(NS.MapRevealCriteria) do
+                for key in pairs(list) do if not (NS.MapReveal[art] and NS.MapReveal[art][key]) then return false end end
+            end
+            return true end)()'''))
+
+    def test_the_achievements_place_explores_the_piece(self):
+        lua = self.session()
+        lua.execute('pieces[1440] = { ["%s"] = { key = "%s", unexplored = true } }' % (self.NIGHT_RUN, self.NIGHT_RUN))
+        lua.execute('S.RefreshExplored()')
+        self.assertTrue(lua.eval('pieces[1440]["%s"].unexplored' % self.NIGHT_RUN))
+        lua.execute('crit[1336] = true  S.RefreshExplored()')          # (Splintertree Post explored)
+        self.assertFalse(lua.eval('pieces[1440]["%s"].unexplored' % self.NIGHT_RUN))
+        lua.execute('crit[1336] = nil  S.RefreshExplored()')
+        self.assertTrue(lua.eval('pieces[1440]["%s"].unexplored' % self.NIGHT_RUN))
+        # (the game's own list still counts, as before)
+        lua.execute('explored[1440] = { { textureWidth = 256, textureHeight = 256, offsetX = 597, offsetY = 258 } }  S.RefreshExplored()')
+        self.assertFalse(lua.eval('pieces[1440]["%s"].unexplored' % self.NIGHT_RUN))
+
+    def test_earned_by_this_character_or_another(self):
+        lua = self.session()
+        lua.execute('pieces[1440] = { ["%s"] = { key = "%s", unexplored = true } }' % (self.NIGHT_RUN, self.NIGHT_RUN))
+        lua.execute('earned[845] = "mine"  S.RefreshExplored()')
+        self.assertFalse(lua.eval('pieces[1440]["%s"].unexplored' % self.NIGHT_RUN))
+        # (another character's: the account's achievement, its criteria all done, says nothing of this map)
+        lua.execute('earned[845], crit[1336] = "other", true  S.RefreshExplored()')
+        self.assertTrue(lua.eval('pieces[1440]["%s"].unexplored' % self.NIGHT_RUN))
+
+    def test_each_achievement_asked_once_a_pass_and_none_elsewhere(self):
+        lua = self.session()
+        lua.execute('''pieces[1440] = {}
+            for key in pairs(NS.MapRevealCriteria[2167]) do pieces[1440][key] = { key = key, unexplored = true } end
+            pieces[947] = { ["1:1:0:0"] = { key = "1:1:0:0", unexplored = true } }
+            S.RefreshExplored()''')
+        self.assertEqual(lua.eval('asked'), 1)
+        self.assertTrue(lua.eval('pieces[947]["1:1:0:0"].unexplored'))
+        lua.execute('GetAchievementInfo = function() error("no achievements here") end  pieces[1440]["%s"].unexplored = true  S.RefreshExplored()' % self.NIGHT_RUN)
+        self.assertTrue(lua.eval('pieces[1440]["%s"].unexplored' % self.NIGHT_RUN))
 
 
 class DimTilesTests(unittest.TestCase):

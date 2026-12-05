@@ -310,6 +310,9 @@ function mod.OwnViewStart()
 	if own.on then return true end
 	if not (mod.IsStitched and mod.IsStitched()) or not map:IsShown() or not InCombatLockdown() then return false end
 	if mod.PadViewOn and mod.PadViewOn() then return false end
+	-- (a dungeon's map of OpenMap's own up, Dungeons.lua's view: it sits at sc + 8800, under this view's LEVEL,
+	-- so the world's art drawn here covered it; the world under it isn't seen, nothing to show in a fight)
+	if mod.DungeonViewShown and mod.DungeonViewShown() then return false end
 	if not Build() then return false end
 	local mapID = map:GetMapID()
 	local scale = sc:GetCanvasScale()

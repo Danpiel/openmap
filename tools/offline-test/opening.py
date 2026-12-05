@@ -308,6 +308,30 @@ class ResetViewTests(unittest.TestCase):
             assert(fitted[1] == .75 and fitted[2] == .5 and fitted[3] == .5)
         """)
 
+    def test_quest_details_keep_their_map(self):
+        # (#600: the tracker's click opened the map on the quest's map, then the window grown for the quest log
+        # reset it again a frame later: the view from before came back, on another zone, and the map underneath
+        # followed it off the quest's map, which shut the details)
+        self.lua.execute("""
+            QuestMapFrame = { DetailsFrame = { questMapID = 1436, IsShown = function() return true end } }
+            function PickMap(u, v, zoom, current) return u == .4 and 1429 or current end
+            sc.GetWidth = function() return 1100 end
+            sc.mapID = 1436
+            reset(sc)
+            assert(restored == nil, "the view from another zone came back over the quest's details")
+            assert(fitted[1] == .75 and fitted[2] == .5 and fitted[3] == .5)
+        """)
+
+    def test_quest_details_on_the_view_it_stays(self):
+        self.lua.execute("""
+            QuestMapFrame = { DetailsFrame = { questMapID = 1429, IsShown = function() return true end } }
+            function PickMap(u, v, zoom, current) return current end
+            sc.mapID = 1429
+            reset(sc)
+            assert(restored[1] == .4 and restored[2] == .6 and restored[3] == 12)
+            assert(fitted == nil)
+        """)
+
 
 class HighlightTests(unittest.TestCase):
     def setUp(self):

@@ -635,5 +635,7 @@
  "Hearthstone": "Piedra de hogar",
  "Hearthstone bound to %s.": "Piedra de hogar vinculada a: %s.",
  "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "Piedra de hogar vinculada a: %s. Posición desconocida. Vincúlala allí de nuevo con OpenMap activado para guardarla.",
- "Your hearthstone's bind location is unavailable.": "La ubicación de tu piedra de hogar no está disponible."
+ "Your hearthstone's bind location is unavailable.": "La ubicación de tu piedra de hogar no está disponible.",
+ "Lock the map window": "Bloquear la ventana del mapa",
+ "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "La barra de título y las esquinas inferiores del mapa en ventana ya no lo mueven ni cambian su tamaño, para que no se mueva por accidente. El control de tamaño sigue escalándolo."
 }

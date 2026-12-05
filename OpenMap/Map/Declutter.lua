@@ -3,6 +3,9 @@
 -- have come or gone, the icons in view are laid out from the most important down: one that would
 -- touch an icon already kept is moved beside its place (a width over), or faded out (no alpha, no
 -- mouse) when there's no room round it either, until a later pass has room for it.
+-- A townsfolk icon is never hidden for another townsfolk one: where there's no room beside it, it stays on
+-- its place over the other, as on the game's own map (trainers side by side in a city went one by one as the
+-- map zoomed out, players' reports). Only the icons that aren't townsfolk hide it.
 -- Only the townsfolk (vendors, trainers, mailboxes ...) give way: every other icon (dungeons, boats,
 -- flight masters, quests, your own pins ...) stays as it is, and is only in their way; so are other
 -- addons' icons on the map (Questie's), which aren't OpenMap's to move.
@@ -98,25 +101,26 @@ local function Clear()
 	end
 	nUsed, nBoxes = 0, 0
 end
-local function Free(x0, y0, x1, y1)
+-- (folk: a townsfolk icon's place; only the other icons' boxes count, the townsfolk's own don't hide it)
+local function Free(x0, y0, x1, y1, folk)
 	for gx = math.floor(x0 / CELL), math.floor(x1 / CELL) do
 		for gy = math.floor(y0 / CELL), math.floor(y1 / CELL) do
 			local c = grid[gx * 65536 + gy]
 			if c then
 				for _, i in ipairs(c) do
 					local b = boxes[i]
-					if x0 < b[3] and x1 > b[1] and y0 < b[4] and y1 > b[2] then return false end
+					if not (folk and b[5]) and x0 < b[3] and x1 > b[1] and y0 < b[4] and y1 > b[2] then return false end
 				end
 			end
 		end
 	end
 	return true
 end
-local function Take(x0, y0, x1, y1)
+local function Take(x0, y0, x1, y1, folk)
 	nBoxes = nBoxes + 1
 	local b = boxes[nBoxes]
 	if not b then b = {} boxes[nBoxes] = b end
-	b[1], b[2], b[3], b[4] = x0, y0, x1, y1
+	b[1], b[2], b[3], b[4], b[5] = x0, y0, x1, y1, folk or false
 	for gx = math.floor(x0 / CELL), math.floor(x1 / CELL) do
 		for gy = math.floor(y0 / CELL), math.floor(y1 / CELL) do
 			local key = gx * 65536 + gy
@@ -222,12 +226,17 @@ local function Pass()
 				if Free(x0 + dx, y0 + dy, x1 + dx, y1 + dy) then
 					Shift(pin, dx, dy)
 					Fade(pin, false)
-					Take(x0 + dx, y0 + dy, x1 + dx, y1 + dy)
+					Take(x0 + dx, y0 + dy, x1 + dx, y1 + dy, true)
 					placed = true
 					break
 				end
 			end
-			if not placed then
+			-- (no room clear of every icon: on its place over the other townsfolk, if only they're there)
+			if not placed and Free(x0, y0, x1, y1, true) then
+				Shift(pin, 0, 0)
+				Fade(pin, false)
+				Take(x0, y0, x1, y1, true)
+			elseif not placed then
 				Shift(pin, 0, 0)
 				Fade(pin, true)
 			end

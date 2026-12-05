@@ -19,6 +19,7 @@ d.windowScale = 1
 d.windowSize = false            -- { width, height } once resized (the map's own width: the quest log is added beside it)
 d.fullWidth = true              -- the maximized map fills the screen's width (the stitched map has no edges to keep)
 d.chatOverMap = false           -- the chat windows over the full-screen map, to keep talking while it's open
+d.lockWindow = false            -- the title bar and corner grips hidden: the window isn't moved or sized by accident (#554)
 local MIN_SCALE, MAX_SCALE = 0.5, 1.6
 local MIN_W, MIN_H = 480, 320
 local TOP_OFF = 0                -- px of the window's top that may go above the screen (68, its title and the bar
@@ -43,15 +44,20 @@ local function Held() return next(held) ~= nil end
 -- At PLAYER_LOGIN, enabled addons have finished loading. An installed but disabled
 -- Move Any must not affect OpenMap's layout (GetAddOnEnableState can misreport it).
 -- BlizzMove moves and scales the window too, and keeps its place: stood aside for as Move Any is (the
--- two put the window back in their own places, and it opened off the screen, #452)
+-- two put the window back in their own places, and it opened off the screen, #452). But only where
+-- BlizzMove has the map window: its frame list leaves it out on some builds, and it can be turned off
+-- in its options; stood aside for then, the window had no drag at all (v0.8.16's "can't drag the map")
 local function MoveAnyOn()
 	local loaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
 	if not loaded then return false end
-	for _, name in ipairs({ "MoveAny", "BlizzMove" }) do
-		local ok, on = pcall(loaded, name)
-		if ok and on then return true end
-	end
-	return false
+	local ok, on = pcall(loaded, "MoveAny")
+	if ok and on then return true end
+	ok, on = pcall(loaded, "BlizzMove")
+	local api = ok and on and _G.BlizzMoveAPI
+	if not (api and api.GetRegisteredFrames and api.IsFrameDisabled) then return false end
+	local okF, frames = pcall(api.GetRegisteredFrames, api)
+	local okD, off = pcall(api.IsFrameDisabled, api, nil, "WorldMapFrame")
+	return okF and type(frames) == "table" and frames.WorldMapFrame ~= nil and okD and not off or false
 end
 
 -- ClassicUI Forever's World map option lays the map window out itself, every frame: a corner or the
@@ -147,7 +153,25 @@ local function OffScreen()
 	return r < 40 or l > w - 40 or t < 30 or t > h + 10 or b > h - 30
 end
 
-local function Apply()
+-- the canvas laid out again for the window's new size, on the next frame: from inside Blizzard's own sizing of
+-- the window (its quest log's SetWidth) the canvas could be laid out mid-change at no width, and its zoom
+-- reset to a scale of 0 ("Scale must be > 0" over and over, the map's state left OpenMap's: #647)
+local fitQueued = false
+local function FitSoon()
+	if fitQueued then return end
+	fitQueued = true
+	C_Timer.After(0, function()
+		fitQueued = false
+		if map and map:IsShown() and not Maximized() and not InCombatLockdown() then
+			UpdateSpacer()
+			Refit()
+		end
+	end)
+end
+
+-- inside: from Blizzard's own call (a hook on its SetSize, SetWidth ...): the window's size is put back at
+-- once, the canvas laid out for it a frame later (FitSoon)
+local function Apply(inside)
 	if not map or Maximized() or ours or sizing or classicMap or Held() or LaidByBlizzard() then return end
 	if Locked() then return end
 	-- (a place or size saved that isn't one, NaN or infinite, or no size at all: forgotten, or the map would
@@ -176,8 +200,12 @@ local function Apply()
 	local extra = LogWidth()
 	if size and not InCombatLockdown() and (math.abs(map:GetWidth() - (size[1] + extra)) > 0.5 or math.abs(map:GetHeight() - size[2]) > 0.5) then
 		map:SetSize(size[1] + extra, size[2])
-		UpdateSpacer()
-		Refit()
+		if inside then
+			FitSoon()
+		else
+			UpdateSpacer()
+			Refit()
+		end
 		refitted = true
 		afterCombatRefit = false
 	end
@@ -391,6 +419,15 @@ local function Grip(corner)
 	return g
 end
 
+-- the title bar and grips, only while they may move or size the window: not full screen, not locked
+-- (a player's addon centres the map, and a stray drag moved it off centre, #554)
+local function ShowMovers()
+	if not map then return end
+	local on = not Maximized() and not mod.db.lockWindow
+	if handle then handle:SetShown(on) end
+	for _, g in ipairs(grip) do g:SetShown(on) end
+end
+
 function mod:SetupWindow(worldMap)
 	map = worldMap
 	moveAny = MoveAnyOn()
@@ -497,7 +534,7 @@ function mod:SetupWindow(worldMap)
 		local dragging = false
 		local function Hold()
 			if ours or dragging or not map:IsShown() then return end
-			Apply()
+			Apply(true)
 		end
 		for _, method in ipairs({ "SetSize", "SetWidth", "SetHeight", "SetScale", "SetPoint" }) do
 			if map[method] then hooksecurefunc(map, method, Hold) end
@@ -521,7 +558,7 @@ function mod:SetupWindow(worldMap)
 		if ShowUIPanel then hooksecurefunc("ShowUIPanel", function(frame) if frame == map then Apply() end end) end
 		if UpdateUIPanelPositions then hooksecurefunc("UpdateUIPanelPositions", function() if map:IsShown() then Apply() end end) end
 		local function RestoreSize()
-			if not ours and not sizing and map:IsShown() then Apply() end
+			if not ours and not sizing and map:IsShown() then Apply(true) end
 		end
 		for _, method in ipairs({ "SetSize", "SetWidth", "SetHeight" }) do
 			if map[method] then hooksecurefunc(map, method, RestoreSize) end
@@ -533,8 +570,7 @@ function mod:SetupWindow(worldMap)
 		local max = Maximized()
 		if not max then maxRefitted = false end
 		mod.ChatOverMap()
-		if handle then handle:SetShown(not max) end
-		for _, g in ipairs(grip) do g:SetShown(not max) end
+		ShowMovers()
 		RefitNative(Laid())
 	end
 	if map.Maximize then hooksecurefunc(map, "Maximize", Mode) end
@@ -811,6 +847,9 @@ function mod:WindowOptions(opts, get, set, off)
 	opts.chatOverMap = { type = "toggle", name = L["Chat over the full-screen map"], order = 27.5, get = get,
 		set = function(info, v) set(info, v) mod.ChatOverMap() end, disabled = off,
 		desc = L["Keeps the chat windows on show over the map while it's full screen, to keep talking while you look."] }
+	opts.lockWindow = { type = "toggle", name = L["Lock the map window"], order = 25.5, get = get,
+		set = function(info, v) set(info, v) ShowMovers() end, disabled = function() return off() or classicMap end,
+		desc = L["The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it."] }
 	opts.resetWindow = { type = "execute", name = L["Reset size and place"], order = 26, disabled = moved,
 		func = function() mod:ResetWindow() end }
 end

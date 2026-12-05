@@ -726,10 +726,32 @@ local function Piece(mapID, key, unexplored)
 end
 -- a zone's pieces as the map has them: key -> { key, unexplored }, or nil before its overlays are placed
 function S.Pieces(mapID) return pieces[mapID] end
+-- a piece the game doesn't list as explored is, all the same, when this character has explored its place in the
+-- zone's "Explore" achievement (ns.MapRevealCriteria, tools/map-data/build.py). WoW Forever's newer art lists
+-- fewer areas on some pieces than the art the achievements were made for, and a place explored through one of
+-- those left its piece dark on the map: Ashenvale's Night Run by Splintertree Post, Silverpine's Shining Strand
+-- (#627 #629 #635). An achievement earned by another character (achievements are the account's) says nothing
+-- of this one's map: the game's list alone then. memo: a table kept for one pass (each achievement asked once)
+function S.Achieved(mapID, key, memo)
+	local list = ns.MapRevealCriteria and ns.MapRevealCriteria[C_Map.GetMapArtID(mapID) or 0]
+	local c = list and list[key]
+	if not c or not GetAchievementInfo then return false end
+	memo = memo or {}
+	local whose = memo[c[1]]
+	if whose == nil then
+		local ok, _, _, _, completed, _, _, _, _, _, _, _, _, mine = pcall(GetAchievementInfo, c[1])
+		whose = not ok and "other" or not completed and "some" or mine ~= false and "mine" or "other"
+		memo[c[1]] = whose
+	end
+	if whose ~= "some" then return whose == "mine" end
+	if not GetAchievementCriteriaInfoByID then return false end
+	local ok, _, _, done = pcall(GetAchievementCriteriaInfoByID, c[1], c[2])
+	return ok and done == true
+end
 ForEachPiece = function(mapID, fn)
 	local explored = C_MapExplorationInfo.GetExploredMapTextures(mapID) or {}
 	local reveal = ns.MapReveal and ns.MapReveal[C_Map.GetMapArtID(mapID) or 0]
-	local seen = {}
+	local seen, memo = {}, {}
 	for _, info in ipairs(explored) do
 		local key = info.textureWidth .. ":" .. info.textureHeight .. ":" .. info.offsetX .. ":" .. info.offsetY
 		seen[key] = true
@@ -740,7 +762,7 @@ ForEachPiece = function(mapID, fn)
 	for key, ids in pairs(reveal or {}) do
 		if not seen[key] then
 			local w, h, x, y = strsplit(":", key)
-			fn({ strsplit(",", ids) }, tonumber(x), tonumber(y), tonumber(w), tonumber(h), 0, Piece(mapID, key, true))
+			fn({ strsplit(",", ids) }, tonumber(x), tonumber(y), tonumber(w), tonumber(h), 0, Piece(mapID, key, not S.Achieved(mapID, key, memo)))
 		end
 	end
 end
@@ -4005,14 +4027,14 @@ end
 
 -- the player explored somewhere: its pieces stop being unexplored (MAP_EXPLORATION_UPDATED)
 function S.RefreshExplored()
-	local changed = false
+	local changed, memo = false, {}
 	for mapID, list in pairs(pieces) do
 		local now = {}
 		for _, info in ipairs(C_MapExplorationInfo.GetExploredMapTextures(mapID) or {}) do
 			now[info.textureWidth .. ":" .. info.textureHeight .. ":" .. info.offsetX .. ":" .. info.offsetY] = true
 		end
 		for key, piece in pairs(list) do
-			local un = not now[key]
+			local un = not now[key] and not S.Achieved(mapID, key, memo)
 			if piece.unexplored ~= un then piece.unexplored, changed = un, true end
 		end
 	end

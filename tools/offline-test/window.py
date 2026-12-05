@@ -249,6 +249,35 @@ class WindowTests(unittest.TestCase):
         self.assertIn("Spacer,Refit", bg[2])
         self.assertEqual(bg[3], 1200)                         # (the saved map's 900, the log's 300 beside it)
 
+    def test_no_canvas_layout_inside_blizzards_own_sizing(self):
+        # (Blizzard's quest log widening the window, SetQuestLogPanelShown's SetWidth: the size put back at once,
+        # the canvas laid out a frame later. Laid out inside it, it could be at no width, and its zoom reset to
+        # a scale of 0: "Scale must be > 0" 37 times, with OpenMap's taint, #647)
+        lua = load_window()
+        inside, after, size = lua.execute('''
+        queued = {}
+        C_Timer = { After = function(_, fn) table.insert(queued, fn) end }
+        mod:SetupWindow(testMap)
+        testMap.scripts.OnShow(testMap)
+        for _, fn in ipairs(queued) do fn() end
+        queued = {}
+        testLog:Show()
+        testMap.calls = {}
+        testMap:SetWidth(702 + 300)                 -- (Blizzard's SetQuestLogPanelShown, the log shown)
+        testMap:SetWidth(702 + 300)                 -- (again in the same frame: one layout still)
+        local inside = table.concat(testMap.calls, ",")
+        local size = testMap.width
+        testMap.calls = {}
+        local run = queued
+        queued = {}
+        for _, fn in ipairs(run) do fn() end
+        return inside, table.concat(testMap.calls, ","), size
+        ''')
+        self.assertNotIn("Spacer", inside)
+        self.assertNotIn("Refit", inside)
+        self.assertEqual(1200, size)                          # (the size put back at once: the map's 900, the log's 300)
+        self.assertEqual("Spacer,Refit", after)
+
     def test_right_grip_and_quest_toggle_share_the_corner(self):
         for move_any in (False, True):
             with self.subTest(move_any=move_any):
@@ -328,7 +357,8 @@ class WindowTests(unittest.TestCase):
 
 class MoverTests(unittest.TestCase):
     def test_move_any_and_blizzmove_own_the_window(self):
-        # (BlizzMove, like Move Any, places and scales the window: OpenMap stands aside for either, #452)
+        # (BlizzMove, like Move Any, places and scales the window: OpenMap stands aside for either, #452,
+        # BlizzMove only where it has the map window)
         src = (ROOT / 'Map/Window.lua').read_text(encoding='utf-8')
         part = src[src.index("local function MoveAnyOn()"):]
         part = part[:part.index("\nend\n") + 5]
@@ -339,6 +369,19 @@ class MoverTests(unittest.TestCase):
         lua.execute('on = { MoveAny = true }')
         self.assertTrue(lua.eval('MoveAnyOn()'))
         lua.execute('on = { BlizzMove = true }')
+        self.assertFalse(lua.eval('MoveAnyOn()'))      # (no API to ask: OpenMap's own drag stays)
+        # (BlizzMove's API: stood aside for only while it has the map window, so the window always has a drag)
+        lua.execute('frames, disabled = { WorldMapFrame = "WorldMapFrame" }, false\n'
+                    'BlizzMoveAPI = { GetRegisteredFrames = function(self, addOn) assert(self == BlizzMoveAPI and addOn == nil) return frames end,\n'
+                    '  IsFrameDisabled = function(self, addOn, name) assert(self == BlizzMoveAPI and name == "WorldMapFrame") return disabled end }')
+        self.assertTrue(lua.eval('MoveAnyOn()'))
+        lua.execute('disabled = true')
+        self.assertFalse(lua.eval('MoveAnyOn()'))      # (turned off in its options)
+        lua.execute('disabled, frames = false, { CharacterFrame = "CharacterFrame" }')
+        self.assertFalse(lua.eval('MoveAnyOn()'))      # (not in its list for this build)
+        lua.execute('BlizzMoveAPI.GetRegisteredFrames = function() error("boom") end')
+        self.assertFalse(lua.eval('MoveAnyOn()'))
+        lua.execute('on = { BlizzMove = true, MoveAny = true }')
         self.assertTrue(lua.eval('MoveAnyOn()'))
 
 
@@ -396,6 +439,38 @@ class BisectTests(unittest.TestCase):
         self.assertEqual(1, released_scale)
         self.assertTrue(held_flag)
         self.assertFalse(released_flag)
+
+    def test_locked_window_hides_title_bar_and_grips(self):
+        # (an addon of the player's centres the map, and a stray drag of the title bar moved it, #554)
+        lua = load_window()
+        shown_off, shown_on, shown_after, shown_reopened = lua.execute('''
+        mod.db.lockWindow = false
+        mod:SetupWindow(testMap)
+        local opts = {}
+        mod:WindowOptions(opts, function(info) return mod.db[info[#info]] end,
+            function(info, v) mod.db[info[#info]] = v end, function() return false end)
+        local movers = {}
+        for _, f in ipairs(created) do
+            if (f.scripts.OnDragStart) or (f.scripts.OnMouseDown and f.scripts.OnMouseUp) then movers[#movers + 1] = f end
+        end
+        local function Shown()
+            local n = 0
+            for _, f in ipairs(movers) do if f:IsShown() then n = n + 1 end end
+            return n
+        end
+        local off = Shown()
+        opts.lockWindow.set({ "lockWindow" }, true)
+        local on = Shown()
+        -- reopened locked: they stay hidden
+        testMap.scripts.OnShow(testMap)
+        local reopened = Shown()
+        opts.lockWindow.set({ "lockWindow" }, false)
+        return off, on, Shown(), reopened
+        ''')
+        self.assertEqual(3, shown_off)        # (the title bar and both corners' grips)
+        self.assertEqual(0, shown_on)
+        self.assertEqual(0, shown_reopened)
+        self.assertEqual(3, shown_after)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,67 @@
 # OpenMap changelog
 
+## v0.8.17 (2026-12-05)
+
+### New
+
+- **Lock the map window**: "Lock the map window", in the map's menu under "The map" and in Options, hides the
+  windowed map's title bar and corner grips, so a stray drag no longer moves or sizes it (handy with an addon
+  that places the map itself). The size slider still scales it. Off by default (#554). By DocCr0c.
+
+### Changed
+
+- **Trainers have the classic trainer icons again**: v0.8.16 gave each profession's trainers that
+  profession's own icon, class trainers your class's icon and pet trainers a beast icon, which stood out
+  against the rest of the map (#626). They show the game's trainer icons again, as in v0.8.15: class trainers
+  the class trainer one, every other trainer the profession trainer one. Each kind keeps its own switch.
+  "Modern trainer icons", in the map's menu under Townsfolk and in Options, brings back v0.8.16's icons.
+
+### Improved
+
+- **German reads as the game does**: every text addresses you as "Ihr", as the German client does (a few
+  said "du" or wrote "eure" in lower case), and pet trainers are "Tierausbilder", their title in game.
+
+### Fixed
+
+- **Trainers side by side all stay on the map**: since v0.8.16, townsfolk icons close together (the trainers
+  in Orgrimmar's Valley of Honor) went one by one as the map zoomed out, and showed for a moment after each
+  zoom before going. A townsfolk icon is no longer hidden for another townsfolk icon: where there's no room,
+  it stays on its place over the other, as on the game's own map. They still make room for quests, dungeons,
+  flight masters, your pins and Questie's icons.
+- **"Center on player, keep zoom" keeps your zoom again**: since v0.8.16 the map could open at another
+  zoom than the one you closed it at. With Follow mode on it could open on the game's whole map; a zoom
+  chosen in a cave or mine was dropped for the one from before it; and with the controller view the view
+  it closed at wasn't kept at all.
+- **No more "Scale must be > 0" errors opening the quest log**: since v0.8.16, opening the quest log with the
+  map window sized could give that error dozens of times, with OpenMap named for it (#647). OpenMap laid
+  the map out again from inside the game's own widening of the window, when the map had no width yet; it
+  does that a frame later now.
+- **Explored places stay explored on the map**: in some zones, places you'd explored stayed dark (#627, #629,
+  #631, #635), for example around Splintertree Post in Ashenvale and the Shining Strand in Silverpine. WoW
+  Forever's newer zone maps reveal some pieces only for one of the places they used to cover, so exploring
+  the other (Splintertree Post, Silverwind Refuge, Westbrook Garrison, Cenarion Hold and others) didn't light
+  up the map. A piece now also counts as explored once your character has that place in the zone's "Explore"
+  achievement.
+- **The map window can be dragged again with BlizzMove installed**: since v0.8.16, OpenMap left moving the
+  window to BlizzMove whenever BlizzMove was on, and made no drag of its own. Where BlizzMove doesn't move
+  the map window (its window turned off in BlizzMove's options, or not in its list for your client), the
+  window couldn't be dragged at all. OpenMap now stands aside only when BlizzMove has the map window.
+- **A quest's details stay open**: since v0.8.16, clicking a quest in the objective tracker or the quest log
+  could open its details for a moment, then the map went back to where it was and the quest list (#600). The
+  window widening for the quest log a frame later put the view from before back, and the map underneath
+  followed it off the quest's map, which closes the details. The quest's map now stays up whole.
+- **Report from a player's dot in battlegrounds works again**: since v0.8.16, right-clicking a player on a
+  battleground's map (Alterac Valley) and choosing Report gave "action blocked because of OpenMap" (#595).
+  The Ctrl-click pin drop added in v0.8.16 ran ahead of the game's own handlers there; it's off in
+  battlegrounds and arenas now.
+- **Places to explore once you have the achievement**: a zone whose "Explore" achievement this character has
+  earned shows no places left to explore. Alterac's Lordamere Internment Camp stayed marked with the
+  achievement done (#572, #575, #577). By DocCr0c.
+- **A dungeon's map in a fight**: inside a dungeon, the map opened in combat showed the world, and a dungeon's map
+  already open turned into the world as a fight began; it came back once the fight was over. OpenMap's map in a
+  fight was drawn over its own dungeon map. It's put away while a dungeon's map is up now, and comes back when you
+  go from the dungeon to the world in the fight.
+
 ## v0.8.16 (2026-12-03)
 
 ### New

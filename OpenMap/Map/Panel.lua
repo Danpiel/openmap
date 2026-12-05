@@ -305,7 +305,7 @@ local function Rows()
 	local kinds = {}
 	for _, k in ipairs(mod.TOWNSFOLK or {}) do kinds[k.key] = k end
 	local function folk(label, key)
-		return row(label, "townsfolk." .. key, kinds[key] and kinds[key].look or Icon("INV_Misc_QuestionMark"),
+		return row(label, "townsfolk." .. key, kinds[key] and mod.TownsfolkLook(kinds[key]) or Icon("INV_Misc_QuestionMark"),
 			function() return db.townsfolk[key] end, function(v) db.townsfolk[key] = v mod:RefreshTownsfolk() end)
 	end
 	if folkDB and client.townsfolk ~= false then
@@ -319,6 +319,10 @@ local function Rows()
 		end
 		rows[#rows + 1] = folk(L["Spirit healers"], "spirit")
 		rows[#rows + 1] = folk(L["Rare mobs"], "rare")
+		-- (off: the classic trainer icons; on: each profession's own, your class's, a beast for pet trainers)
+		rows[#rows + 1] = row(L["Modern trainer icons"], "modernTrainers", kinds.prof_alchemy and kinds.prof_alchemy.modern or Icon("Trade_Alchemy"),
+			function() return db.modernTrainers end,
+			function(v) db.modernTrainers = v and true or false mod:RefreshTownsfolk() if ns.NotifyOptions then ns.NotifyOptions() end end)
 	end
 	-- the look
 	-- (darkened or hidden; neither ticked: shown as they are. Darkened takes the colour-matched zones' land
@@ -386,6 +390,7 @@ local function Rows()
 	end
 	fromOptions(L["Full-screen map fills the width"], "fullWidth", Icon("INV_Misc_Map_01"))
 	fromOptions(L["Chat over the full-screen map"], "chatOverMap", Icon("INV_Letter_15"))
+	fromOptions(L["Lock the map window"], "lockWindow", Icon("INV_Misc_Map_01"))
 	-- (here too, not only in Options: a player thought it gone)
 	fromOptions(L["OpenMap's map with the Gamepad UI (test)"], "padView", Icon("INV_Misc_Map_01"))
 	rows[#rows + 1] = { L["Up close"] }

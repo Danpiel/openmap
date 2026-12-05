@@ -1378,8 +1378,15 @@ local function ResetView(self)
 		u, v, zoom = mod.SavedView(self.mapID)
 	end
 	if not u and mod.ReturnView then u, v, zoom = mod.ReturnView(self.mapID) end   -- (out of a dungeon's map: Dungeons.lua)
+	if u then zoom = Clamp(zoom, LeastZoom(), MaxZoomAt(u, v)) end
+	-- (a quest's details up for this map: a view the map underneath would follow off it closes them, so it
+	-- shows whole, as the details' own hook does. The tracker's click opens the map, and the window grown for
+	-- the quest log a frame later reset it again: the view from before, the quest's map left, the details shut, #600)
+	local details = u and QuestMapFrame and QuestMapFrame.DetailsFrame
+	if details and details:IsShown() and details.questMapID == self.mapID and PickMap(u, v, zoom, self.mapID) ~= self.mapID then
+		u = nil
+	end
 	if u then
-		zoom = Clamp(zoom, LeastZoom(), MaxZoomAt(u, v))
 		local nu, nv, nz = View()
 		if resize or not (nu and math.abs(nu - u) < 1e-4 and math.abs(nv - v) < 1e-4 and math.abs(nz - zoom) < 1e-3) then
 			ShowWorld(u, v, zoom)
@@ -1760,6 +1767,23 @@ function pinBtn.OnCanvasDrop(_, button)
 	if not WasDrag() then DropAtCursor() end
 	return true
 end
+-- (it runs before Blizzard's handlers, so not in a battleground or arena: called ahead of the group dots' own,
+-- OpenMap's code left the Report menu they open running as OpenMap's, and Report was blocked, #595, as #472.
+-- Blizzard's map keeps its handlers by function, so taking it off and putting it back is one table entry)
+function pinBtn.HoldDrop()
+	local inside, kind = false, nil
+	if IsInInstance then inside, kind = IsInInstance() end
+	local want = not (inside and (kind == "pvp" or kind == "arena"))
+	if want == (pinBtn.dropOn or false) then return end
+	if want then
+		map:AddCanvasClickHandler(pinBtn.OnCanvasDrop, 100)
+	elseif map.RemoveCanvasClickHandler then
+		map:RemoveCanvasClickHandler(pinBtn.OnCanvasDrop)
+	else
+		return
+	end
+	pinBtn.dropOn = want
+end
 
 -- our icons: a press still drags the map, a click is the icon's
 -- the map was grabbed (on it or on one of our icons)
@@ -2088,7 +2112,11 @@ local function Setup()
 	end
 	if not mod.Skipped("Click") then
 		-- Forever's waypoint provider takes Ctrl-clicks and armed pin clicks at priority 90 (#524).
-		if ns.Client == "Forever" then map:AddCanvasClickHandler(pinBtn.OnCanvasDrop, 100) end
+		if ns.Client == "Forever" then
+			pinBtn.HoldDrop()
+			ns.RegisterEvent(pinBtn, "PLAYER_ENTERING_WORLD", pinBtn.HoldDrop)
+			ns.RegisterEvent(pinBtn, "ZONE_CHANGED_NEW_AREA", pinBtn.HoldDrop)
+		end
 		-- Navigation follows Blizzard's handlers, including the group dots' Report AFK menu (#472).
 		map:AddCanvasClickHandler(OnCanvasClick, -1)
 	end
@@ -2806,6 +2834,9 @@ function mod:Options()
 		playerArrowScale = { type = "range", name = ns.L["Arrow size"], order = 33.65, min = ARROW_SCALE[1], max = ARROW_SCALE[2], step = ARROW_SCALE[3],
 			isPercent = true, get = get, set = set, disabled = off,
 			desc = ns.L["Your own arrow on the world map at this size."] },
+		modernTrainers = { type = "toggle", name = ns.L["Modern trainer icons"], order = 33.62, get = get, set = set, disabled = off,
+			hidden = function() return (ns.ClientMaps or {}).townsfolk == false end,
+			desc = ns.L["Trainers on the map with each profession's own icon, your class's icon and a beast for pet trainers. Off: the game's classic trainer icons."] },
 		allQuests = { type = "toggle", name = ns.L["Quests from every zone"], order = 33.7, get = get, set = set, disabled = off,
 			hidden = function() return mod.defaults.allQuests == nil end,   -- (Quests.lua: not in retail's toc)
 			desc = ns.L["The quests in your log on the map from every zone and at any zoom. Blizzard's map shows a zone's quests only once you've zoomed in on that zone."] },
