@@ -83,6 +83,7 @@ end
 
 local saved                     -- { u, v, zoom, zone, host, kept } when the map closed (kept: caveKept)
 local caveKept                  -- the map opened further in for a cave (SavedView): the zoom it'd have opened at
+local caveAt                    -- ... and the cave's zoom it opened at instead
 
 function mod.GetReopenView()
 	-- Preserve existing preferences, including the earlier two-checkbox setting.
@@ -99,8 +100,11 @@ end
 
 function mod.RememberView(u, v, zoom)
 	-- (never a view that isn't one, NaN: reopened on, it left the map blank, #260)
-	if u and Safe.Finite(u, v, zoom) and zoom > 0 then saved = { u, v, zoom, Safe.Call(C_Map.GetBestMapForUnit, "player"), mod.HostMap(), caveKept } end
-	caveKept = nil
+	-- (the zoom from before the cave kept only if the map closed still about at the cave's: a zoom chosen
+	-- in the cave is the one kept, or it was lost every time the map had opened on a cave)
+	local kept = caveKept and caveAt and zoom and zoom >= math.sqrt(caveKept * caveAt) and caveKept or nil
+	if u and Safe.Finite(u, v, zoom) and zoom > 0 then saved = { u, v, zoom, Safe.Call(C_Map.GetBestMapForUnit, "player"), mod.HostMap(), kept } end
+	caveKept, caveAt = nil, nil
 end
 
 -- the view to reopen on: restore the previous view when the selected condition holds,
@@ -146,13 +150,16 @@ local function PlainSavedView(mapID, onlySaved)
 	-- stays the one kept, RememberView: the cave's would stay on after it)
 	local cave = Safe.Call(IsIndoors) and S.CaveZoomAt and S.CaveZoomAt(u, v, mod.ViewHalfExtents(1))
 	caveKept = cave and Safe.Finite(cave) and cave > zoom and zoom or nil
+	caveAt = caveKept and cave or nil
 	return u, v, caveKept and cave or zoom
 end
 function mod.SavedView(mapID, onlySaved)
 	local u, v, zoom = PlainSavedView(mapID, onlySaved)
 	-- (Follow mode, WorldMap.lua: the map opens on you at the zoom it last followed you at, straight there,
 	-- not put up as it was and moved a frame later. Nothing for the next frame to put back then: onlySaved)
-	local fu, fv, fz = mod.FollowOpenView and mod.FollowOpenView(mapID, zoom)
+	-- (not `a and f()`: that keeps only f's first value, and the view opened on was half a one)
+	local fu, fv, fz
+	if mod.FollowOpenView then fu, fv, fz = mod.FollowOpenView(mapID, zoom) end
 	if fu then
 		if onlySaved then return end
 		return fu, fv, fz

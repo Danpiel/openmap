@@ -274,6 +274,31 @@ class NavigationTests(unittest.TestCase):
             assert(select(3, mod.SavedView(1)) == 30, "after a quest's map: the zoom it closed at")
         """)
 
+    def test_keep_zoom_a_zoom_chosen_in_a_cave_is_kept_after_it(self):
+        self.lua.execute(self.CAVE + """
+            mod.db.reopenView = 'zoom'
+            mod.RememberView(.5, .5, 12)
+            assert(select(3, mod.SavedView(1)) == 60)
+            mod.RememberView(.5, .5, 20)                    -- zoomed out to 20 in the cave
+            indoors = false
+            assert(select(3, mod.SavedView(1)) == 20, 'out of it: the zoom it closed at')
+            indoors = true
+            assert(select(3, mod.SavedView(1)) == 60)
+            mod.RememberView(.5, .5, 58)                    -- left about at the cave's
+            indoors = false
+            assert(select(3, mod.SavedView(1)) == 20, "out of it: yours from before the cave")
+        """)
+
+    def test_follow_mode_opening_view_is_whole(self):
+        self.lua.execute("""
+            mod.db.reopenView = 'zoom'
+            function mod.FollowOpenView() return .3, .4, 7 end
+            local u, v, zoom = mod.SavedView(1)
+            assert(u == .3 and v == .4 and zoom == 7, tostring(v) .. ' ' .. tostring(zoom))
+            assert(mod.SavedView(nil, true) == nil)
+            mod.FollowOpenView = nil
+        """)
+
     def test_find_me_can_preserve_zoom(self):
         self.lua.execute("""
             mod:FindMe(true)

@@ -17,6 +17,10 @@
 
 ### Fixed
 
+- **"Center on player, keep zoom" keeps your zoom again**: since v0.8.16 the map could open at another
+  zoom than the one you closed it at. With Follow mode on it could open on the game's whole map; a zoom
+  chosen in a cave or mine was dropped for the one from before it; and with the controller view the view
+  it closed at wasn't kept at all.
 - **No more "Scale must be > 0" errors opening the quest log**: since v0.8.16, opening the quest log with the
   map window sized could give that error dozens of times, with OpenMap named for it (#647). OpenMap laid
   the map out again from inside the game's own widening of the window, when the map had no width yet; it
