@@ -241,7 +241,6 @@
  "Minimap strength": "Intensità minimappa",
  "More": "Altro",
  "Moving about": "Spostamenti",
- "NeedRoll lists dungeon quests too: open it and pick this dungeon.": "Anche NeedRoll elenca le missioni delle spedizioni: aprilo e scegli questa spedizione.",
  "NeedRoll lists this dungeon's loot: what every boss drops, what you've collected, and a wishlist.": "NeedRoll elenca il bottino di questa spedizione: cosa lascia ogni boss, cosa hai già raccolto e una lista dei desideri.",
  "Neutral": "Neutrale",
  "New note": "Nuova nota",
@@ -637,5 +636,9 @@
  "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "Pietra del Ritorno vincolata a: %s. Posizione sconosciuta. Vincolala di nuovo lì con OpenMap attivo per registrarla.",
  "Your hearthstone's bind location is unavailable.": "La posizione della tua Pietra del Ritorno non è disponibile.",
  "Lock the map window": "Blocca la finestra della mappa",
- "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "La barra del titolo e gli angoli inferiori della mappa in finestra non la spostano né la ridimensionano più, così non si sposta per sbaglio. Il cursore delle dimensioni la ridimensiona ancora."
+ "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "La barra del titolo e gli angoli inferiori della mappa in finestra non la spostano né la ridimensionano più, così non si sposta per sbaglio. Il cursore delle dimensioni la ridimensiona ancora.",
+ "Shift-click: open it in NeedRoll": "Maiusc-clic: aprila in NeedRoll",
+ "Shift-click: pick one and open it in NeedRoll": "Maiusc-clic: scegline una e aprila in NeedRoll",
+ "NeedRoll has this dungeon's quests: where each one starts, the questlines that lead to them and what they give.": "NeedRoll ha le missioni di questa spedizione: dove inizia ognuna, le catene di missioni che vi conducono e cosa danno in ricompensa.",
+ "Open or close NeedRoll: dungeon and raid loot, quests and their questlines. Shift-click a dungeon on the map to open it there; NeedRoll's quest givers on the map open their quests in it.": "Apri o chiudi NeedRoll: bottino di spedizioni e incursioni, missioni e le loro catene. Maiusc-clic su una spedizione sulla mappa per aprirla lì; i datori di missioni di NeedRoll sulla mappa vi aprono le loro missioni."
 }

@@ -342,7 +342,10 @@ Fed the view (centre, half extents, zoom) on every pan and zoom (`S.SetView`):
   waits while it runs (`mod.benching`), and `S.bench` collects each timed part's milliseconds.
 - `Compat.lua`: other world map addons alongside. While the map is stitched it hides their map
   art (High Fidelity World Map's minimap tiles, BetterMaps' terrain and caves, HiddenMaps'
-  approach maps, Leatrix Maps' icons) and shows it again on other maps; sets OpenMap's zone label,
+  approach maps, Leatrix Maps' icons) and shows it again on other maps; lifts their icons made under
+  the stitched art above it (Leatrix Maps', Books on Map's, Forever City Labels', RareScanner's;
+  NeedRoll's world map markers, its dice and its pin over OpenMap's icons too, given NeedRoll's own
+  levels back off the stitched map); sets OpenMap's zone label,
   coordinates CVars and map fade again after theirs; names the options of theirs that still fight
   OpenMap's window. `WorldMap.lua` ignores their view changes there (`InstantPanAndZoom` from another
   addon) and trims their zoom steps past OpenMap's deepest.

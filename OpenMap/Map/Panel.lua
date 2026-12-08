@@ -209,6 +209,11 @@ local function Actions()
 			tip = L["Show or hide the quest log beside the map, for more room for the map."],
 			run = ToggleQuestLog, lit = QuestLogShown }
 	end
+	if mod.HasNeedRoll and mod.HasNeedRoll() then   -- (Dungeons.lua: NeedRoll's window, from the map)
+		list[#list + 1] = { "NeedRoll", id = "needroll", icon = { atlas = "lootroll-toast-icon-need-up", texture = "Interface\\Icons\\INV_Misc_Bag_10", icon = true },
+			tip = L["Open or close NeedRoll: dungeon and raid loot, quests and their questlines. Shift-click a dungeon on the map to open it there; NeedRoll's quest givers on the map open their quests in it."],
+			run = function() mod.ToggleNeedRoll() end, lit = function() return mod.NeedRollShown() end }
+	end
 	list[#list + 1] = { L["Report a problem"], id = "report", icon = Icon("INV_Misc_Note_01"),
 		tip = L["OpenMap is in beta: draw on the map where something looks wrong (a dungeon's map too) and tell us about it."],
 		run = function() mod:ToggleReport() end, lit = function() return mod.IsReporting and mod.IsReporting() end }
@@ -623,7 +628,9 @@ end
 local function PlaceToggle()
 	local left, bottom = sc:GetLeft(), sc:GetBottom()
 	local x = BAR_X
-	for _, f in ipairs(map.overlayFrames or {}) do
+	local frames = { unpack(map.overlayFrames or {}) }
+	for _, f in ipairs(mod.CornerFrames and mod.CornerFrames() or {}) do frames[#frames + 1] = f end   -- (NeedRoll's dice: Compat.lua)
+	for _, f in ipairs(frames) do
 		local fl, fb, fr = f:IsShown() and f:GetLeft(), f:GetBottom(), f:GetRight()
 		-- (a button in the corner, not a frame across the map: an addon's can span its width)
 		if fl and left and fb and fr and fl - left < 40 and fb - bottom < 40 and fr - fl < 220 then
@@ -632,6 +639,10 @@ local function PlaceToggle()
 	end
 	toggle:ClearAllPoints()
 	toggle:SetPoint("BOTTOMLEFT", sc, "BOTTOMLEFT", x, BAR_Y)
+end
+-- (for Compat.lua: another addon's button just showed up in that corner)
+function mod.PlaceMapButton()
+	if toggle and toggle:IsShown() then PlaceToggle() end
 end
 
 -- Leave the coordinates and quest toggle at the other end of the bottom edge.

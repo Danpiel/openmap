@@ -242,7 +242,6 @@
  "Minimap strength": "Minikarten-Anteil",
  "More": "Mehr",
  "Moving about": "Unterwegs",
- "NeedRoll lists dungeon quests too: open it and pick this dungeon.": "NeedRoll listet auch Dungeonquests auf: Öffnet es und wählt diesen Dungeon.",
  "NeedRoll lists this dungeon's loot: what every boss drops, what you've collected, and a wishlist.": "NeedRoll listet die Beute dieses Dungeons auf: was jeder Boss fallen lässt, was Ihr schon gesammelt habt, und eine Wunschliste.",
  "Neutral": "Neutral",
  "New note": "Neue Notiz",
@@ -637,5 +636,9 @@
  "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "Ruhestein gebunden an: %s. Die Position ist unbekannt. Legt dort mit aktiviertem OpenMap erneut Euren Heimatort fest, um sie zu speichern.",
  "Your hearthstone's bind location is unavailable.": "Der Bindungsort Eures Ruhesteins ist nicht verfügbar.",
  "Lock the map window": "Kartenfenster sperren",
- "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "Titelleiste und untere Ecken verschieben die Fensterkarte nicht mehr und ändern ihre Größe nicht mehr, damit sie nicht versehentlich verschoben wird. Der Regler „Kartengröße“ skaliert sie weiterhin."
+ "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "Titelleiste und untere Ecken verschieben die Fensterkarte nicht mehr und ändern ihre Größe nicht mehr, damit sie nicht versehentlich verschoben wird. Der Regler „Kartengröße“ skaliert sie weiterhin.",
+ "Shift-click: open it in NeedRoll": "Umschalt-Klick: in NeedRoll öffnen",
+ "Shift-click: pick one and open it in NeedRoll": "Umschalt-Klick: einen auswählen und in NeedRoll öffnen",
+ "NeedRoll has this dungeon's quests: where each one starts, the questlines that lead to them and what they give.": "NeedRoll kennt die Quests dieses Dungeons: wo jede beginnt, welche Questreihen zu ihr führen und was sie als Belohnung gibt.",
+ "Open or close NeedRoll: dungeon and raid loot, quests and their questlines. Shift-click a dungeon on the map to open it there; NeedRoll's quest givers on the map open their quests in it.": "Öffnet oder schließt NeedRoll: Beute aus Dungeons und Schlachtzügen, Quests und ihre Questreihen. Umschalt-Klick auf einen Dungeon auf der Karte öffnet ihn dort; NeedRolls Questgeber auf der Karte öffnen ihre Quests darin."
 }

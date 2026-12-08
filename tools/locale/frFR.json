@@ -241,7 +241,6 @@
  "Minimap strength": "Intensité de la minicarte",
  "More": "Plus",
  "Moving about": "Déplacements",
- "NeedRoll lists dungeon quests too: open it and pick this dungeon.": "NeedRoll répertorie aussi les quêtes de donjon : ouvrez-le et choisissez ce donjon.",
  "NeedRoll lists this dungeon's loot: what every boss drops, what you've collected, and a wishlist.": "NeedRoll répertorie le butin de ce donjon : ce que lâche chaque boss, ce que vous avez obtenu, et une liste de souhaits.",
  "Neutral": "Neutre",
  "New note": "Nouvelle note",
@@ -637,5 +636,9 @@
  "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "Pierre de foyer liée à : %s. Position inconnue. Liez-la de nouveau là-bas avec OpenMap activé pour l'enregistrer.",
  "Your hearthstone's bind location is unavailable.": "L'emplacement de votre pierre de foyer n'est pas disponible.",
  "Lock the map window": "Verrouiller la fenêtre de la carte",
- "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "La barre de titre et les coins inférieurs de la carte fenêtrée ne la déplacent ni ne la redimensionnent plus, pour qu'elle ne bouge pas par accident. Le curseur de taille la met toujours à l'échelle."
+ "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "La barre de titre et les coins inférieurs de la carte fenêtrée ne la déplacent ni ne la redimensionnent plus, pour qu'elle ne bouge pas par accident. Le curseur de taille la met toujours à l'échelle.",
+ "Shift-click: open it in NeedRoll": "Maj-clic : l'ouvrir dans NeedRoll",
+ "Shift-click: pick one and open it in NeedRoll": "Maj-clic : en choisir un et l'ouvrir dans NeedRoll",
+ "NeedRoll has this dungeon's quests: where each one starts, the questlines that lead to them and what they give.": "NeedRoll contient les quêtes de ce donjon : où chacune commence, les suites de quêtes qui y mènent et ce qu'elles rapportent.",
+ "Open or close NeedRoll: dungeon and raid loot, quests and their questlines. Shift-click a dungeon on the map to open it there; NeedRoll's quest givers on the map open their quests in it.": "Ouvrir ou fermer NeedRoll : butin des donjons et raids, quêtes et leurs suites. Maj-clic sur un donjon de la carte pour l'y ouvrir ; les donneurs de quêtes de NeedRoll sur la carte y ouvrent leurs quêtes."
 }

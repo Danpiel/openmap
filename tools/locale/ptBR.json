@@ -243,7 +243,6 @@
  "Minimap strength": "Intensidade do minimapa",
  "More": "Mais",
  "Moving about": "Navegação",
- "NeedRoll lists dungeon quests too: open it and pick this dungeon.": "O NeedRoll também lista missões de masmorra: abra-o e escolha esta masmorra.",
  "NeedRoll lists this dungeon's loot: what every boss drops, what you've collected, and a wishlist.": "O NeedRoll lista o saque desta masmorra: o que cada chefe deixa cair, o que você já coletou e uma lista de desejos.",
  "Neutral": "Neutro",
  "New note": "Nova nota",
@@ -637,5 +636,9 @@
  "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "Pedra de Regresso vinculada a: %s. Posição desconhecida. Vincule-a lá de novo com o OpenMap ativado para registrá-la.",
  "Your hearthstone's bind location is unavailable.": "O local de vínculo da sua Pedra de Regresso não está disponível.",
  "Lock the map window": "Travar a janela do mapa",
- "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "A barra de título e os cantos inferiores do mapa em janela não o movem nem o redimensionam mais, para que ele não seja movido sem querer. O controle de tamanho ainda o redimensiona."
+ "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "A barra de título e os cantos inferiores do mapa em janela não o movem nem o redimensionam mais, para que ele não seja movido sem querer. O controle de tamanho ainda o redimensiona.",
+ "Shift-click: open it in NeedRoll": "Shift-clique: abrir no NeedRoll",
+ "Shift-click: pick one and open it in NeedRoll": "Shift-clique: escolher uma e abrir no NeedRoll",
+ "NeedRoll has this dungeon's quests: where each one starts, the questlines that lead to them and what they give.": "O NeedRoll tem as missões desta masmorra: onde cada uma começa, as sequências de missões que levam a elas e o que dão de recompensa.",
+ "Open or close NeedRoll: dungeon and raid loot, quests and their questlines. Shift-click a dungeon on the map to open it there; NeedRoll's quest givers on the map open their quests in it.": "Abre ou fecha o NeedRoll: saque de masmorras e raides, missões e suas sequências. Shift-clique numa masmorra no mapa para abri-la lá; os marcadores de missão do NeedRoll no mapa abrem suas missões nele."
 }

@@ -241,7 +241,6 @@
  "Minimap strength": "Доля мини-карты",
  "More": "Прочее",
  "Moving about": "Перемещение",
- "NeedRoll lists dungeon quests too: open it and pick this dungeon.": "В NeedRoll тоже есть задания подземелий: откройте его и выберите это подземелье.",
  "NeedRoll lists this dungeon's loot: what every boss drops, what you've collected, and a wishlist.": "В NeedRoll есть добыча этого подземелья: что падает с каждого босса, что у вас уже собрано, и список желаний.",
  "Neutral": "Нейтральный",
  "New note": "Новая заметка",
@@ -637,5 +636,9 @@
  "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "Камень возвращения привязан: %s. Место неизвестно. Привяжите его там снова с включённым OpenMap, чтобы его запомнить.",
  "Your hearthstone's bind location is unavailable.": "Место привязки камня возвращения недоступно.",
  "Lock the map window": "Закрепить окно карты",
- "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "Заголовок и нижние углы оконной карты больше не сдвигают её и не меняют её размер, чтобы она не сдвинулась случайно. Ползунок размера по-прежнему масштабирует её."
+ "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "Заголовок и нижние углы оконной карты больше не сдвигают её и не меняют её размер, чтобы она не сдвинулась случайно. Ползунок размера по-прежнему масштабирует её.",
+ "Shift-click: open it in NeedRoll": "Shift-щелчок: открыть в NeedRoll",
+ "Shift-click: pick one and open it in NeedRoll": "Shift-щелчок: выбрать и открыть в NeedRoll",
+ "NeedRoll has this dungeon's quests: where each one starts, the questlines that lead to them and what they give.": "В NeedRoll есть задания этого подземелья: где каждое начинается, какие цепочки заданий к нему ведут и какая награда.",
+ "Open or close NeedRoll: dungeon and raid loot, quests and their questlines. Shift-click a dungeon on the map to open it there; NeedRoll's quest givers on the map open their quests in it.": "Открыть или закрыть NeedRoll: добыча подземелий и рейдов, задания и их цепочки. Shift-щелчок по подземелью на карте открывает его там; щелчок по меткам заданий NeedRoll на карте открывает эти задания в нём."
 }

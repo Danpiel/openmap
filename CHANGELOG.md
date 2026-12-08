@@ -1,5 +1,24 @@
 # OpenMap changelog
 
+## Unreleased
+
+### New
+
+- **NeedRoll from the map**: Shift-click a dungeon's entrance to open that dungeon in NeedRoll (its quests,
+  questlines and loot); where several share an entrance (Scarlet Monastery), pick one first. A plain click
+  still opens its map. With NeedRoll on, the menu has a NeedRoll button that opens and closes its window,
+  and can be starred onto the map like the others. A dungeon's Quests tab, with NeedRoll as its source,
+  says what NeedRoll has and opens it at that dungeon.
+
+### Fixed
+
+- **NeedRoll's quest givers show on the map**: NeedRoll's world map markers (the "!" of dungeon quests to
+  pick up, the questline steps leading to them, library books and portals) and the dice that picks what
+  they show were drawn under OpenMap's map, out of sight. They're over it now, and over OpenMap's own
+  icons as Questie's quests are: hover one for NeedRoll's tooltip, click it to open the quest in NeedRoll.
+  As NeedRoll draws them, a zone's markers show once you're zoomed into it. With the OpenMap button in the
+  bottom-left corner (edge tabs off), its row starts past the dice.
+
 ## v0.8.17 (2026-12-05)
 
 ### New

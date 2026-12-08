@@ -1284,6 +1284,31 @@ local function NeedRollMap()
 	return not (type(settings) == "table" and settings.dungeonMap == "game")
 end
 mod.NeedRollMap = NeedRollMap
+local OpenNeedRoll              -- (with the side panel's tabs, below: the entrances open it too)
+
+-- NeedRoll's window: whether it's up (either of its looks), and opened or closed (the menu's NeedRoll,
+-- Panel.lua): through its addon compartment's call, which toggles it as its key and its minimap button do
+local function NeedRollWindow()
+	for _, name in ipairs({ "NeedRollFrame", "NeedRollNativeFrame" }) do
+		local f = _G[name]
+		if f and f.IsShown and f:IsShown() then return f end
+	end
+end
+-- (opened from the map: over the map window)
+local function RaiseNeedRoll()
+	local f = NeedRollWindow()
+	if f and f.Raise then f:Raise() end
+end
+function mod.HasNeedRoll() return NeedRoll() ~= nil end
+function mod.NeedRollShown() return NeedRollWindow() ~= nil end
+function mod.ToggleNeedRoll()
+	local toggle = _G.NeedRoll_OnCompartmentClick
+	if type(toggle) ~= "function" then toggle = NeedRoll() end
+	if not toggle then return end
+	local ok, err = pcall(toggle, "")
+	if not ok then geterrorhandler()(err) end
+	RaiseNeedRoll()
+end
 
 -- (in combat with the gamepad's UI the game's own map isn't changed by OpenMap: WorldMap.lua's
 -- mod.PadCombat; once a while, said why)
@@ -1428,6 +1453,9 @@ local function Enter(pin)
 	else
 		GameTooltip:AddLine(Gold(L["Click: pick one and open its map"]), 0.6, 0.6, 0.6)
 	end
+	if NeedRoll() then
+		GameTooltip:AddLine(Gold(one and L["Shift-click: open it in NeedRoll"] or L["Shift-click: pick one and open it in NeedRoll"]), 0.6, 0.6, 0.6)
+	end
 	GameTooltip:Show()
 end
 
@@ -1446,7 +1474,8 @@ local function Chooser()
 	chooser:Hide()
 end
 
-local function Choose(pin)
+-- (toNeedRoll: the one picked opens in NeedRoll, not its map here)
+local function Choose(pin, toNeedRoll)
 	if not chooser then Chooser() end
 	local w = 0
 	for i, inst in ipairs(pin.instances) do
@@ -1459,7 +1488,11 @@ local function Choose(pin)
 			row.name:SetPoint("LEFT", 6, 0)
 			row.level = Look:Font(row:CreateFontString(nil, "OVERLAY"), 13)
 			row.level:SetPoint("RIGHT", -6, 0)
-			row:SetScript("OnClick", function(self) Open(self.inst, chooser.pin) end)
+			row:SetScript("OnClick", function(self)
+				if not chooser.toNeedRoll then return Open(self.inst, chooser.pin) end
+				chooser:Hide()
+				OpenNeedRoll(nil, nil, nil, self.inst)
+			end)
 			chooser.rows[i] = row
 		end
 		row.inst = inst
@@ -1473,16 +1506,19 @@ local function Choose(pin)
 		w = math.max(w, (row.name:GetStringWidth() or 100) + (row.level:GetStringWidth() or 40) + 44)
 	end
 	for i = #pin.instances + 1, #chooser.rows do chooser.rows[i]:Hide() end
-	chooser.pin = pin
+	chooser.pin, chooser.toNeedRoll = pin, toNeedRoll
 	chooser:SetSize(math.max(200, w) + chooser.pad[1] + chooser.pad[3], #pin.instances * 24 + chooser.pad[2] + chooser.pad[4])
 	chooser:ClearAllPoints()
 	chooser:SetPoint("TOPLEFT", pin, "BOTTOMRIGHT", 2, 2)
 	chooser:Show()
 end
 
+-- Shift-click: the dungeon in NeedRoll (its quests, loot and map) instead of its map here
 local function Click(pin)
 	GameTooltip:Hide()
-	if #pin.instances == 1 then Open(pin.instances[1], pin) else Choose(pin) end
+	local toNeedRoll = IsShiftKeyDown() and NeedRoll() ~= nil
+	if #pin.instances > 1 then return Choose(pin, toNeedRoll) end
+	if toNeedRoll then OpenNeedRoll(nil, nil, nil, pin.instances[1]) else Open(pin.instances[1], pin) end
 end
 
 -- the range of levels under the icon: from its lowest to its highest (several at one entrance)
@@ -1866,33 +1902,28 @@ end
 -- through NeedRoll's own calls (NeedRoll_ShowLoot ...: its API.md) where it has them; else just opened
 -- (its /nr toggles: an open window is only brought up, not closed). The dungeon by its English name
 -- first (a wing's, "Scarlet Monastery - Library", is NeedRoll's "Scarlet Monastery: Library": it reads
--- past punctuation), then its instance map ID (a boss then opens the wing it's in), then a boss alone
-local function OpenNeedRoll(boss, what, quest)
+-- past punctuation), then its instance map ID (a boss then opens the wing it's in), then a boss alone.
+-- `inst`: another dungeon than the one shown (an entrance's, Shift-clicked on the world map)
+OpenNeedRoll = function(boss, what, quest, inst)
 	if quest then
 		local show = _G.NeedRoll_ShowQuest
 		if type(show) == "function" then
 			local ok, done = pcall(show, quest)
-			if ok and done then return end
+			if ok and done then return RaiseNeedRoll() end
 		end
 	end
 	local show = what == "map" and _G.NeedRoll_ShowMap or _G.NeedRoll_ShowLoot
-	if type(show) == "function" and view and view.inst then
-		local inst = view.inst
+	inst = inst or (view and view.inst)
+	if type(show) == "function" and inst then
 		local tries = { { inst[2], boss } }
 		if inst[1] > 0 then tries[#tries + 1] = { inst[1], boss } end
 		if boss then tries[#tries + 1] = { nil, boss } end
 		for _, t in ipairs(tries) do
 			local ok, done = pcall(show, t[1], t[2])
-			if ok and done then return end
+			if ok and done then return RaiseNeedRoll() end
 		end
 	end
-	for _, name in ipairs({ "NeedRollFrame", "NeedRollNativeFrame" }) do
-		local f = _G[name]
-		if f and f.IsShown and f:IsShown() then
-			if f.Raise then f:Raise() end
-			return
-		end
-	end
+	if NeedRollWindow() then return RaiseNeedRoll() end
 	local open = NeedRoll()
 	if open then pcall(open, "") end
 end
@@ -1956,7 +1987,7 @@ FillSide = function()
 				Text("|cff998866" .. L["Dungeon Journal has no page for this dungeon."] .. "|r")
 			end
 		elseif source == "needroll" then
-			Text(L["NeedRoll lists dungeon quests too: open it and pick this dungeon."])
+			Text(L["NeedRoll has this dungeon's quests: where each one starts, the questlines that lead to them and what they give."])
 			items[#items + 1] = { kind = "button", L["Open NeedRoll"], click = function() OpenNeedRoll() end }
 		elseif not Questie() then
 			Text("|cff998866" .. L["With Questie, Dungeon Journal or NeedRoll, this dungeon's quests are here."] .. "|r")

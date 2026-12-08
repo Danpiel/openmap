@@ -241,7 +241,6 @@
  "Minimap strength": "小地图强度",
  "More": "更多",
  "Moving about": "浏览地图",
- "NeedRoll lists dungeon quests too: open it and pick this dungeon.": "NeedRoll也列出了地下城任务：打开它并选择这个地下城。",
  "NeedRoll lists this dungeon's loot: what every boss drops, what you've collected, and a wishlist.": "NeedRoll列出了这个地下城的战利品：每个首领的掉落、你已收集的物品，以及心愿单。",
  "Neutral": "中立",
  "New note": "新批注",
@@ -637,5 +636,9 @@
  "Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it.": "炉石绑定于：%s。位置未知。请在启用 OpenMap 时到那里重新绑定以记录位置。",
  "Your hearthstone's bind location is unavailable.": "无法获取你的炉石绑定位置。",
  "Lock the map window": "锁定地图窗口",
- "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "窗口地图的标题栏和下方两角不再能移动或调整地图大小，以免误移。大小滑块仍可缩放地图。"
+ "The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it.": "窗口地图的标题栏和下方两角不再能移动或调整地图大小，以免误移。大小滑块仍可缩放地图。",
+ "Shift-click: open it in NeedRoll": "Shift-点击：在NeedRoll中打开",
+ "Shift-click: pick one and open it in NeedRoll": "Shift-点击：选择一个并在NeedRoll中打开",
+ "NeedRoll has this dungeon's quests: where each one starts, the questlines that lead to them and what they give.": "NeedRoll收录了这个地下城的任务：每个任务在哪里接、通往它的系列任务、奖励什么。",
+ "Open or close NeedRoll: dungeon and raid loot, quests and their questlines. Shift-click a dungeon on the map to open it there; NeedRoll's quest givers on the map open their quests in it.": "打开或关闭NeedRoll：地下城和团队副本的掉落、任务及其系列任务。在地图上Shift-点击一个地下城即可在NeedRoll中打开；点击地图上NeedRoll的任务标记会在其中打开对应任务。"
 }

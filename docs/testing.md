@@ -89,6 +89,18 @@ Write down anything odd, with `/openmap status` output, or use the map's own
   the old deferred click must not affect the new instance view.
 - [ ] With the filter off, enter an instance: existing behavior is unchanged. Outside,
   browse a dungeon map: the filter follows the player's location, not the map being viewed.
+- [ ] NeedRoll on the world map (a character with dungeon quests to pick up nearby: Westfall, the
+  Barrens): zoom into the zone. NeedRoll's "!" quest givers, its books and portals show over the map,
+  over OpenMap's own icons, and stay put on their spots as you zoom and drag; hover one: NeedRoll's
+  tooltip; click: NeedRoll opens on that quest over the map. Its dice is in the map's bottom-left
+  corner and cycles what they show. With "Buttons as edge tabs" off, the OpenMap button's row
+  starts past the dice. Into a fight with the map open: no blocked actions; as it ends the markers
+  are still over the map. A dungeon's map (and NeedRoll's own map inside a dungeon) as before.
+- [ ] Shift-click the Deadmines entrance: NeedRoll opens on The Deadmines (its quests in the left
+  list); a plain click still opens its map here. Shift-click Scarlet Monastery's: its wings to pick
+  from, the one picked opens in NeedRoll. The entrance's tooltip says so (without NeedRoll: no line).
+  The menu's NeedRoll (only with NeedRoll on) opens and closes its window; starred, it's on the map.
+  A dungeon's Quests tab (no Questie): its button opens that dungeon in NeedRoll.
 
 - [ ] Search box: type "gadg", click Gadgetzan → glides there with a marker. Type "deadm" → the Deadmines entrance.
 - [ ] Find me button: glides to you.
