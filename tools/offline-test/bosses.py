@@ -32,7 +32,7 @@ class Bosses(unittest.TestCase):
         places = ns.MapPlaces
         placed = json.loads((ROOT / "tools" / "map-dungeons" / "bosses.json").read_text(encoding="utf-8")) \
             if (ROOT / "tools" / "map-dungeons" / "bosses.json").exists() else {}
-        n = 0
+        n = looks = 0
         for key, bosses in ns.MapDungeonBosses.items():
             base = int(key[8:]) if isinstance(key, str) and key.startswith("minimap:") else key
             floors = ns.MapDungeonMinimap[base] if base != key else (ns.MapDungeonMaps[key] or ns.MapDungeonDrawn[key])
@@ -44,7 +44,12 @@ class Bosses(unittest.TestCase):
                 self.assertIn(name, listed, "%s: %s isn't one of its bosses" % (key, name))
                 self.assertTrue(1 <= p[1] <= len(floors), "%s: %s on floor %s of %d" % (key, name, p[1], len(floors)))
                 self.assertTrue(0 <= p[2] <= 1 and 0 <= p[3] <= 1, "%s: %s off its picture" % (key, name))
+                if p[4] is not None:
+                    self.assertTrue(p[4] > 0 and p[4] == int(p[4]), "%s: %s's look %r" % (key, name, p[4]))
+                    looks += 1
         self.assertGreater(n, 100, "fewer bosses placed than the journals alone give")
+        self.assertGreater(looks, 100, "fewer looks than the journals alone give")
+
 
 
 class InstanceHereTests(unittest.TestCase):
@@ -251,6 +256,40 @@ class InstanceHereTests(unittest.TestCase):
             OpenMap.Client = "Retail"
             assert(Find(36) == "Deadmines")
             assert(pins[1].displayID == false and pins[2].displayID == false)
+        """)
+
+    def test_boss_portraits_start_from_the_shipped_looks(self):
+        self.lua.execute("""
+            OpenMap.MapDungeonBosses = { [36] = {
+                ["Rhahk'Zor"] = { 1, .3, .5, 701 }, Sneed = { 1, .5, .5, 702 }, ["Miner Johnson"] = { 1, .6, .5 },
+            } }
+            C_EncounterJournal = {}
+            NIL_GLOBALS.EJ_GetEncounterInfoByIndex = true
+            function SetPortraitTextureFromCreatureDisplayID(texture, id) texture:SetTexture(id) end
+            ForeverDungeonJournalDB = { worldMapOverlay = false }
+            ForeverDungeonJournal_NS = {
+                OpenBossPage = function() error("opened the optional Journal") end,
+                DB = { Deadmines = { bosses = { { name = "Sneed", displayID = 902 } } } },
+                STATIC_DISPLAY_IDS = {},
+            }
+            local function Shown()
+                local got = {}
+                for _, pin in ipairs(OpenMapDungeonView.bossPins) do
+                    if pin:IsShown() then got[pin.name] = pin.displayID end
+                end
+                return got
+            end
+            assert(Find(36) == "Deadmines")
+            local got = Shown()
+            assert(got["Rhahk'Zor"] == 701, "the shipped look wasn't used")
+            assert(got.Sneed == 902, "the optional Journal's look didn't win over the shipped one")
+            assert(got["Miner Johnson"] == false, "a boss with no look got one")
+
+            ForeverDungeonJournal_NS = nil
+            OpenMap.Client = "Retail"
+            assert(Find(36) == "Deadmines")
+            got = Shown()
+            assert(got["Rhahk'Zor"] == false and got.Sneed == false, "a Forever look was shown on another client")
         """)
 
     def test_lfg_identifies_wing_before_indoor_text(self):

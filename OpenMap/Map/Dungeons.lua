@@ -2199,13 +2199,20 @@ local function PinTip(pin)
 	GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
 	GameTooltip:AddLine(("%d. %s"):format(pin.index, pin.name), 1, 0.82, 0)
 	if pin.mine then GameTooltip:AddLine(L["Placed by you (/openmap bosses)"], 0.6, 0.6, 0.6) end
-	if NeedRoll() then GameTooltip:AddLine(Gold(L["Click: see its loot in NeedRoll"]), 0.6, 0.6, 0.6) end
 	GameTooltip:Show()
 end
 
 local function BossPortraits(inst)
 	if ns.Client ~= "Forever" or type(SetPortraitTextureFromCreatureDisplayID) ~= "function" then return {} end
-	local portraits = mod.DungeonJournalBossDisplayIDs(inst) or {}
+	-- The looks shipped with the places (Data/Forever/DungeonBosses.lua: ones Forever's client has),
+	-- under any the optional Journal or the game's own journal gives.
+	local portraits = {}
+	for _, key in ipairs({ inst[1] ~= 0 and inst[1] or inst[2], InstKey(inst) }) do
+		for name, p in pairs(ns.MapDungeonBosses and ns.MapDungeonBosses[key] or {}) do
+			if Safe.Finite(p[4]) and p[4] > 0 then portraits[name] = p[4] end
+		end
+	end
+	for name, id in pairs(mod.DungeonJournalBossDisplayIDs(inst) or {}) do portraits[name] = id end
 	local journal = C_EncounterJournal
 	if inst[1] == 0 or not journal or type(EJ_GetEncounterInfoByIndex) ~= "function"
 		or type(EJ_GetCreatureInfo) ~= "function" then return portraits end

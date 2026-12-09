@@ -15,6 +15,11 @@
 #   3. retail's journal, the same way (only for floors the instance has: some of retail's maps of
 #      the old dungeons are newer ones).
 # A boss with neither is left out (its pin isn't drawn; the Bosses tab still lists it), and listed.
+# Each place also carries the boss's look, for the portrait on its pin, where one is known: looks.json
+# beside this script (per instance, a boss's CreatureDisplayInfoID set by hand, with where it came from),
+# else the first creature of the boss's journal entry (JournalEncounterCreature) in the same order of
+# journals; kept only where Forever's own CreatureDisplayInfo has that look (a journal's newer model of
+# an old boss often isn't: looks.json gives such a boss its old one).
 #
 # usage: python -P tools/map-dungeons/bosses.py <cache dir> [--import <OpenMap.lua SavedVariables>]
 #   (tables are fetched from wago.tools into the cache; --import adds the places made with the
@@ -30,6 +35,7 @@ TABLES = "5.5.4.70268"          # Mists of Pandaria Classic (build.py's)
 RETAIL = "12.1.5.70391"
 UA = {"User-Agent": "openmap-tools/1"}
 PLACED = os.path.join(HERE, "bosses.json")
+LOOKS = os.path.join(HERE, "looks.json")
 DATA = clients.data("forever")
 
 
@@ -123,6 +129,12 @@ def load_placed():
     return json.load(open(PLACED, encoding="utf-8"))
 
 
+def load_looks():
+    """{instance key: {boss: CreatureDisplayInfoID}} from looks.json"""
+    if not os.path.exists(LOOKS): return {}
+    return {k: {n: int(e["display"]) for n, e in v.items()} for k, v in json.load(open(LOOKS, encoding="utf-8")).items()}
+
+
 def save_placed(placed):
     out = {k: dict(sorted(v.items())) for k, v in sorted(placed.items(), key=lambda kv: (not kv[0].isdigit(), int(kv[0]) if kv[0].isdigit() else 0, kv[0]))}
     with open(PLACED, "w", encoding="utf-8", newline="\n") as fh:
@@ -132,14 +144,20 @@ def save_placed(placed):
 
 # ------------------------------------------------------------------ the journals
 def journal(cache, build, ui_of_tile):
-    """{uiMapID: {squashed name: (x, y)}} from a build's JournalEncounter"""
+    """{uiMapID: {squashed name: (x, y, look)}} from a build's JournalEncounter; the look is its first
+    creature's CreatureDisplayInfoID (JournalEncounterCreature), or None"""
+    looks = {}
+    for r in table(cache, "JournalEncounterCreature", build):
+        e, order = r["JournalEncounterID"], int(r["OrderIndex"] or 0)
+        if r["CreatureDisplayInfoID"] not in ("", "0") and (e not in looks or order < looks[e][0]):
+            looks[e] = (order, int(r["CreatureDisplayInfoID"]))
     out = {}
     for r in table(cache, "JournalEncounter", build):
         u = r["UiMapID"]
         if u in ("", "0"): continue
         x, y = float(r["Map_0"] or 0), float(r["Map_1"] or 0)
         if not (0 < x < 1 and 0 < y < 1): continue
-        out.setdefault(int(u), {})[squash(r["Name_lang"])] = (x, y)
+        out.setdefault(int(u), {})[squash(r["Name_lang"])] = (x, y, looks.get(r["ID"], (0, None))[1])
     return out
 
 
@@ -168,8 +186,19 @@ def main():
         if r["PhaseID"] == "0":
             ui_of_art.setdefault(r["UiMapArtID"], int(r["UiMapID"]))
     sources = [("MoP Classic's journal", journal(cache, TABLES, None)), ("retail's journal", journal(cache, RETAIL, None))]
+    # the looks Forever's client has (a journal's newer model of an old boss may not be among them)
+    forever_looks = {int(r["ID"]) for r in table(cache, "CreatureDisplayInfo", clients.CLIENTS["forever"]["build"])}
+
+    def look_of(name, uis):
+        """the boss's look from the first journal that has it on one of the floors' UiMaps"""
+        for _, j in sources:
+            for u in uis:
+                e = u and j.get(u, {}).get(squash(name))
+                if e and e[2]: return e[2]
 
     out, report, counts = {}, [], {"placed": 0, "MoP Classic's journal": 0, "retail's journal": 0, "none": 0}
+    looks = {"shown": 0, "unknown to Forever": []}
+    hand_looks, unused = load_looks(), []
     keys = sorted(set(bosses) | {k for k in floors if isinstance(k, str)} | {int(k) if k.isdigit() else k for k in placed},
                   key=lambda k: (isinstance(k, str), k))
     for key in keys:
@@ -182,13 +211,18 @@ def main():
         for name in hand:
             if name not in list_: list_ = list_ + [name]   # (one the game's list doesn't have: kept, so it's seen)
         got, missing = [], []
+        set_looks = hand_looks.get(str(base), {})
+        for name in set_looks:
+            if name not in list_: unused.append("%s (%s)" % (name, names.get(base, key)))
         for name in list_:
             p = hand.get(name)
+            look = set_looks.get(name)
             if p:
                 if not 1 <= p["floor"] <= len(fl):
                     report.append("  %s: %s's floor %d isn't one of its %d" % (names.get(key, key), name, p["floor"], len(fl)))
                     continue
-                got.append((name, p["floor"], p["x"], p["y"], p.get("source", "placed by hand")))
+                got.append((name, p["floor"], p["x"], p["y"], p.get("source", "placed by hand"),
+                            look or look_of(name, uis)))
                 counts["placed"] += 1
                 continue
             found = None
@@ -196,7 +230,7 @@ def main():
                 for i, u in enumerate(uis):
                     xy = u and j.get(u, {}).get(squash(name))
                     if xy:
-                        found = (name, i + 1, round(xy[0], 4), round(xy[1], 4), label)
+                        found = (name, i + 1, round(xy[0], 4), round(xy[1], 4), label, look or xy[2] or look_of(name, uis))
                         break
                 if found: break
             if found:
@@ -205,6 +239,12 @@ def main():
             else:
                 missing.append(name)
                 counts["none"] += 1
+        for i, g in enumerate(got):
+            if g[5] and g[5] not in forever_looks:
+                looks["unknown to Forever"].append("%s (%d)" % (g[0], g[5]))
+                got[i] = g[:5] + (None,)
+            elif g[5]:
+                looks["shown"] += 1
         if got: out[key] = got
         title = str(names.get(base, key)) + (" (minimap)" if base != key else "")
         report.append("  %-28s %2d of %2d placed%s" % (title[:28], len(got), len(list_),
@@ -213,12 +253,13 @@ def main():
     lines = [
         "-- Where each boss is on its dungeon's map: its floor (the index of the instance's floors in",
         "-- Data/DungeonMaps.lua, else Data/DungeonDrawn.lua) and its place on that floor's picture, 0..1",
-        "-- across and down (Map/Dungeons.lua's boss pins).",
-        "--   [instance mapID, or name for one the tables have no mapID for] = { [boss] = { floor, x, y }, ... }",
+        "-- across and down (Map/Dungeons.lua's boss pins), then its look where it's known (the portrait",
+        "-- on its pin: a CreatureDisplayInfoID Forever's client has).",
+        "--   [instance mapID, or name for one the tables have no mapID for] = { [boss] = { floor, x, y[, look] }, ... }",
         "--   [\"minimap:<mapID>\"] = the same, on its map built from the minimap pictures (Data/DungeonMinimap.lua)",
         "-- Generated by tools/map-dungeons/bosses.py from tools/map-dungeons/bosses.json (places set in",
-        "-- game or in its editor) and the journals of builds %s and %s (JournalEncounter);" % (TABLES, RETAIL),
-        "-- regenerate rather than edit.",
+        "-- game or in its editor), looks.json (looks set by hand) and the journals of builds %s" % TABLES,
+        "-- and %s (JournalEncounter, JournalEncounterCreature); regenerate rather than edit." % RETAIL,
         "",
         "local _, ns = ...",
         "",
@@ -227,8 +268,9 @@ def main():
     for key in sorted(out, key=lambda k: (isinstance(k, str), k)):
         base = int(key[8:]) if isinstance(key, str) and key.startswith("minimap:") else key
         lines.append("\t[%s] = { -- %s" % (key if isinstance(key, int) else lua_str(key), names.get(base, key)))
-        for name, floor, x, y, src in out[key]:
-            lines.append("\t\t[%s] = { %d, %.4f, %.4f }, -- %s" % (lua_str(name), floor, x, y, src))
+        for name, floor, x, y, src, look in out[key]:
+            lines.append("\t\t[%s] = { %d, %.4f, %.4f%s }, -- %s" % (lua_str(name), floor, x, y,
+                                                                    ", %d" % look if look else "", src))
         lines.append("\t},")
     lines.append("}")
     with open(os.path.join(DATA, "DungeonBosses.lua"), "w", encoding="utf-8", newline="\n") as fh:
@@ -236,6 +278,11 @@ def main():
     print("\n".join(report))
     print("bosses placed: %d by hand, %d from MoP Classic's journal, %d from retail's; %d not yet" % (
         counts["placed"], counts["MoP Classic's journal"], counts["retail's journal"], counts["none"]))
+    placed_n = sum(len(v) for v in out.values())
+    print("portraits: %d of %d placed bosses; looks Forever lacks (left out): %s" % (
+        looks["shown"], placed_n, ", ".join(looks["unknown to Forever"]) or "none"))
+    if unused:
+        print("looks.json names bosses its instances don't have: " + ", ".join(unused))
 
 
 if __name__ == "__main__":

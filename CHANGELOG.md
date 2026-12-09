@@ -9,6 +9,12 @@
   still opens its map. With NeedRoll on, the menu has a NeedRoll button that opens and closes its window,
   and can be starred onto the map like the others. A dungeon's Quests tab, with NeedRoll as its source,
   says what NeedRoll has and opens it at that dungeon.
+- **A boss's portrait on its marker**: every boss marker on a dungeon's map shows the boss's face, where
+  before most showed a skull. Old bosses the journal gives a newer model to have their classic one.
+- **Boss markers in more dungeons**: 80 more bosses are on their dungeon's map, among them every boss of
+  the Stockade, Shadowfang Keep, Scarlet Monastery, Zul'Farrak and Zul'Gurub, most of Scholomance, Stratholme
+  and the Sunken Temple, and the Forever dungeons Ruins of Lordaeron, City of Dalaran and the Hall of
+  Thanes; also Ragefire Chasm, Blackmaw Hold and Excavation Site: Wetlands.
 
 ### Fixed
 

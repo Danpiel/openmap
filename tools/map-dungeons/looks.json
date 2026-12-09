@@ -1,0 +1,484 @@
+{
+ "33": {
+  "Archmage Arugal": {
+   "display": 2353,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Baron Silverlaine": {
+   "display": 3222,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua): its classic look; the journal's newer model isn't in Forever's client"
+  },
+  "Commander Springvale": {
+   "display": 3223,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua): its classic look; the journal's newer model isn't in Forever's client"
+  },
+  "Fenrus the Devourer": {
+   "display": 2352,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Odo the Blindwatcher": {
+   "display": 522,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Razorclaw the Butcher": {
+   "display": 524,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Rethilgore": {
+   "display": 524,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Wolf Master Nandos": {
+   "display": 11179,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "34": {
+  "Bazil Thredd": {
+   "display": 1621,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Dextren Ward": {
+   "display": 2149,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Hamhock": {
+   "display": 3250,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Kam Deepfury": {
+   "display": 825,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Targorr the Dread": {
+   "display": 517,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "36": {
+  "Miner Johnson": {
+   "display": 556,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "47": {
+  "Charlga Razorflank": {
+   "display": 4642,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua): its classic look; the journal's newer model isn't in Forever's client"
+  },
+  "Roogug": {
+   "display": 6110,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua): its classic look; the journal's newer model isn't in Forever's client"
+  }
+ },
+ "48": {
+  "Baron Aquanis": {
+   "display": 110,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Ghamoo-ra": {
+   "display": 5027,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua): its classic look; the journal's newer model isn't in Forever's client"
+  },
+  "Lorgus Jett": {
+   "display": 12822,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "90": {
+  "Crowd Pummeler 9-60": {
+   "display": 6774,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua): its classic look; the journal's newer model isn't in Forever's client"
+  },
+  "Electrocutioner 6000": {
+   "display": 6915,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua): its classic look; the journal's newer model isn't in Forever's client"
+  },
+  "Mekgineer Thermaplugg": {
+   "display": 6980,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua): its classic look; the journal's newer model isn't in Forever's client"
+  },
+  "Viscous Fallout": {
+   "display": 5497,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua): its classic look; the journal's newer model isn't in Forever's client"
+  }
+ },
+ "109": {
+  "Atal'alarion": {
+   "display": 7873,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Dreamscythe": {
+   "display": 7553,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Hazzas": {
+   "display": 9584,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Morphaz": {
+   "display": 7975,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Weaver": {
+   "display": 6375,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "129": {
+  "Amnennar the Coldbringer": {
+   "display": 7971,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua): its classic look; the journal's newer model isn't in Forever's client"
+  },
+  "Glutton": {
+   "display": 7864,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua): its classic look; the journal's newer model isn't in Forever's client"
+  },
+  "Ragglesnout": {
+   "display": 11382,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "189": {
+  "Arcanist Doan": {
+   "display": 5266,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Bloodmage Thalnos": {
+   "display": 11396,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Herod": {
+   "display": 2041,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "High Inquisitor Fairbanks": {
+   "display": 2605,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "High Inquisitor Whitemane": {
+   "display": 2043,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Houndmaster Loksey": {
+   "display": 2040,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Interrogator Vishas": {
+   "display": 2044,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "209": {
+  "Nekrum Gutchewer": {
+   "display": 6690,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Shadowpriest Sezz'ziz": {
+   "display": 6441,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "229": {
+  "General Drakkisath": {
+   "display": 10115,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "The Beast": {
+   "display": 10193,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "War Master Voone": {
+   "display": 9733,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua): its classic look; the journal's newer model isn't in Forever's client"
+  },
+  "Warchief Rend Blackhand": {
+   "display": 9778,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "230": {
+  "Princess Moira Bronzebeard": {
+   "display": 8705,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "289": {
+  "Darkmaster Gandling": {
+   "display": 11070,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Doctor Theolen Krastinov": {
+   "display": 10901,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Instructor Malicia": {
+   "display": 11069,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Jandice Barov": {
+   "display": 11073,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Kirtonos": {
+   "display": 7534,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Lady Illucia Barov": {
+   "display": 11835,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Lord Alexei Barov": {
+   "display": 11072,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Lorekeeper Polkelt": {
+   "display": 11492,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Marduk Blackpool": {
+   "display": 10248,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Ras Frostwhisperer": {
+   "display": 7919,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Rattlegore": {
+   "display": 12073,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "The Ravenian": {
+   "display": 10433,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Vectus": {
+   "display": 2606,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "309": {
+  "Bloodlord Mandokir": {
+   "display": 11288,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua): its classic look; the journal's newer model isn't in Forever's client"
+  },
+  "Gahz'ranka": {
+   "display": 15288,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Hakkar": {
+   "display": 15295,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "High Priest Thekal": {
+   "display": 15216,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "High Priest Venoxis": {
+   "display": 15217,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua): its classic look; the journal's newer model isn't in Forever's client"
+  },
+  "High Priestess Arlokk": {
+   "display": 15218,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "High Priestess Jeklik": {
+   "display": 15219,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "High Priestess Mar'li": {
+   "display": 15220,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Jin'do the Hexxer": {
+   "display": 11311,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "329": {
+  "Archivist Galford": {
+   "display": 10544,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Balnazzar": {
+   "display": 10691,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua): its classic look; the journal's newer model isn't in Forever's client"
+  },
+  "Baron Rivendare": {
+   "display": 10729,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Cannon Master Willey": {
+   "display": 10674,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Malor the Zealous": {
+   "display": 10458,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Skul": {
+   "display": 2606,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Stonespine": {
+   "display": 7856,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "389": {
+  "Bazzalan": {
+   "display": 2007,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua)"
+  },
+  "Jergosh the Invoker": {
+   "display": 11429,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua)"
+  },
+  "Oggleflint": {
+   "display": 11611,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua)"
+  },
+  "Taragaman the Hungerer": {
+   "display": 7970,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua)"
+  }
+ },
+ "429": {
+  "Lethtendris": {
+   "display": 14378,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua): its classic look; the journal's newer model isn't in Forever's client"
+  },
+  "Pusillin": {
+   "display": 7552,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Tsu'zee": {
+   "display": 11250,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "531": {
+  "Twin Emperors": {
+   "display": 15778,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "2959": {
+  "Arcane Anomaly": {
+   "display": 129891,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Atrexis the Grave Knight": {
+   "display": 145787,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Fel Ancient": {
+   "display": 129894,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Lyn the Ignored": {
+   "display": 130235,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Mana Devourer": {
+   "display": 129895,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Shade of the Archmage": {
+   "display": 130061,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Unstable Sentinel": {
+   "display": 129954,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "2974": {
+  "Blackmaw Behemoth": {
+   "display": 130436,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua)"
+  },
+  "Bonesnout the Unbroken": {
+   "display": 130427,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua)"
+  },
+  "Elder Shaman Bloodmane": {
+   "display": 130440,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua)"
+  },
+  "Impaan the Imprisoner": {
+   "display": 130432,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua)"
+  },
+  "Unbound Spirit": {
+   "display": 131644,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua)"
+  },
+  "Varrox Bleakhoof": {
+   "display": 130447,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua)"
+  },
+  "Withermaw": {
+   "display": 140708,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua)"
+  }
+ },
+ "2998": {
+  "Relic Guardian": {
+   "display": 144224,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua)"
+  },
+  "Saltspine": {
+   "display": 144209,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua)"
+  },
+  "Shadetooth": {
+   "display": 144210,
+   "source": "NeedRoll's display ID (v2.4.1, Data/Bosses.lua)"
+  }
+ },
+ "2999": {
+  "Bjork": {
+   "display": 144170,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Rath'mael": {
+   "display": 144175,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "The Abandoned": {
+   "display": 138667,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "The Butcher": {
+   "display": 144188,
+   "source": "NeedRoll's display ID for The Baron (v2.4.1)"
+  },
+  "Viktor the Vile": {
+   "display": 139455,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Witherfang": {
+   "display": 144189,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ },
+ "3065": {
+  "Durgen Dirgehammer": {
+   "display": 142837,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Faldrim Anvilmar": {
+   "display": 142826,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Infurnus": {
+   "display": 1070,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  },
+  "Plunder": {
+   "display": 142840,
+   "source": "NeedRoll's display ID (v2.4.1)"
+  }
+ }
+}

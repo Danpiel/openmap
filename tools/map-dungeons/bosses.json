@@ -1,10 +1,616 @@
 {
+ "33": {
+  "Archmage Arugal": {
+   "floor": 6,
+   "x": 0.682,
+   "y": 0.332,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Fenrus the Devourer": {
+   "floor": 4,
+   "x": 0.543,
+   "y": 0.535,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Odo the Blindwatcher": {
+   "floor": 7,
+   "x": 0.596,
+   "y": 0.83,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Razorclaw the Butcher": {
+   "floor": 2,
+   "x": 0.484,
+   "y": 0.262,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Rethilgore": {
+   "floor": 1,
+   "x": 0.667,
+   "y": 0.72,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Wolf Master Nandos": {
+   "floor": 6,
+   "x": 0.56,
+   "y": 0.63,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  }
+ },
+ "34": {
+  "Bazil Thredd": {
+   "floor": 1,
+   "x": 0.86,
+   "y": 0.515,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Dextren Ward": {
+   "floor": 1,
+   "x": 0.217,
+   "y": 0.262,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Hamhock": {
+   "floor": 1,
+   "x": 0.782,
+   "y": 0.457,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Kam Deepfury": {
+   "floor": 1,
+   "x": 0.625,
+   "y": 0.292,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Targorr the Dread": {
+   "floor": 1,
+   "x": 0.5,
+   "y": 0.211,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  }
+ },
+ "36": {
+  "Miner Johnson": {
+   "floor": 1,
+   "x": 0.516,
+   "y": 0.501,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  }
+ },
  "47": {
   "Roogug": {
    "floor": 1,
    "x": 0.4271,
    "y": 0.563,
    "source": "a player's report (#318, 2026-11-16): moved to the middle of the dungeon, past the rope bridge; the report's circle on the floor"
+  }
+ },
+ "48": {
+  "Baron Aquanis": {
+   "floor": 2,
+   "x": 0.45,
+   "y": 0.771,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Lorgus Jett": {
+   "floor": 1,
+   "x": 0.614,
+   "y": 0.636,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  }
+ },
+ "109": {
+  "Atal'alarion": {
+   "floor": 1,
+   "x": 0.502,
+   "y": 0.457,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Dreamscythe": {
+   "floor": 1,
+   "x": 0.552,
+   "y": 0.9,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Hazzas": {
+   "floor": 1,
+   "x": 0.501,
+   "y": 0.902,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Morphaz": {
+   "floor": 1,
+   "x": 0.523,
+   "y": 0.831,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Weaver": {
+   "floor": 1,
+   "x": 0.472,
+   "y": 0.836,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  }
+ },
+ "129": {
+  "Ragglesnout": {
+   "floor": 1,
+   "x": 0.527,
+   "y": 0.708,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  }
+ },
+ "189": {
+  "Arcanist Doan": {
+   "floor": 2,
+   "x": 0.833,
+   "y": 0.743,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Bloodmage Thalnos": {
+   "floor": 1,
+   "x": 0.243,
+   "y": 0.56,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Herod": {
+   "floor": 3,
+   "x": 0.785,
+   "y": 0.106,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "High Inquisitor Fairbanks": {
+   "floor": 4,
+   "x": 0.554,
+   "y": 0.249,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "High Inquisitor Whitemane": {
+   "floor": 4,
+   "x": 0.491,
+   "y": 0.165,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Houndmaster Loksey": {
+   "floor": 2,
+   "x": 0.293,
+   "y": 0.841,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Interrogator Vishas": {
+   "floor": 1,
+   "x": 0.721,
+   "y": 0.594,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  }
+ },
+ "209": {
+  "Nekrum Gutchewer": {
+   "floor": 1,
+   "x": 0.332,
+   "y": 0.218,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Shadowpriest Sezz'ziz": {
+   "floor": 1,
+   "x": 0.338,
+   "y": 0.138,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  }
+ },
+ "229": {
+  "General Drakkisath": {
+   "floor": 7,
+   "x": 0.348,
+   "y": 0.495,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "The Beast": {
+   "floor": 7,
+   "x": 0.644,
+   "y": 0.313,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Warchief Rend Blackhand": {
+   "floor": 7,
+   "x": 0.486,
+   "y": 0.253,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  }
+ },
+ "230": {
+  "Princess Moira Bronzebeard": {
+   "floor": 2,
+   "x": 0.94,
+   "y": 0.086,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  }
+ },
+ "289": {
+  "Darkmaster Gandling": {
+   "floor": 4,
+   "x": 0.673,
+   "y": 0.303,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Doctor Theolen Krastinov": {
+   "floor": 3,
+   "x": 0.89,
+   "y": 0.461,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Instructor Malicia": {
+   "floor": 3,
+   "x": 0.73,
+   "y": 0.705,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Jandice Barov": {
+   "floor": 3,
+   "x": 0.541,
+   "y": 0.145,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Kirtonos": {
+   "floor": 2,
+   "x": 0.495,
+   "y": 0.105,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Lady Illucia Barov": {
+   "floor": 4,
+   "x": 0.673,
+   "y": 0.151,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Lord Alexei Barov": {
+   "floor": 4,
+   "x": 0.792,
+   "y": 0.298,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Lorekeeper Polkelt": {
+   "floor": 3,
+   "x": 0.724,
+   "y": 0.221,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Marduk Blackpool": {
+   "floor": 2,
+   "x": 0.4436,
+   "y": 0.6386,
+   "source": "AzerothCore's spawn point (creature.sql, npc 10433), put on the map through MoP Classic's UiMapAssignment (this way the journal's own bosses land within ~0.03); floor 2: the only floor whose drawing has a room there (the Viewing Room)"
+  },
+  "Ras Frostwhisperer": {
+   "floor": 4,
+   "x": 0.404,
+   "y": 0.813,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Rattlegore": {
+   "floor": 3,
+   "x": 0.316,
+   "y": 0.646,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "The Ravenian": {
+   "floor": 4,
+   "x": 0.677,
+   "y": 0.484,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Vectus": {
+   "floor": 2,
+   "x": 0.4825,
+   "y": 0.662,
+   "source": "AzerothCore's spawn point (creature.sql, npc 10432), put on the map through MoP Classic's UiMapAssignment (this way the journal's own bosses land within ~0.03); floor 2: the only floor whose drawing has a room there (the Viewing Room)"
+  }
+ },
+ "309": {
+  "Edge of Madness": {
+   "floor": 1,
+   "x": 0.597,
+   "y": 0.461,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs); Gri'lek's pin: the four it can be are summoned at the same altar"
+  },
+  "Gahz'ranka": {
+   "floor": 1,
+   "x": 0.541,
+   "y": 0.317,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Hakkar": {
+   "floor": 1,
+   "x": 0.498,
+   "y": 0.395,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "High Priest Thekal": {
+   "floor": 1,
+   "x": 0.637,
+   "y": 0.327,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "High Priestess Arlokk": {
+   "floor": 1,
+   "x": 0.475,
+   "y": 0.205,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "High Priestess Jeklik": {
+   "floor": 1,
+   "x": 0.365,
+   "y": 0.716,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "High Priestess Mar'li": {
+   "floor": 1,
+   "x": 0.451,
+   "y": 0.739,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Jin'do the Hexxer": {
+   "floor": 1,
+   "x": 0.315,
+   "y": 0.246,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  }
+ },
+ "329": {
+  "Archivist Galford": {
+   "floor": 1,
+   "x": 0.271,
+   "y": 0.747,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Baron Rivendare": {
+   "floor": 2,
+   "x": 0.39,
+   "y": 0.202,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Cannon Master Willey": {
+   "floor": 1,
+   "x": 0.041,
+   "y": 0.507,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Malor the Zealous": {
+   "floor": 1,
+   "x": 0.297,
+   "y": 0.406,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Skul": {
+   "floor": 1,
+   "x": 0.804,
+   "y": 0.438,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Stonespine": {
+   "floor": 2,
+   "x": 0.662,
+   "y": 0.508,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  }
+ },
+ "389": {
+  "Bazzalan": {
+   "floor": 1,
+   "x": 0.408,
+   "y": 0.853,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard art"
+  },
+  "Jergosh the Invoker": {
+   "floor": 1,
+   "x": 0.342,
+   "y": 0.814,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard art"
+  },
+  "Oggleflint": {
+   "floor": 1,
+   "x": 0.566,
+   "y": 0.384,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard art"
+  },
+  "Taragaman the Hungerer": {
+   "floor": 1,
+   "x": 0.41,
+   "y": 0.577,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard art"
+  }
+ },
+ "429": {
+  "Pusillin": {
+   "floor": 5,
+   "x": 0.885,
+   "y": 0.38,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  },
+  "Tsu'zee": {
+   "floor": 4,
+   "x": 0.344,
+   "y": 0.473,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  }
+ },
+ "531": {
+  "Twin Emperors": {
+   "floor": 1,
+   "x": 0.605,
+   "y": 0.698,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same Blizzard map (its tiles' file IDs)"
+  }
+ },
+ "2959": {
+  "Arcane Anomaly": {
+   "floor": 1,
+   "x": 0.524,
+   "y": 0.841,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same drawing"
+  },
+  "Atrexis the Grave Knight": {
+   "floor": 2,
+   "x": 0.546,
+   "y": 0.511,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same drawing"
+  },
+  "Fel Ancient": {
+   "floor": 1,
+   "x": 0.515,
+   "y": 0.551,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same drawing"
+  },
+  "Lyn the Ignored": {
+   "floor": 2,
+   "x": 0.689,
+   "y": 0.17,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same drawing"
+  },
+  "Mana Devourer": {
+   "floor": 1,
+   "x": 0.411,
+   "y": 0.744,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same drawing"
+  },
+  "Shade of the Archmage": {
+   "floor": 1,
+   "x": 0.524,
+   "y": 0.207,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same drawing"
+  },
+  "Unstable Sentinel": {
+   "floor": 1,
+   "x": 0.615,
+   "y": 0.413,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same drawing"
+  }
+ },
+ "2974": {
+  "Blackmaw Behemoth": {
+   "floor": 5,
+   "x": 0.57,
+   "y": 0.354,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua; placed in game by its author), on the same drawing"
+  },
+  "Bonesnout the Unbroken": {
+   "floor": 1,
+   "x": 0.76,
+   "y": 0.51,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua): Bonesnout's Thicket, named on the drawing"
+  },
+  "Elder Shaman Bloodmane": {
+   "floor": 4,
+   "x": 0.448,
+   "y": 0.374,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua; placed in game by its author), on the same drawing"
+  },
+  "Impaan the Imprisoner": {
+   "floor": 1,
+   "x": 0.39,
+   "y": 0.682,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua; placed in game by its author), on the same drawing"
+  },
+  "Unbound Spirit": {
+   "floor": 3,
+   "x": 0.596,
+   "y": 0.366,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua; placed in game by its author), on the same drawing"
+  },
+  "Varrox Bleakhoof": {
+   "floor": 6,
+   "x": 0.642,
+   "y": 0.59,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua; placed in game by its author), on the same drawing"
+  },
+  "Withermaw": {
+   "floor": 2,
+   "x": 0.657,
+   "y": 0.272,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua; placed in game by its author), on the same drawing"
+  }
+ },
+ "2998": {
+  "Relic Guardian": {
+   "floor": 1,
+   "x": 0.358,
+   "y": 0.672,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on its own version of the drawing: carried over by the landmarks round it (the ring at the Site of the Guardian)"
+  },
+  "Saltspine": {
+   "floor": 1,
+   "x": 0.56,
+   "y": 0.41,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on its own version of the drawing: carried over by the landmarks round it (open water among the Lost Marsh's islets)"
+  },
+  "Shadetooth": {
+   "floor": 1,
+   "x": 0.425,
+   "y": 0.475,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on its own version of the drawing: carried over by the landmarks round it (where the road from Stalker's Thicket meets the marsh; he walks it west)"
+  }
+ },
+ "2999": {
+  "Bjork": {
+   "floor": 1,
+   "x": 0.387,
+   "y": 0.239,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same drawing"
+  },
+  "Rath'mael": {
+   "floor": 1,
+   "x": 0.494,
+   "y": 0.588,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same drawing"
+  },
+  "The Abandoned": {
+   "floor": 1,
+   "x": 0.408,
+   "y": 0.529,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same drawing"
+  },
+  "The Butcher": {
+   "floor": 1,
+   "x": 0.602,
+   "y": 0.703,
+   "source": "NeedRoll's map pin for The Baron (v2.4.1, Data/Maps.lua), on the same drawing; the game's encounter The Butcher is the NPC The Baron (npc 250660): Wowhead's Ruins of Lordaeron guide lists The Baron among its bosses"
+  },
+  "Viktor the Vile": {
+   "floor": 1,
+   "x": 0.383,
+   "y": 0.665,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same drawing"
+  },
+  "Witherfang": {
+   "floor": 1,
+   "x": 0.706,
+   "y": 0.355,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same drawing"
+  }
+ },
+ "3065": {
+  "Durgen Dirgehammer": {
+   "floor": 1,
+   "x": 0.512,
+   "y": 0.18,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same drawing"
+  },
+  "Faldrim Anvilmar": {
+   "floor": 1,
+   "x": 0.509,
+   "y": 0.663,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same drawing"
+  },
+  "Infurnus": {
+   "floor": 1,
+   "x": 0.742,
+   "y": 0.483,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same drawing; NeedRoll's Magmatus: the second of the same four bosses, the others named alike"
+  },
+  "Plunder": {
+   "floor": 1,
+   "x": 0.509,
+   "y": 0.508,
+   "source": "NeedRoll's map pin (v2.4.1, Data/Maps.lua), on the same drawing"
   }
  }
 }
