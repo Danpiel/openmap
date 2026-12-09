@@ -1284,6 +1284,17 @@ local function NeedRollMap()
 	return not (type(settings) == "table" and settings.dungeonMap == "game")
 end
 mod.NeedRollMap = NeedRollMap
+-- NeedRoll's map of the dungeon you're in, up over the game's: its layer on the map's scroll frame (the one with
+-- .pane, Compat.lua), shown from its own OnShow hook as the map opens. Set to its map, NeedRoll still draws none
+-- where it can't tell which floor you're on (Stratholme: the game gives no map for you there), and the map
+-- opened on the bare world, a fight leaving no way into the dungeon's map
+local function NeedRollDrawsHere()
+	if not (NeedRollMap() and sc) then return false end
+	for _, f in ipairs({ sc:GetChildren() }) do
+		if f.pane and f.clip and f.canvas and f:IsShown() then return true end
+	end
+	return false
+end
 local OpenNeedRoll              -- (with the side panel's tabs, below: the entrances open it too)
 
 -- NeedRoll's window: whether it's up (either of its looks), and opened or closed (the menu's NeedRoll,
@@ -2811,7 +2822,8 @@ function mod:SetupDungeons(worldMap)
 			-- (Dungeon Journal shows its own map of the dungeon you're in, its bosses on it: OpenMap's isn't put
 			-- over it as the map opens there, #302. An entrance clicked on the world map still opens OpenMap's)
 			local sharedInstance = ns.Client == "Forever" and WING_LFG[inst[1]] ~= nil
-			if NeedRollMap() or mod.DungeonJournalHandlesMap(inst, record, sharedInstance) then return end   -- (NeedRoll's own map: #267)
+			-- (NeedRoll's own map, #267, where it drew one: its hook ran as the map opened, before this)
+			if NeedRollDrawsHere() or mod.DungeonJournalHandlesMap(inst, record, sharedInstance) then return end
 			local id = DungeonMap(inst)
 			if not id then OpenView(inst, nil) elseif map:GetMapID() ~= id then S.OpenMap(id) end
 		end)

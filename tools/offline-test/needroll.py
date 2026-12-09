@@ -5,7 +5,8 @@ the dice that picks what they show and its own pin on layers of its own over Bli
 up: under the stitched art. Compat.lua lifts them over the art and OpenMap's icons in NeedRoll's own order, leaves
 its dungeon map alone, waits out combat and gives NeedRoll its levels back as the stitched map goes. A dungeon's
 entrance Shift-clicked opens that dungeon in NeedRoll (Dungeons.lua), and the menu has NeedRoll's window
-(Panel.lua). The real thing needs the game: docs/testing.md.
+(Panel.lua). The map opened in a dungeon is left to NeedRoll only where its map of it is up; else OpenMap's
+opens (Dungeons.lua). The real thing needs the game: docs/testing.md.
 """
 from pathlib import Path
 import re
@@ -190,6 +191,43 @@ class EntranceTests(unittest.TestCase):
     def test_unknown_to_needroll_just_opens_it(self):
         self.lua.execute("OpenNeedRoll(nil, nil, nil, { 0, 'Somewhere New' })")
         self.assertEqual(list(self.lua.eval("calls").values()), ["Somewhere New", "toggle"])
+
+
+class InsideTests(unittest.TestCase):
+    """The map opened in a dungeon: left to NeedRoll only where its map of it is up (Stratholme: none)."""
+
+    def setUp(self):
+        from lupa.lua51 import LuaRuntime
+        self.lua = LuaRuntime(unpack_returned_tuples=True)
+        self.lua.execute(STUBS)
+        self.lua.execute("needRollMap = true function NeedRollMap() return needRollMap end")
+        # (made global here: a chunk's locals end with it)
+        found = chunk(DUNGEONS, r"\nlocal function NeedRollDrawsHere\(\)\n.*?\nend\n")
+        self.lua.execute(found.replace("local function", "function", 1))
+
+    def drawn(self):
+        return self.lua.eval("NeedRollDrawsHere()")
+
+    def test_left_to_needroll_with_its_map_up(self):
+        self.assertTrue(self.drawn())
+
+    def test_its_map_down_here(self):
+        self.lua.execute("overlay.shown = false")
+        self.assertFalse(self.drawn())
+
+    def test_its_map_never_made(self):
+        # (only its markers' and pin's layers: none of a dungeon, as in Stratholme)
+        self.lua.execute("overlay.pane = nil")
+        self.assertFalse(self.drawn())
+
+    def test_set_to_the_games_map(self):
+        self.lua.execute("needRollMap = false")
+        self.assertFalse(self.drawn())
+
+    def test_the_map_opened_inside_asks_whether_it_is_up(self):
+        inside = chunk(DUNGEONS, r"\n\t\t\tlocal inst, record = InstanceHere\(\)\n.*?\n\t\tend\)\n")
+        self.assertIn("if NeedRollDrawsHere() or mod.DungeonJournalHandlesMap(", inside)
+        self.assertNotIn("NeedRollMap()", inside)
 
 
 if __name__ == "__main__":

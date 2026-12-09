@@ -18,6 +18,11 @@
   icons as Questie's quests are: hover one for NeedRoll's tooltip, click it to open the quest in NeedRoll.
   As NeedRoll draws them, a zone's markers show once you're zoomed into it. With the OpenMap button in the
   bottom-left corner (edge tabs off), its row starts past the dice.
+- **A dungeon's map with NeedRoll, where NeedRoll draws none**: with NeedRoll's own dungeon maps on (its Map
+  in dungeons), OpenMap left the map opened in a dungeon to NeedRoll, and where NeedRoll drew none
+  (Stratholme, where the game doesn't say which floor you're on) the map opened on the world, with no way
+  into the dungeon's map in a fight. OpenMap's map of the dungeon opens there now, as it does without
+  NeedRoll; where NeedRoll draws its map, it's left to NeedRoll as before.
 
 ## v0.8.17 (2026-12-05)
 
