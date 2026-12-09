@@ -12,6 +12,8 @@
 
 ### Fixed
 
+- **The Sunken Temple's entrance** is on the temple in the middle of the lake, where the game's own map
+  puts it, not on the island north-east of it.
 - **NeedRoll's quest givers show on the map**: NeedRoll's world map markers (the "!" of dungeon quests to
   pick up, the questline steps leading to them, library books and portals) and the dice that picks what
   they show were drawn under OpenMap's map, out of sight. They're over it now, and over OpenMap's own

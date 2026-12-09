@@ -181,6 +181,10 @@ ENTRANCES = {
     "Blackmaw Hold": [("map", 1447, 38.6, 33.2)],               # Azshara
     # https://consolepcgaming.com/wow-forever-shapers-terrace-entrance-guide/
     "Shaper's Terrace": [("map", 1449, 48.1, 6.1)],             # Un'Goro Crater
+    # The temple in the middle of the lake, where the game's own map point for it is (AreaPOI 1013,
+    # "Temple of Atal'Hakkar", build 1.60.1.70245): the Map table's ghost return is out on an island
+    # north-east of it, where players don't find the way in (a player's report, 2026-12-08).
+    "Sunken Temple": [("map", 1435, 70.0, 52.9)],               # Swamp of Sorrows
 }
 
 def levels(mapID, name, raid):

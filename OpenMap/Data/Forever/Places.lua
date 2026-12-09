@@ -26,7 +26,7 @@ ns.MapPlaces = {
 		{ 1, 4249.1, 748.4, { { 48, "Blackfathom Deeps", false, 24, 32 } } },
 		{ 0, -6060.2, -2955.0, { { 70, "Uldaman", false, 41, 51 } } },
 		{ 0, -5162.7, 931.6, { { 90, "Gnomeregan", false, 29, 38 } } },
-		{ 0, -10170.1, -3996.0, { { 109, "Sunken Temple", false, 50, 60 } } },
+		{ nil, 0.700, 0.529, { { 109, "Sunken Temple", false, 50, 60 } }, map = 1435 },
 		{ 1, -4662.9, -2535.9, { { 129, "Razorfen Downs", false, 37, 46 } } },
 		{ 0, 2892.2, -811.3, { { 189, "Scarlet Monastery - Graveyard", false, 30, 38 }, { 189, "Scarlet Monastery - Library", false, 33, 41 }, { 189, "Scarlet Monastery - Armory", false, 36, 44 }, { 189, "Scarlet Monastery - Cathedral", false, 38, 46 } } },
 		{ 1, -6790.6, -2891.3, { { 209, "Zul'Farrak", false, 44, 54 } } },
