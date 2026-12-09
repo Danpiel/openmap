@@ -4,6 +4,7 @@
 #                             routes, the ways into other maps (Map, GroupFinderActivity, LFGDungeons, ContentTuning,
 #                             DungeonEncounter, TaxiNodes, TaxiPath, TaxiPathNode; retail's entrances: JournalInstanceEntrance,
 #                             JournalInstance)
+#   OpenMap/Data/<client>/BossNames.lua   those bosses' names in the client's other languages (DungeonEncounter)
 # The tables are fetched as CSV from wago.tools into a cache folder. A client with a world of its own
 # (Data/<client>/World.lua, tools/map-data/world.py: run that first) keeps only the places on it.
 # usage: python -P tools/map-data/build.py <cache dir> [build]
@@ -17,10 +18,12 @@ cache = sys.argv[1]
 BUILD = sys.argv[2] if len(sys.argv) > 2 else clients.BUILD
 os.makedirs(cache, exist_ok=True)
 
-def table(name, build=BUILD):
-    p = os.path.join(cache, "%s-%s.csv" % (name, build))
+def table(name, build=BUILD, locale=None):
+    """a table's rows; locale: its text in that language (deDE, ruRU, ...) instead of English"""
+    p = os.path.join(cache, "%s-%s%s.csv" % (name, build, "-" + locale if locale else ""))
     if not os.path.exists(p) or os.path.getsize(p) < 100:
-        req = urllib.request.Request("https://wago.tools/db2/%s/csv?build=%s" % (name, build), headers={"User-Agent": "openmap-data/1"})
+        req = urllib.request.Request("https://wago.tools/db2/%s/csv?build=%s%s" % (name, build, "&locale=" + locale if locale else ""),
+                                     headers={"User-Agent": "openmap-data/1"})
         open(p, "wb").write(urllib.request.urlopen(req, timeout=60).read())
         time.sleep(0.2)
     return list(csv.DictReader(open(p, encoding="utf-8")))
@@ -270,11 +273,27 @@ def boss_lists(rows):
 
 wanted = {e["id"] for e in inst + unplaced}
 bosses = {m: b for m, b in boss_lists(table("DungeonEncounter")).items() if m in wanted}
+boss_build = {m: BUILD for m in bosses}
 
 missing_bosses = forever_ids - bosses.keys()
 if missing_bosses:
     bosses.update({m: b for m, b in boss_lists(table("DungeonEncounter", FOREVER_INSTANCE_BUILD)).items()
                    if m in missing_bosses})
+    boss_build.update({m: FOREVER_INSTANCE_BUILD for m in bosses if m not in boss_build})
+
+# the same bosses' names in the client's other languages: the same DungeonEncounter rows, by ID, of the build
+# each list came from; only names that differ from the English one
+LOCALES = ("deDE", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR", "ruRU", "zhCN", "zhTW")
+boss_names = {}
+for loc in LOCALES:
+    got = {}
+    for build in sorted(set(boss_build.values())):
+        name_of = {r["ID"]: r["Name_lang"] for r in table("DungeonEncounter", build, loc)}
+        for r in sorted(table("DungeonEncounter", build), key=lambda r: (int(r["MapID"]), int(r["OrderIndex"]))):
+            m, en, there = int(r["MapID"]), r["Name_lang"], name_of.get(r["ID"], "").strip()
+            if boss_build.get(m) != build or en not in bosses[m] or not there or there == en: continue
+            got.setdefault(m, {}).setdefault(en, there)
+    if got: boss_names[loc] = got
 groups = []           # entrances within 250 yards (a spot on a zone's map: 1% of it) share a pin (Blackrock Mountain ...)
 def near(g, i):
     if g["cont"] != i["cont"] or g.get("map") != i.get("map"): return False
@@ -457,6 +476,21 @@ with open(os.path.join(DATA, "Places.lua"), "w", encoding="utf-8", newline="\n")
     f.write("\t},\n\tways = {\n")
     for w in ways: f.write("\t\t{ %d, %d, %s, %d, %.1f, %.1f },\n" % (w[0], w[1], lua_str(w[2]), w[3], w[4], w[5]))
     f.write("\t},\n}\n")
+with open(os.path.join(DATA, "BossNames.lua"), "w", encoding="utf-8", newline="\n") as f:
+    f.write("-- The bosses of Places.lua in the client's other languages, as its tables name them (DungeonEncounter):\n")
+    f.write("--   ns.MapBossNames[mapID][English name] = the name in the player's language (only names that differ;\n")
+    f.write("--   only the player's language is built). The English names stay the keys everywhere else.\n")
+    if forever_ids:
+        f.write("--   Lists that come from build %s take their names from it too\n" % FOREVER_INSTANCE_BUILD)
+    f.write(HEADER + "local names = {\n")
+    for loc in sorted(boss_names):
+        f.write("\t%s = function() return {\n" % loc)
+        for m in sorted(boss_names[loc]):
+            f.write("\t\t[%d] = { %s },\n" % (m, ", ".join("[%s] = %s" % (lua_str(en), lua_str(t))
+                                                          for en, t in boss_names[loc][m].items())))
+        f.write("\t} end,\n")
+    f.write("}\n\nlocal get = names[GetLocale()]\nns.MapBossNames = get and get() or nil\n")
+
 print("sailings:", len(sailings), [(k, r, len(sg)) for k, r, sg in sailings])
 print("places:", len(groups), "instance entrances (", len(inst), "instances ),", len(unplaced), "without an entrance,",
       len(bosses), "boss lists,", len(docks), "docks,", len(ways), "ways into other maps")

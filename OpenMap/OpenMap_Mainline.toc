@@ -42,6 +42,7 @@ Credits.lua
 Data\Retail\World.lua
 Data\Retail\Reveal.lua
 Data\Retail\Places.lua
+Data\Retail\BossNames.lua
 Data\Retail\DungeonMaps.lua
 Data\Retail\FlightData.lua
 Data\Retail\Minimap.lua

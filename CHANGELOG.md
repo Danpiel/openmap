@@ -15,6 +15,9 @@
   the Stockade, Shadowfang Keep, Scarlet Monastery, Zul'Farrak and Zul'Gurub, most of Scholomance, Stratholme
   and the Sunken Temple, and the Forever dungeons Ruins of Lordaeron, City of Dalaran and the Hall of
   Thanes; also Ragefire Chasm, Blackmaw Hold and Excavation Site: Wetlands.
+- **Bosses by the game's names in your language**: a dungeon's boss markers, its Bosses tab and the bosses
+  on its card name each boss as the game does in your client's language (on a Russian client, Надзиратель
+  Рекс, not Overseer Wrex). They were in English on every client.
 
 ### Fixed
 

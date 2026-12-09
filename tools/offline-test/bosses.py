@@ -50,6 +50,34 @@ class Bosses(unittest.TestCase):
         self.assertGreater(n, 100, "fewer bosses placed than the journals alone give")
         self.assertGreater(looks, 100, "fewer looks than the journals alone give")
 
+    def test_boss_names_in_the_players_language(self):
+        for client in ("Forever", "Retail"):
+            src = (ROOT / "OpenMap" / "Data" / client / "BossNames.lua").read_text(encoding="utf-8")
+            places = (ROOT / "OpenMap" / "Data" / client / "Places.lua").read_text(encoding="utf-8")
+            lua = LuaRuntime(unpack_returned_tuples=True)
+            run = lua.eval("function(src, ns) return assert(loadstring(src))('OpenMap', ns) end")
+            ns = lua.eval("{}")
+            run(places, ns)
+            bosses = ns.MapPlaces.bosses
+            lua.execute("function GetLocale() return 'enUS' end")
+            run(src, ns)
+            self.assertIsNone(ns.MapBossNames, "%s: English got a table of names" % client)
+            for loc in ("deDE", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR", "ruRU", "zhCN", "zhTW"):
+                lua.execute("function GetLocale() return '%s' end" % loc)
+                ns.MapBossNames = None
+                run(src, ns)
+                self.assertTrue(ns.MapBossNames, "%s: no names for %s" % (client, loc))
+                for m, names in ns.MapBossNames.items():
+                    listed = set((bosses[m] or {}).values())
+                    for en, there in names.items():
+                        self.assertIn(en, listed, "%s %s: %s isn't one of %s's bosses" % (client, loc, en, m))
+                        self.assertTrue(there and there != en, "%s %s: %s" % (client, loc, en))
+        # the game's own Russian names (DungeonEncounter), not a translation of the English
+        lua.execute("function GetLocale() return 'ruRU' end")
+        ns = lua.eval("{}")
+        run((DATA / "BossNames.lua").read_text(encoding="utf-8"), ns)
+        self.assertEqual(ns.MapBossNames[2994]["Overseer Wrex"], "Надзиратель Рекс")
+        self.assertEqual(ns.MapBossNames[3001]["Bolt"], "Электр")
 
 
 class InstanceHereTests(unittest.TestCase):
@@ -290,6 +318,27 @@ class InstanceHereTests(unittest.TestCase):
             assert(Find(36) == "Deadmines")
             got = Shown()
             assert(got["Rhahk'Zor"] == false and got.Sneed == false, "a Forever look was shown on another client")
+        """)
+
+    def test_boss_pins_show_the_players_language_and_keep_the_english_key(self):
+        self.lua.execute("""
+            OpenMap.MapDungeonBosses = { [36] = { ["Rhahk'Zor"] = { 1, .3, .5 }, Sneed = { 1, .5, .5 } } }
+            OpenMap.MapBossNames = { [36] = { Sneed = "Снид" } }
+            assert(Find(36) == "Deadmines")
+            local lines, pins = {}, {}
+            for _, pin in ipairs(OpenMapDungeonView.bossPins) do
+                if pin:IsShown() then pins[pin.name] = pin end
+            end
+            assert(pins.Sneed and pins["Rhahk'Zor"], "the pins weren't drawn")
+            local add = GameTooltip.AddLine
+            GameTooltip.AddLine = function(self, text, ...) lines[#lines + 1] = text end
+            pins.Sneed:GetScript("OnEnter")(pins.Sneed)
+            pins["Rhahk'Zor"]:GetScript("OnEnter")(pins["Rhahk'Zor"])
+            GameTooltip.AddLine = add
+            assert(lines[1]:find("Снид", 1, true), "the pin's tooltip didn't use the player's language: " .. tostring(lines[1]))
+            assert(lines[2]:find("Rhahk'Zor", 1, true), "a boss with no translation lost its name")
+            assert(pins.Sneed.name == "Sneed", "the key the places and NeedRoll use changed")
+            OpenMap.MapBossNames = nil
         """)
 
     def test_lfg_identifies_wing_before_indoor_text(self):

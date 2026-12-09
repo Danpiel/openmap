@@ -65,6 +65,13 @@ local function PadView() return mod.PadViewOn and mod.PadViewOn() or false end
 
 local function Places() return ns.MapPlaces or {} end
 
+-- a boss's name as the game shows it in the player's language (Data/<client>/BossNames.lua); only for
+-- showing: the English name stays the key (places, portraits, NeedRoll, the API)
+local function BossLabel(mapID, name)
+	local t = ns.MapBossNames and ns.MapBossNames[mapID]
+	return t and t[name] or name
+end
+
 -- an entrance's place on Azeroth's map (normalized): from world yards on its continent, or a spot on
 -- a zone's map (Data/Places.lua's `map =`)
 function S.EntranceAt(g)
@@ -1875,7 +1882,7 @@ RefreshCard = function()
 		local bosses = (Places().bosses or {})[insts[1][1]]
 		if bosses and #bosses > 0 then
 			lines[#lines + 1] = "|cffe6c27a" .. L["Bosses"] .. "|r"
-			for i, name in ipairs(bosses) do lines[#lines + 1] = ("|cff998866%d.|r %s"):format(i, name) end
+			for i, name in ipairs(bosses) do lines[#lines + 1] = ("|cff998866%d.|r %s"):format(i, BossLabel(insts[1][1], name)) end
 		end
 	end
 	if open and mod.db.dungeonQuests and QuestSource() == "questie" then
@@ -1965,10 +1972,10 @@ FillSide = function()
 	if tab == "bosses" then
 		local bosses = (Places().bosses or {})[inst[1]] or {}
 		for i, name in ipairs(bosses) do
-			items[#items + 1] = { kind = "row", ("|cff998866%d.|r  %s"):format(i, name), click = NeedRoll() and function() OpenNeedRoll(name, IsShiftKeyDown() and "map" or nil) end,
+			items[#items + 1] = { kind = "row", ("|cff998866%d.|r  %s"):format(i, BossLabel(inst[1], name)), click = NeedRoll() and function() OpenNeedRoll(name, IsShiftKeyDown() and "map" or nil) end,
 				tip = function(owner)
 					GameTooltip:SetOwner(owner, "ANCHOR_LEFT")
-					GameTooltip:AddLine(name, 1, 0.82, 0)
+					GameTooltip:AddLine(BossLabel(inst[1], name), 1, 0.82, 0)
 					GameTooltip:AddLine(Gold(NeedRoll() and L["Click: see its loot in NeedRoll"] or L["See the Loot tab for loot"]), 0.6, 0.6, 0.6)
 					if _G.NeedRoll_ShowMap then GameTooltip:AddLine(Gold(L["Shift-click: where it is, on NeedRoll's map"]), 0.6, 0.6, 0.6) end
 					GameTooltip:Show()
@@ -2197,7 +2204,7 @@ end
 
 local function PinTip(pin)
 	GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
-	GameTooltip:AddLine(("%d. %s"):format(pin.index, pin.name), 1, 0.82, 0)
+	GameTooltip:AddLine(("%d. %s"):format(pin.index, pin.label or pin.name), 1, 0.82, 0)
 	if pin.mine then GameTooltip:AddLine(L["Placed by you (/openmap bosses)"], 0.6, 0.6, 0.6) end
 	GameTooltip:Show()
 end
@@ -2285,7 +2292,7 @@ PlacePins = function(pw, ph)
 			if p and p[1] == view.floor then
 				n = n + 1
 				local pin = view.bossPins[n] or MakePin(n)
-				pin.index, pin.name, pin.mine = i, name, mine
+				pin.index, pin.name, pin.label, pin.mine = i, name, BossLabel(inst[1], name), mine
 				view.bossPortraits = view.bossPortraits or BossPortraits(inst)
 				BossPinIcon(pin, view.bossPortraits[name] or false)
 				pin.num:SetText(i)
